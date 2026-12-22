@@ -12,8 +12,10 @@ Open it on your phone, make an account (or continue as guest), add your exam dat
 - **Study streak + XP + badges** — small rewards that keep you coming back every day
 - **Daily quest** — one clear target for today, with an XP reward
 - **AI Study Coach** — looks at your streak, weak topics, goal and next exam, then tells you what to study today
-- **Ask AI** — stuck on a topic? Get a simple explanation with an example (10 free questions/day)
-- **Auto subjects by group** — pick Science, Arts/Humanities or Commerce and your academic subjects are added for you
+- **Ask AI** — stuck on a topic? Get a simple explanation with an example (5 free questions/day)
+- **Auto subjects by group** — pick Science, Arts/Humanities or Commerce, choose 3 main subjects + a separate 4th subject
+- **Humanities G preset** — Economics, Logic, Geography + Civics (4th) with ready-made chapters in one tap
+- **Works offline** — install it like an app; your tracker opens even without internet
 - **Exam countdown** — always know exactly how long you have left
 - **Pomodoro + Focus Mode** — 25-minute focus timer with a distraction-free screen
 - **Pre-study relaxation** — guided box breathing and science-backed ways to calm your brain before studying

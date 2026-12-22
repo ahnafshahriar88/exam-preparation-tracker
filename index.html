@@ -3,7 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exam Preparation Tracker — Study Streaks, Countdowns & Topics</title>
 <meta name="description" content="Free student-friendly exam tracker: accounts, study streaks, exam countdowns, customizable subjects, topics and study stages. Works great on phones.">
-<meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="Exam Preparation Tracker — by Ahnaf Shahriar">
+<meta property="og:description" content="Free exam tracker for every student: streaks, countdowns, subjects, topics, AI coach and focus timer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
@@ -18,7 +22,7 @@ body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color
 button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer;font-size:15px;min-height:44px}
 button.primary{background:#f97316;border-color:#f97316;color:#fff;font-weight:700}
 button.on{background:#16a34a;border-color:#16a34a;color:#fff}button.weak.on{background:#dc2626;border-color:#dc2626}
-button.danger{color:#f87171}input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;flex:1;min-width:140px}
+button.danger{color:#f87171}button:disabled{opacity:.45;cursor:not-allowed}input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;flex:1;min-width:140px}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
 .topic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.note{width:100%;margin-top:8px;flex:none}
 .chip{background:var(--line);border-radius:999px;padding:3px 10px;font-size:12px}.empty{color:var(--muted);padding:16px;border:1px dashed var(--line);border-radius:16px;text-align:center}
@@ -151,7 +155,8 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
   <div class="card"><div class="row" style="margin:0"><b>Progress</b><div class="bar"><i id="bar"></i></div></div>
    <div id="subjectProgress"></div></div>
   <div class="card"><b>🍅 Focus timer</b><div class="big" id="timer">25:00</div>
-   <div class="row"><button id="timerBtn" class="primary">Start 25 min</button><button id="timerReset">Reset</button><button id="focusBtn">🎧 Focus Mode</button></div></div>
+   <div class="row"><button id="timerBtn" class="primary">Start</button><button id="timerReset">Reset</button><button id="focusBtn">🎧 Focus Mode</button></div>
+   <div class="row"><span class="sub">Duration:</span><button class="durBtn" data-min="15">15 min</button><button class="durBtn" data-min="25">25 min</button><button class="durBtn" data-min="50">50 min</button></div></div>
   <div class="card"><b>🤖 Your AI Study Coach</b>
    <p class="sub" id="coachText">Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.</p>
    <div class="row"><button id="coachBtn" class="primary">✨ Coach, what should I study now?</button></div></div>
@@ -182,7 +187,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
   <div class="row"><input id="subjectName" placeholder="New subject (e.g. Biology)"><button id="addSubject" class="primary">+ Subject</button></div>
   <div class="row" id="subjectChips"></div>
   <div class="row"><select id="topicSubject"></select><input id="topicName" placeholder="New topic (e.g. Chapter 3)"><button id="addTopic" class="primary">+ Topic</button></div>
-  <div class="row"><input id="search" placeholder="🔎 Search topics"><select id="filter"><option value="">All subjects</option></select></div>
+  <div class="row"><input id="search" placeholder="🔎 Search topics"><select id="filter"><option value="">All subjects</option></select><button id="weakOnlyBtn" type="button">⚠️ Weak only</button></div>
   <div class="row"><span class="sub">Study stages:</span><input id="stageName" placeholder="New stage (e.g. Mock Test)"><button id="addStage">+ Stage</button></div>
   <div id="stageList" class="row"></div><div id="topicList"></div>
  </section>
@@ -196,8 +201,10 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
  <section class="page" id="page-profile">
   <h2>👤 Profile &amp; Data</h2>
   <div class="card" id="profileCard"></div>
+  <div class="card"><div class="row" style="margin:0"><img id="avatarImg2" class="avatar" alt="Student photo" src="icon.svg">
+   <span><b>Profile photo</b><br><label class="sub" for="photoInput" style="cursor:pointer">📷 Change photo</label></span></div></div>
   <div class="card"><b>🎓 Make it yours</b>
-   <div class="row"><input id="pfClass" placeholder="Your class / level (e.g. HSC 2028)"><input id="pfGoal" placeholder="Your goal (e.g. Dhaka University)"></div>
+   <div class="row"><input id="pfGoal" placeholder="Your goal (e.g. Dhaka University)"></div>
    <div class="row"><input id="pfWeak" placeholder="Subject you find hardest"><input id="pfMins" type="number" min="5" placeholder="Study minutes per day"></div>
    <div class="row"><button id="pfSave" class="primary">Save my profile</button><span class="sub" id="pfMsg"></span></div></div>
   <div class="card"><b>🎓 Student details</b>
@@ -208,11 +215,12 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
    <p class="sub">Like Chorcha: pick your level and group first — then choose only <b>your</b> subjects. Not everyone has every subject!</p>
    <div class="row"><select id="pfLevel"><option value="">Select level</option><option>School (Class 8-10)</option><option>SSC</option><option>HSC</option><option>University Admission</option><option>BCS / Job</option></select>
    <select id="pfGroup"><option value="">Select group</option><option>Science</option><option>Arts / Humanities</option><option>Commerce</option></select></div>
+   <div class="row"><button id="presetGBtn" type="button">🎓 Humanities G preset — Economics · Logic · Geography + Civics (4th)</button></div>
    <div id="subjectPicker"></div>
    <div class="row"><button id="pfGroupBtn" class="primary">Save my subjects</button></div>
    <p class="sub" id="pfGroupMsg">Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.</p></div>
-  <div class="card"><b>💎 Plans</b><div class="row" style="align-items:stretch">
-   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 10/day</li><li>Focus timer &amp; relaxation</li></ul><b>Free forever</b></div>
+  <div class="card" id="plans"><b>💎 Plans</b><div class="row" style="align-items:stretch">
+   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 5/day</li><li>Focus timer &amp; relaxation</li></ul><b>Free forever</b></div>
    <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>Unlimited AI Coach &amp; Ask AI</li><li>Advanced stats &amp; weak-topic analysis</li><li>Custom themes</li><li>Leaderboard with friends (soon)</li><li>Priority feature requests</li></ul>
    <b>Tk 99/month</b><div class="row"><button id="proBtn" class="primary">Upgrade to Pro</button></div><p class="sub" id="proMsg"></p></div>
   </div></div>
@@ -224,6 +232,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
   <input id="importFile" type="file" accept=".json" hidden>
   <button class="danger" id="resetBtn">Reset my data</button></div>
   <p class="sub">Your data never leaves your device. Export a backup to move it to another phone or browser.</p>
+  <div class="row"><button id="shareBtn">🔗 Share this tracker with a friend</button><span class="sub" id="shareMsg"></span></div>
  </section>
 
 
@@ -282,7 +291,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
    <p class="sub">Get a reminder before your streak breaks and before exams.</p>
    <div class="row"><button id="remindBtn" class="primary">Turn on reminders</button><span class="sub" id="remindMsg"></span></div></div>
   <div class="card proCard"><b>☁️ Cloud Sync (Supabase)</b> <span class="chip">⭐ PRO</span>
-   <p class="sub">Create a free project at supabase.com, run the SQL below in its SQL editor, then paste your project URL and anon key here.</p>
+   <p class="sub">Create a free project at supabase.com, run the SQL below in its SQL editor, then paste your project URL and anon key here. ⚠️ Use only your own project: this simple setup lets anyone who has your anon key read/write the table, so never share the key.</p>
    <p class="sub"><code>create table tracker_data(email text primary key, data jsonb); alter table tracker_data enable row level security; create policy "open" on tracker_data for all using(true) with check(true);</code></p>
    <div class="row"><input id="sbUrl" placeholder="https://xxxx.supabase.co"><input id="sbKey" placeholder="Anon public key"></div>
    <div class="row"><button id="sbSave" class="primary">Save &amp; test sync</button><button id="sbPush">⬆ Upload my data</button><button id="sbPull">⬇ Download my data</button></div>
@@ -295,6 +304,13 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
 </div>
 <footer>Exam Preparation Tracker · Created by <b>Ahnaf Shahriar</b> · Notre Dame College, Dhaka<br>
 <button id="creatorBtn2">About the Creator</button> <a href="https://gamma.app/docs/-8653kwrj8mm5yox" target="_blank"><button>🌐 Creator's Portfolio</button></a></footer>
+<div id="recoveryModal" class="modal hidden"><div class="box">
+<h2 style="margin-top:0">🔑 Save your recovery key</h2>
+<p class="sub" style="line-height:1.7">Account created ✅ This is your <b>recovery key</b>. You will need it if you forget your password. Save it somewhere safe — it will not be shown again.</p>
+<p style="font-size:26px;font-weight:800;letter-spacing:2px;text-align:center" id="recoveryKeyText"></p>
+<div class="row"><button id="recoveryCopy" class="primary" style="flex:1">📋 Copy key</button>
+<button id="recoveryDone" style="flex:1">I saved it — continue</button></div>
+<p class="sub" id="recoveryMsg"></p></div></div>
 <div id="focusMode" class="hidden"><div>🎧 Focus Mode</div><div class="big" id="focusTimer">25:00</div>
 <div id="focusQuote" style="max-width:420px"></div>
 <div class="row"><button id="focusStart" class="primary">Start / Pause</button><button id="rotateBtn">🔄 Rotate screen</button><button id="focusExit">Exit focus</button></div></div>
@@ -317,12 +333,22 @@ This tracker is free for every student — if it helps you, share it with a frie
 </nav></div>
 
 <script>
-const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;"),jsq=s=>esc(JSON.stringify(String(s)));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-let users=JSON.parse(localStorage.getItem("etUsers")||"{}"),session=localStorage.getItem("etSession")||"",mode="login",db=null;
+function safeParse(t,f){try{const v=JSON.parse(t);return v&&typeof v==="object"?v:f}catch{return f}}
+let users=safeParse(localStorage.getItem("etUsers"),{}),session=localStorage.getItem("etSession")||"",mode="login",db=null;
 function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0,profile:{},questClaimed:""}}
-function load(){db=JSON.parse(localStorage.getItem("etData:"+session)||"null")||blank()}
+function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
+ ["exams","subjects","topics","days"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+ if(!Array.isArray(d.stages)||!d.stages.length)d.stages=blank().stages;
+ d.subjects=d.subjects.filter(x=>typeof x==="string");d.stages=d.stages.filter(x=>typeof x==="string"&&x);
+ d.exams=d.exams.filter(e=>e&&typeof e.name==="string"&&!isNaN(new Date(e.at)));
+ d.topics=d.topics.filter(t=>t&&typeof t.title==="string"&&typeof t.subject==="string")
+  .map(t=>({subject:t.subject,title:t.title,done:(t.done&&typeof t.done==="object")?t.done:{},weak:!!t.weak,note:typeof t.note==="string"?t.note:""}));
+ d.days=d.days.filter(x=>typeof x==="string");if(typeof d.xp!=="number"||isNaN(d.xp))d.xp=0;
+ if(!d.profile||typeof d.profile!=="object")d.profile={};return d}
+function load(){db=normalize(safeParse(localStorage.getItem("etData:"+session),null))}
 function save(){try{localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){alert("Could not save — storage is full. Try a smaller photo or export a backup and reset.")}render()}
 function studyToday(xp){const t=today();if(!db.days.includes(t))db.days.push(t);db.xp+=xp}
 function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
@@ -330,34 +356,44 @@ function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
  while(set.has(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))){cur++;d.setDate(d.getDate()-1)}
  let best=0,run=0,prev=null;[...set].sort().forEach(s=>{const dt=new Date(s+"T12:00");run=prev&&(dt-prev)==864e5?run+1:1;best=Math.max(best,run);prev=dt});
  return{cur,best}}
-function showApp(){auth.classList.add("hidden");app.classList.remove("hidden");load();
+function showApp(goHome){auth.classList.add("hidden");app.classList.remove("hidden");load();if(goHome)document.querySelector('nav button[data-page="home"]')?.click();
  hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 Consistency matters more than temporary motivation.";
  profileCard.innerHTML="<b>"+esc(users[session]?.name||"Guest")+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";render()}
 tabLogin.onclick=()=>{mode="login";nameRow.classList.add("hidden");authBtn.textContent="Log in";tabLogin.className="primary";tabSignup.className=""};
 tabSignup.onclick=()=>{mode="signup";nameRow.classList.remove("hidden");authBtn.textContent="Create account";tabSignup.className="primary";tabLogin.className=""};
 authBtn.onclick=async()=>{const email=authEmail.value.trim().toLowerCase(),pass=authPass.value;
- if(!email||pass.length<4){authMsg.textContent="Enter an email and a password of at least 4 characters.";return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg.textContent="Enter a valid email address (e.g. you@example.com).";return}
+ if(mode==="signup"&&pass.length<6){authMsg.textContent="Choose a password of at least 6 characters.";return}
+ if(pass.length<4){authMsg.textContent="Enter your password.";return}
  const h=await hash(email+":"+pass);
  if(mode==="signup"){if(users[email]){authMsg.textContent="Account already exists — log in instead.";return}
   const rk=Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   users[email]={name:authName.value.trim()||email.split("@")[0],hash:h,recovery:await hash("recovery:"+rk)};
   localStorage.setItem("etUsers",JSON.stringify(users));
-  alert("Account created ✅\n\nYour recovery key: "+rk+"\n\nSave it somewhere safe — you will need it if you forget your password.")}
+  session=email;localStorage.setItem("etSession",session);
+  recoveryKeyText.textContent=rk;recoveryMsg.textContent="";recoveryModal.classList.remove("hidden");return}
  else if(!users[email]||users[email].hash!==h){authMsg.textContent="Wrong email or password.";return}
- session=email;localStorage.setItem("etSession",session);showApp()};
+ session=email;localStorage.setItem("etSession",session);showApp(true)};
+recoveryCopy.onclick=async()=>{try{await navigator.clipboard.writeText(recoveryKeyText.textContent);recoveryMsg.textContent="Copied ✅ Paste it somewhere safe."}catch{recoveryMsg.textContent="Copy failed — write the key down instead."}};
+recoveryDone.onclick=()=>{recoveryModal.classList.add("hidden");showApp(true)};
+[authEmail,authPass,authName].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")authBtn.click()}));
 
 showPass.onclick=()=>{authPass.type=authPass.type==="password"?"text":"password";showPass.textContent=authPass.type==="password"?"👁️":"🙈";showPass.title=authPass.type==="password"?"Show password":"Hide password"};
 fpShow.onclick=()=>{fpNew.type=fpNew.type==="password"?"text":"password";fpShow.textContent=fpNew.type==="password"?"👁️":"🙈"};
-forgotBtn.onclick=()=>forgotBox.classList.toggle("hidden");fpClose.onclick=()=>forgotBox.classList.add("hidden");
+forgotBtn.onclick=()=>{forgotBox.classList.toggle("hidden");if(!forgotBox.classList.contains("hidden")&&authEmail.value.trim())fpEmail.value=authEmail.value.trim()};fpClose.onclick=()=>forgotBox.classList.add("hidden");
 fpBtn.onclick=async()=>{const email=fpEmail.value.trim().toLowerCase(),np=fpNew.value;
  if(!email){fpMsg.textContent="Enter your account email first.";return}
  if(!users[email]){fpMsg.textContent="No account found with this email on this device.";return}
- if(np.length<4){fpMsg.textContent="New password must be at least 4 characters.";return}
+ if(np.length<6){fpMsg.textContent="New password must be at least 6 characters.";return}
  if(users[email].recovery){const kh=await hash("recovery:"+fpKey.value.trim().toUpperCase());
   if(kh!==users[email].recovery){fpMsg.textContent="Wrong recovery key.";return}}
  users[email].hash=await hash(email+":"+np);localStorage.setItem("etUsers",JSON.stringify(users));
  fpMsg.textContent="Password reset ✅ Now log in with your new password.";authEmail.value=email;forgotBox.classList.add("hidden")};
-guestBtn.onclick=()=>{session="guest";localStorage.setItem("etSession",session);showApp()};
+guestBtn.onclick=()=>{const g=safeParse(localStorage.getItem("etData:guest"),null);
+ if(g&&((g.profile&&(g.profile.photo||g.profile.inst))||g.xp>0||(g.topics&&g.topics.length))){
+  if(!confirm("Guest data from a previous session exists on this device.\n\nOK = continue that guest data\nCancel = start fresh as a new guest")){
+   localStorage.removeItem("etData:guest")}}
+ session="guest";localStorage.setItem("etSession",session);showApp(true)};
 logoutBtn.onclick=()=>{localStorage.removeItem("etSession");location.reload()};
 themeBtn.onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("etTheme",document.body.className);
  themeBtn.textContent=document.body.classList.contains("light")?"☀️":"🌙"};
@@ -381,8 +417,8 @@ function render(){if(!db)return;
   return`<div class="day ${db.days.includes(key)?"done":""} ${key===today()?"today":""}">${names[d.getDay()]}<i>${db.days.includes(key)?"🔥":d.getDate()}</i></div>`}).join("");
  examList.innerHTML=db.exams.length?"":'<div class="empty">No exams yet.</div>';
  [...db.exams].sort((a,b)=>new Date(a.at)-new Date(b.at)).forEach(e=>{const i=db.exams.indexOf(e),d=document.createElement("div");d.className="card";
-  d.innerHTML=`<div class="topic"><b>${esc(e.name)}</b><span class="sub">${new Date(e.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}</span><button class="danger" onclick="delExam(${i})">Delete</button></div>`;examList.appendChild(d)});
- subjectChips.innerHTML=db.subjects.map(sub=>`<span class="chip">${esc(sub)}${sub===db.fourthSubject?" ⭐4th":""} <a href="#" onclick="delSubject('${esc(sub).replaceAll("'","\\'")}');return false" style="color:#f87171;text-decoration:none">✕</a></span>`).join("");
+  d.innerHTML=`<div class="topic"><b>${esc(e.name)}</b><span class="sub">${new Date(e.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}</span><button onclick="editExam(${i})">✏️ Edit</button><button class="danger" onclick="delExam(${i})">Delete</button></div>`;examList.appendChild(d)});
+ subjectChips.innerHTML=db.subjects.map(sub=>`<span class="chip">${esc(sub)}${sub===db.fourthSubject?" ⭐4th":""} <a href="#" onclick="delSubject(${jsq(sub)});return false" style="color:#f87171;text-decoration:none">✕</a></span>`).join("");
  const keepF=filter.value,keepT=topicSubject.value;
  filter.innerHTML='<option value="">All subjects</option>'+db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
  topicSubject.innerHTML=db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
@@ -393,22 +429,34 @@ function render(){if(!db)return;
  subjectProgress.innerHTML=db.subjects.map(s=>{const ts=db.topics.filter(t=>t.subject===s);
   const dn=ts.reduce((a,t)=>a+db.stages.filter(x=>t.done[x]).length,0),tt=ts.length*db.stages.length,pp=tt?Math.round(dn/tt*100):0;
   return`<div class="row"><span style="min-width:110px">${esc(s)}${s===db.fourthSubject?" ⭐4th":""}</span><div class="bar"><i style="width:${pp}%"></i></div><span>${pp}%</span></div>`}).join("");
- const f=filter.value,q=search.value.toLowerCase(),shown=db.topics.filter(t=>(!f||t.subject===f)&&t.title.toLowerCase().includes(q));
+ const f=filter.value,q=search.value.toLowerCase(),shown=db.topics.filter(t=>(!f||t.subject===f)&&(!window._weakOnly||t.weak)&&t.title.toLowerCase().includes(q));
  topicList.innerHTML=shown.length?"":(db.topics.length?'<div class="empty">No topics match your search/filter.</div>':'<div class="empty">No topics yet — add a subject, then add topics under it.</div>');
  [...shown].sort((a,b)=>b.weak-a.weak).forEach(t=>{const i=db.topics.indexOf(t),d=document.createElement("div");d.className="card";
   d.innerHTML=`<div class="topic"><span><span class="chip">${esc(t.subject)}</span> <b>${esc(t.title)}</b></span><span>
-  ${db.stages.map(s=>`<button class="${t.done[s]?'on':''}" onclick="tog(${i},'${esc(s).replaceAll("'","\\'")}')">${esc(s)}</button>`).join(" ")}
-  <button class="weak ${t.weak?'on':''}" onclick="weak(${i})">Weak</button><button class="danger" onclick="delTopic(${i})">Delete</button></span></div>
+  ${db.stages.map(s=>`<button class="${t.done[s]?'on':''}" onclick="tog(${i},${jsq(s)})">${esc(s)}</button>`).join(" ")}
+  <button class="weak ${t.weak?'on':''}" onclick="weak(${i})">Weak</button><button onclick="editTopic(${i})">✏️</button><button class="danger" onclick="delTopic(${i})">Delete</button></span></div>
   <input class="note" placeholder="Notes..." value="${esc(t.note||"")}" onchange="note(${i},this.value)">`;topicList.appendChild(d)})}
+function awardOnce(key){db.awarded=db.awarded||{};const k=key+"|"+today();
+ if(db.awarded[k])return false;db.awarded[k]=1;
+ Object.keys(db.awarded).forEach(x=>{if(!x.endsWith("|"+today()))delete db.awarded[x]});return true}
 function tog(i,s){const on=!db.topics[i].done[s];db.topics[i].done[s]=on;
- if(on){studyToday(10);if(db.actionLog?.date!==today())db.actionLog={date:today(),count:0,weakFixed:0,addedTopic:0};
- db.actionLog.count++;if(db.topics[i].weak)db.actionLog.weakFixed++}save()}
+ if(on&&awardOnce("stage|"+db.topics[i].subject+"|"+db.topics[i].title+"|"+s)){studyToday(10);
+  if(db.actionLog?.date!==today())db.actionLog={date:today(),count:0,weakFixed:0,addedTopic:0};
+  db.actionLog.count++;if(db.topics[i].weak)db.actionLog.weakFixed++}
+ else if(on)studyToday(0);save()}
 function weak(i){db.topics[i].weak=!db.topics[i].weak;save()}function note(i,v){db.topics[i].note=v;save()}
 function delSubject(sub){if(!confirm("Remove subject "+sub+"? Its topics will also be removed."))return;
  db.subjects=db.subjects.filter(x=>x!==sub);db.topics=db.topics.filter(t=>t.subject!==sub);
  if(db.fourthSubject===sub)db.fourthSubject="";save()}
-function delExam(i){db.exams.splice(i,1);save()}function delTopic(i){db.topics.splice(i,1);save()}
-function delStage(i){db.topics.forEach(t=>delete t.done[db.stages[i]]);db.stages.splice(i,1);save()}
+function delExam(i){if(!confirm("Delete exam \""+db.exams[i].name+"\"?"))return;db.exams.splice(i,1);save()}
+function delTopic(i){if(!confirm("Delete topic \""+db.topics[i].title+"\"?"))return;db.topics.splice(i,1);save()}
+function editExam(i){const e=db.exams[i],name=prompt("Exam name:",e.name);if(name===null)return;
+ const at=prompt("Date & time (YYYY-MM-DDTHH:MM):",String(e.at).slice(0,16));if(at===null)return;
+ if(!name.trim()||isNaN(new Date(at))){alert("Enter a valid exam name and date/time.");return}
+ e.name=name.trim();e.at=at;save()}
+function editTopic(i){const t=prompt("Topic name:",db.topics[i].title);if(t===null)return;
+ if(!t.trim()){alert("Topic name cannot be empty.");return}db.topics[i].title=t.trim();save()}
+function delStage(i){if(!confirm("Remove stage \""+db.stages[i]+"\"? Progress in this stage will be lost."))return;db.topics.forEach(t=>delete t.done[db.stages[i]]);db.stages.splice(i,1);save()}
 checkin.onclick=()=>{const fresh=!db.days.includes(today());studyToday(fresh?20:0);save();if(fresh)confetti()};
 addExam.onclick=()=>{if(examName.value.trim()&&examDate.value){db.exams.push({name:examName.value.trim(),at:examDate.value});examName.value="";examDate.value="";save()}else alert("Enter an exam name and date/time.")};
 addSubject.onclick=()=>{const s=subjectName.value.trim();
@@ -418,16 +466,24 @@ addSubject.onclick=()=>{const s=subjectName.value.trim();
 addTopic.onclick=()=>{if(!db.subjects.length){alert("Add a subject first.");return}
  if(!topicName.value.trim()){alert("Type a topic name first.");return}if(topicName.value.trim()){db.topics.push({subject:topicSubject.value,title:topicName.value.trim(),done:{},weak:false,note:""});topicName.value="";
  if(db.actionLog?.date!==today())db.actionLog={date:today(),count:0,weakFixed:0,addedTopic:0};
- db.actionLog.addedTopic=(db.actionLog.addedTopic||0)+1;studyToday(5);save()}};
+ if(awardOnce("topic|"+db.topics[db.topics.length-1].subject+"|"+db.topics[db.topics.length-1].title)){db.actionLog.addedTopic=(db.actionLog.addedTopic||0)+1;studyToday(5)}save()}};
 addStage.onclick=()=>{const s=stageName.value.trim();if(s&&!db.stages.includes(s)){db.stages.push(s);stageName.value="";save()}};
 filter.onchange=render;search.oninput=render;
-exportBtn.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="exam-tracker-backup.json";a.click()};
-importFile.onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{try{db={...blank(),...JSON.parse(t)};save()}catch{alert("Not a valid backup file.")}})};
+weakOnlyBtn.onclick=()=>{window._weakOnly=!window._weakOnly;weakOnlyBtn.classList.toggle("on",window._weakOnly);render()};
+exportBtn.onclick=()=>{const clean={...db};delete clean.sb;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(clean,null,2)],{type:"application/json"}));a.download="exam-tracker-backup-"+today()+".json";a.click()};
+importFile.onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
+ try{const raw=JSON.parse(t);
+  if(!raw||typeof raw!=="object"||Array.isArray(raw)||!("topics" in raw||"subjects" in raw||"exams" in raw))throw 0;
+  if(!confirm("Import this backup? It will replace your current tracker data on this device."))return;
+  db=normalize(raw);delete db.sb;save();alert("Backup imported ✅")}
+ catch{alert("Not a valid backup file.")}})};
 resetBtn.onclick=()=>{if(confirm("Delete all your exams, subjects, topics and streak?")){db=blank();save()}};
 let secs=1500,int=null;function drawTimer(){timer.textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")}
 timerBtn.onclick=()=>{if(int){clearInterval(int);int=null;timerBtn.textContent="Resume";return}
- timerBtn.textContent="Pause";int=setInterval(()=>{secs--;drawTimer();if(secs<=0){clearInterval(int);int=null;studyToday(50);save();alert("Focus session complete! +50 XP 🎉");secs=1500;drawTimer();timerBtn.textContent="Start 25 min"}},1000)};
-timerReset.onclick=()=>{clearInterval(int);int=null;secs=1500;drawTimer();timerBtn.textContent="Start 25 min"};
+ timerBtn.textContent="Pause";int=setInterval(()=>{secs--;drawTimer();if(secs<=0){clearInterval(int);int=null;studyToday(50);save();alert("Focus session complete! +50 XP 🎉");secs=(window._durMin||25)*60;drawTimer();timerBtn.textContent="Start"}},1000)};
+timerReset.onclick=()=>{clearInterval(int);int=null;secs=(window._durMin||25)*60;drawTimer();timerBtn.textContent="Start"};
+document.querySelectorAll(".durBtn").forEach(b=>b.onclick=()=>{window._durMin=+b.dataset.min;
+ clearInterval(int);int=null;secs=window._durMin*60;drawTimer();timerBtn.textContent="Start "+window._durMin+" min"});
 
 function confetti(){const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:99";document.body.appendChild(c);
  c.width=innerWidth;c.height=innerHeight;const x=c.getContext("2d"),ps=[...Array(90)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*200,v:2+Math.random()*3,s:5+Math.random()*7,col:["#f59e0b","#ef4444","#22c55e","#3b82f6","#a855f7"][Math.floor(Math.random()*5)]}));
@@ -442,10 +498,10 @@ function renderExtra(){const q=quest();questText.textContent=q.text+(db.questCla
  const st=streaks(),done=db.topics.filter(t=>db.stages.every(s=>t.done[s])).length;
  const B=[["🌱 First step",db.topics.length>0],["🔥 Day 1 streak",st.best>=1],["🔥 3-day streak",st.best>=3],["🔥🔥 7-day streak",st.best>=7],["⭐ 100 XP",db.xp>=100],["🏆 500 XP",db.xp>=500],["✅ Topic finisher",done>=1],["📚 10 topics",db.topics.length>=10],["🗓️ Exam planner",db.exams.length>0]];
  badges.innerHTML=B.map(b=>`<span class="chip" style="${b[1]?"background:#f59e0b;color:#fff":"opacity:.45"}">${b[0]}</span>`).join("");
- const pf=db.profile||{};pfClass.value=pf.cls||"";pfGoal.value=pf.goal||"";pfWeak.value=pf.weak||"";pfMins.value=pf.mins||"";
+ const pf=db.profile||{};[["pfGoal",pf.goal],["pfWeak",pf.weak],["pfMins",pf.mins]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v||""});
  hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 "+(pf.goal?"Goal: "+pf.goal+". ":"")+QUOTES[new Date().getDate()%QUOTES.length]}
-questBtn.onclick=()=>{db.questClaimed=today();db.xp+=30;confetti();save()};
-pfSave.onclick=()=>{db.profile={...(db.profile||{}),cls:pfClass.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
+questBtn.onclick=()=>{if(db.questClaimed===today()||!quest().ok)return;db.questClaimed=today();db.xp+=30;confetti();save()};
+pfSave.onclick=()=>{db.profile={...(db.profile||{}),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
  pfMsg.textContent="Saved — your coach will use this. ✅";save()};
 coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent="Daily free AI limit reached (5/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
  save();coachBtn.disabled=true;coachText.textContent="Your coach is thinking… 🤔";
@@ -471,12 +527,12 @@ photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Ima
  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
  db.profile=db.profile||{};db.profile.photo=c.toDataURL("image/jpeg",0.82);save();alert("Photo saved ✅")};
  img.onerror=()=>alert("That image could not be loaded. Try another photo.");img.src=url};
-// --- AI rate limit (Free: 10/day, Pro: unlimited)
-function aiQuota(){const q=JSON.parse(localStorage.getItem("etAiQuota")||"{}");
+// --- AI rate limit (Free: 5/day, Pro: unlimited)
+function aiQuota(){const q=safeParse(localStorage.getItem("etAiQuota:"+session),{});
  return q.date===today()?q:{date:today(),count:0}}
 function aiUse(){if(db.plan==="pro")return true;const q=aiQuota();
- if(q.count>=5)return false;q.count++;localStorage.setItem("etAiQuota",JSON.stringify(q));return true}
-function aiRefund(){const q=aiQuota();q.count=Math.max(0,q.count-1);localStorage.setItem("etAiQuota",JSON.stringify(q))}
+ if(q.count>=5)return false;q.count++;localStorage.setItem("etAiQuota:"+session,JSON.stringify(q));return true}
+function aiRefund(){const q=aiQuota();q.count=Math.max(0,q.count-1);localStorage.setItem("etAiQuota:"+session,JSON.stringify(q))}
 function aiLeftText(){aiLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited AI.":`Free plan: ${Math.max(0,5-aiQuota().count)} AI questions left today.`}
 askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent="Type your question first 🙂";return}
  if(!aiUse()){askOut.textContent="Daily free AI limit reached (5/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
@@ -484,7 +540,7 @@ askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent
  const pf=db.profile||{};
  const prompt=`You are a friendly teacher. A student (${pf.cls||"school/college"}, ${pf.group||""}) asks: "${q}". Explain simply in easy English with one real-life example and one memory trick. Max 150 words.`;
  try{askOut.textContent=await aiText(prompt)}
- catch{aiRefund();save();askOut.textContent="Something went wrong — your question was NOT counted. Try again."}
+ catch(e){aiRefund();save();askOut.textContent=e&&e.fallback?e.fallback+"\n\n(Your question was NOT counted — free AI is busy, try again later.)":"Something went wrong — your question was NOT counted. Try again."}
  askBtn.disabled=false};
 proBtn.onclick=()=>{alert("⭐ Pro is launching soon!\n\nFor early access, contact the creator Ahnaf Shahriar on GitHub: ahnafshahriar888-spec");proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
 ["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("input",()=>{
@@ -502,15 +558,15 @@ function renderPicker(){const g=pfGroup.value,box=subjectPicker;
  const subs=GROUP_SUBJECTS[g];
  box.innerHTML=`<p class="sub"><b>Compulsory (for everyone):</b> ${COMPULSORY.map(c=>`<span class="chip">✅ ${c}</span>`).join(" ")}</p>
  <p class="sub"><b>Choose your 3 main subjects</b> (${pickMain.size}/3):</p>
- <div class="row">${subs.map(sub=>`<button type="button" class="${pickMain.has(sub)?"on":""}" onclick="pickSub('${sub.replaceAll("'","\\'")}')">${pickMain.has(sub)?"✅ ":""}${sub}</button>`).join("")}</div>
+ <div class="row">${subs.map(sub=>`<button type="button" class="${pickMain.has(sub)?"on":""}" onclick="pickSub(${jsq(sub)})">${pickMain.has(sub)?"✅ ":""}${sub}</button>`).join("")}</div>
  <p class="sub"><b>⭐ Choose your 4th subject</b> (separate, optional):</p>
- <div class="row">${subs.filter(sub=>!pickMain.has(sub)).map(sub=>`<button type="button" class="${pickFourth===sub?"on":""}" onclick="pick4('${sub.replaceAll("'","\\'")}')">${pickFourth===sub?"⭐ ":""}${sub}</button>`).join("")}</div>`}
+ <div class="row">${subs.filter(sub=>!pickMain.has(sub)).map(sub=>`<button type="button" class="${pickFourth===sub?"on":""}" onclick="pick4(${jsq(sub)})">${pickFourth===sub?"⭐ ":""}${sub}</button>`).join("")}</div>`}
 function pickSub(sub){if(pickMain.has(sub))pickMain.delete(sub);
  else{if(pickMain.size>=3){alert("You already chose 3 main subjects. Remove one first — your extra subject goes in the 4th subject slot.");return}
  pickMain.add(sub);if(pickFourth===sub)pickFourth=""}renderPicker()}
 function pick4(sub){pickFourth=pickFourth===sub?"":sub;renderPicker()}
-pfGroup.onchange=()=>{pickMain=new Set();pickFourth="";renderPicker()};
-pfLevel.onchange=()=>{db.profile={...(db.profile||{}),level:pfLevel.value};save();renderPicker()};
+pfGroup.onchange=()=>{window._pickerTouched=true;pickMain=new Set();pickFourth="";renderPicker()};
+pfLevel.onchange=()=>{window._pickerTouched=true;renderPicker()};
 pfGroupBtn.onclick=()=>{const g=pfGroup.value;
  if(!g){pfGroupMsg.textContent="Select your group first.";return}
  if(pickMain.size!==3){pfGroupMsg.textContent=`Choose exactly 3 main subjects (you chose ${pickMain.size}).`;return}
@@ -520,7 +576,7 @@ pfGroupBtn.onclick=()=>{const g=pfGroup.value;
  db.mainSubjects=[...pickMain];
  db.subjects=[...COMPULSORY,...pickMain,...(pickFourth?[pickFourth]:[]),...custom];
  db.fourthSubject=pickFourth;
- pfGroupMsg.textContent="Saved ✅ Your subjects: "+db.subjects.join(", ")+(pickFourth?` (⭐ 4th: ${pickFourth})`:"");
+ window._pickerTouched=false;pfGroupMsg.textContent="Saved ✅ Your subjects: "+db.subjects.join(", ")+(pickFourth?` (⭐ 4th: ${pickFourth})`:"");
  confetti();save()};
 creatorBtn.onclick=creatorBtn2.onclick=()=>creatorModal.classList.remove("hidden");
 creatorClose.onclick=()=>creatorModal.classList.add("hidden");
@@ -539,11 +595,13 @@ setInterval(()=>{focusTimer.textContent=timer.textContent},500);
 const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
  studentName.textContent=users[session]?.name||"Guest Student";
  studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||"Add your details in Profile";
- avatarImg.src=pf.photo||"icon.svg";
+ avatarImg.src=pf.photo||"icon.svg";const av2=document.getElementById("avatarImg2");if(av2)av2.src=pf.photo||"icon.svg";
  [["pfInst",pf.inst],["pfClass2",pf.cls],["pfRoll",pf.roll],["pfSection",pf.section]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v||""});
- if(document.activeElement!==pfGroup&&pfGroup.value!==(pf.group||"")){pfGroup.value=pf.group||"";
-  pickMain=new Set(db.mainSubjects||(db.subjects||[]).filter(x=>!COMPULSORY.includes(x)&&x!==db.fourthSubject).slice(0,3));pickFourth=db.fourthSubject||"";renderPicker()}
- if(document.activeElement!==pfLevel)pfLevel.value=pf.level||"";
+ if(!window._pickerTouched){
+  pfLevel.value=pf.level||"";
+  if(pfGroup.value!==(pf.group||"")){pfGroup.value=pf.group||"";
+   pickMain=new Set(db.mainSubjects||(db.subjects||[]).filter(x=>!COMPULSORY.includes(x)&&x!==db.fourthSubject).slice(0,3));pickFourth=db.fourthSubject||""}
+  renderPicker()}
  aiLeftText()};
 
 
@@ -585,17 +643,17 @@ const TEMPLATES={
 function fillMore(){const subs=db.subjects.length?db.subjects:Object.keys(TEMPLATES);
  [tplSubject,ppSubject].forEach(sel=>{const v=sel.value;sel.innerHTML=subs.map(x=>`<option>${esc(x)}</option>`).join("");if(subs.includes(v))sel.value=v});
  const due=(db.revisions||[]).filter(r=>r.date<=today());
- revisionList.innerHTML=due.length?due.map(r=>`<div class="row"><span>🔁 ${esc(r.title)}</span><button onclick="doneRevision('${esc(r.title).replaceAll("'","\\'")}')">Done ✅</button></div>`).join("")
+ revisionList.innerHTML=due.length?due.map(r=>`<div class="row"><span>🔁 ${esc(r.title)}</span><button onclick="doneRevision(${jsq(r.title)})">Done ✅</button></div>`).join("")
   :'<p class="sub">Nothing due. Finish the Revise stage and we will schedule 1, 3 and 7 day revisions.</p>';
  const yrs=[2025,2024,2023,2022,2021,2020,2019];db.pastPapers=db.pastPapers||{};
  ppYears.innerHTML=yrs.map(y=>{const k=ppSubject.value+" "+y,on=db.pastPapers[k];
-  return`<button class="${on?"on":""}" onclick="togglePaper('${esc(k).replaceAll("'","\\'")}')">${y} ${on?"✅":""}</button>`}).join("");
+  return`<button class="${on?"on":""}" onclick="togglePaper(${jsq(k)})">${y} ${on?"✅":""}</button>`}).join("");
  const rows=[{name:(users[session]?.name||"You")+" (You)",xp:db.xp},...(db.friends||[])].sort((a,b)=>b.xp-a.xp);
  leaderList.innerHTML=rows.map((r,i)=>`<div class="row"><b>${["🥇","🥈","🥉"][i]||(i+1)+"."}</b><span style="flex:1">${esc(r.name)}</span><b>${r.xp} XP</b></div>`).join("");
  freezeMsg.textContent=`You have ${db.freezes??1} streak freeze(s). Miss a day? Use one and your streak survives.`+(db.plan==="pro"?" ⭐ Pro: +1 freeze every week.":" Free: 1 freeze. Pro gets weekly freezes.");
- sbUrl.value=db.sb?.url||"";sbKey.value=db.sb?.key||""}
+ [["sbUrl",db.sb?.url],["sbKey",db.sb?.key]].forEach(([id,v])=>{const el=$(id);if(document.activeElement!==el&&!el.dataset.dirty)el.value=v||""})}
 function doneRevision(t){db.revisions=db.revisions.filter(r=>!(r.title===t&&r.date<=today()));studyToday(15);save();sndGood()}
-function togglePaper(k){db.pastPapers[k]=!db.pastPapers[k];if(db.pastPapers[k])studyToday(20);save()}
+function togglePaper(k){db.pastPapers[k]=!db.pastPapers[k];if(db.pastPapers[k]&&awardOnce("paper|"+k))studyToday(20);save()}
 tplBtn.onclick=()=>{const sub=tplSubject.value,ch=TEMPLATES[sub];
  if(!ch){tplMsg.textContent="No template for "+sub+" yet — add topics manually in Topics.";return}
  if(!db.subjects.includes(sub))db.subjects.push(sub);
@@ -604,7 +662,10 @@ tplBtn.onclick=()=>{const sub=tplSubject.value,ch=TEMPLATES[sub];
 ppSubject.onchange=fillMore;
 friendBtn.onclick=()=>{if(!friendName.value.trim()){alert("Type your friend's name.");return}
  db.friends=db.friends||[];db.friends.push({name:friendName.value.trim(),xp:+friendXp.value||0});friendName.value="";friendXp.value="";save()};
-freezeBtn.onclick=()=>{if((db.freezes??1)<=0){alert("No streak freezes left. Pro members get a new freeze every week ⭐");return}
+freezeBtn.onclick=()=>{const y0=new Date();y0.setDate(y0.getDate()-1);
+ const yKey=y0.getFullYear()+"-"+String(y0.getMonth()+1).padStart(2,"0")+"-"+String(y0.getDate()).padStart(2,"0");
+ if(db.days.includes(yKey)){alert("Yesterday is already counted — no freeze needed. Save it for a missed day 🧊");return}
+ if((db.freezes??1)<=0){alert("No streak freezes left. Pro members get a new freeze every week ⭐");return}
  db.freezes=(db.freezes??1)-1;const y=new Date();y.setDate(y.getDate()-1);
  const key=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
  if(!db.days.includes(key))db.days.push(key);save();confetti();alert("🧊 Streak freeze used — yesterday is covered. Study today to keep it going!")};
@@ -612,7 +673,7 @@ remindBtn.onclick=async()=>{if(!("Notification" in window)){remindMsg.textConten
  const perm=await Notification.requestPermission();
  remindMsg.textContent=perm==="granted"?"Reminders on ✅ We will nudge you when you open the app.":"Permission denied — enable notifications in browser settings.";
  if(perm==="granted")new Notification("Exam Tracker 🔥",{body:"Reminders are on. Protect your streak today!"})};
-function checkReminders(){if(Notification?.permission!=="granted")return;
+function checkReminders(){if(!("Notification" in window)||Notification.permission!=="granted")return;
  if(!db.days.includes(today()))new Notification("🔥 Streak at risk",{body:"Study one topic today to keep your streak alive."});
  db.exams.forEach(e=>{const d=Math.ceil((new Date(e.at)-new Date())/864e5);
   if([7,3,1,0].includes(d))new Notification("🗓️ Exam reminder",{body:e.name+(d===0?" is TODAY!":" in "+d+" day(s).")})})}
@@ -639,7 +700,7 @@ async function aiText(prompt){
  // offline fallback so the student always gets a reply
  const topic=(prompt.match(/"([^"]+)"/)||[])[1]||"your topic";
  if(/^\s*(hi|hello|hey|assalamu)/i.test(topic))return "Hi! 👋 Ami tomar AI study coach. Jekono topic likho — jemon 'Economics: Demand' — ami sohoj kore bujhiye dibo.";
- return `📚 ${topic} — sohoj kore bujho:\n\n1️⃣ Age definition-ta nijer bhashay bolo.\n2️⃣ Ekta real-life example khujo.\n3️⃣ Book bondho kore mone mone kauke bujhaccho emon bhabe bolo.\n4️⃣ 3ta keyword likhe rakho, kal revision-e kaj lagbe.\n\n(Free AI ekhon busy, tai offline guide dilam — ektu pore abar ask korle full AI answer paba.)`}
+ const err=new Error("offline-fallback");err.fallback=`📚 ${topic} — sohoj kore bujho:\n\n1️⃣ Age definition-ta nijer bhashay bolo.\n2️⃣ Ekta real-life example khujo.\n3️⃣ Book bondho kore mone mone kauke bujhaccho emon bhabe bolo.\n4️⃣ 3ta keyword likhe rakho, kal revision-e kaj lagbe.\n\n(Free AI ekhon busy, tai offline guide dilam — ektu pore abar ask korle full AI answer paba.)`;throw err}
 mcqBtn.onclick=async()=>{const topic=mcqTopic.value.trim();
  if(!topic){mcqBox.innerHTML='<p class="sub">Type a topic first 🙂</p>';return}
  if(!aiUse()){mcqBox.innerHTML='<p class="sub">Daily free AI limit reached. Pro = unlimited ⭐</p>';save();return}
@@ -667,16 +728,18 @@ noteBtn.onclick=async()=>{const topic=noteTopic.value.trim();
 const _tog2=tog;tog=function(i,s){const was=db.topics[i].done[s];_tog2(i,s);
  if(!was&&s==="Revise"){db.revisions=db.revisions||[];
   [1,3,7].forEach(d=>{const dt=new Date();dt.setDate(dt.getDate()+d);
-   db.revisions.push({title:db.topics[i].subject+": "+db.topics[i].title,
-   date:dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")})});
+   const title=db.topics[i].subject+": "+db.topics[i].title,
+   date=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+   if(!db.revisions.some(r=>r.title===title&&r.date===date))db.revisions.push({title,date})});
   save()}};
 // cloud sync
+[sbUrl,sbKey].forEach(el=>el.addEventListener("input",()=>el.dataset.dirty="1"));
 async function sbFetch(method,body){const{url,key}=db.sb;
  const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/tracker_data"+(method==="GET"?"?email=eq."+encodeURIComponent(session):""),
  {method,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
  body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw new Error(await r.text());return method==="GET"?r.json():null}
-sbSave.onclick=async()=>{db.sb={url:sbUrl.value.trim(),key:sbKey.value.trim()};save();
+sbSave.onclick=async()=>{db.sb={url:sbUrl.value.trim(),key:sbKey.value.trim()};delete sbUrl.dataset.dirty;delete sbKey.dataset.dirty;save();
  if(!db.sb.url||!db.sb.key){sbMsg.textContent="Paste your Supabase URL and anon key first.";return}
  sbMsg.textContent="Testing connection…";
  try{await sbFetch("GET");sbMsg.textContent="Connected ✅ Now upload your data."}
@@ -690,7 +753,7 @@ sbPull.onclick=async()=>{try{const rows=await sbFetch("GET");
 bkashBtn.onclick=()=>{const trx=bkashTrx.value.trim();
  if(trx.length<6){bkashMsg.textContent="Enter your bKash Transaction ID.";return}
  db.proRequest={trx,at:new Date().toISOString()};save();
- bkashMsg.textContent="Submitted ✅ Ahnaf will verify your payment and unlock Pro. Keep your Transaction ID: "+trx};
+ bkashMsg.textContent="Saved on this device ✅ Now send this Transaction ID to Ahnaf Shahriar (GitHub: ahnafshahriar888-spec) so he can verify and unlock Pro: "+trx};
 const _re2=renderExtra;renderExtra=function(){_re2();fillMore()};
 
 
@@ -747,8 +810,8 @@ geminiSave.onclick=()=>{localStorage.setItem("etGeminiKey",geminiKey.value.trim(
  geminiMsg.textContent=geminiKey.value.trim()?"Gemini key saved in your browser ✅ AI features will use Gemini now.":"Key removed — using free AI."};
 geminiKey.value=localStorage.getItem("etGeminiKey")||"";
 async function geminiText(prompt){const key=localStorage.getItem("etGeminiKey");if(!key)throw 0;
- const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+encodeURIComponent(key),
- {method:"POST",headers:{"Content-Type":"application/json"},
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+ {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
  body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
  if(!r.ok)throw 0;const j=await r.json();
  const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("").trim();if(!t)throw 0;return t}
@@ -756,12 +819,7 @@ geminiTest.onclick=async()=>{geminiMsg.textContent="Testing Gemini… 🤔";
  try{geminiMsg.textContent="Gemini says: "+await geminiText("Say hello to a student in one short motivating sentence.")}
  catch{geminiMsg.textContent="Gemini test failed — check the key. Free AI will be used instead."}};
 const _aiText=aiText;aiText=async function(prompt){try{return await geminiText(prompt)}catch{return _aiText(prompt)}};
-// coach/ask use aiText path via fetch override: route pollinations calls through Gemini first
-const _fetch=window.fetch.bind(window);
-window.fetch=async(url,opts)=>{if(typeof url==="string"&&url.startsWith("https://text.pollinations.ai/")&&localStorage.getItem("etGeminiKey")){
- try{const prompt=decodeURIComponent(url.split("text.pollinations.ai/")[1].split("?")[0]);
-  const t=await geminiText(prompt);return new Response(t,{status:200})}catch{}}
- return _fetch(url,opts)};
+// aiText already tries Gemini first (wrapper above); no fetch override needed.
 // weekly chart
 function drawWeek(){const c=weekChart;if(!c)return;const x=c.getContext("2d");x.clearRect(0,0,640,220);
  const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
@@ -833,7 +891,7 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 
 
 // --- AI Teacher page: subject select, study-only guard
-function fillAiPage(){aiSubject.innerHTML=db.subjects.map(x=>`<option>${esc(x)}</option>`).join("");
+function fillAiPage(){const keepAi=aiSubject.value;aiSubject.innerHTML=db.subjects.map(x=>`<option>${esc(x)}</option>`).join("");if(db.subjects.includes(keepAi))aiSubject.value=keepAi;
  aiPageLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited.":`Free: ${Math.max(0,5-aiQuota().count)} proshno baki ajke.`;
  const sug={};db.subjects.forEach(sub=>{const t=db.topics.find(t=>t.subject===sub);
   sug[sub]=t?["Explain: "+t.title,"MCQ dao: "+t.title,"Keyword chain: "+t.title]:["Chapter list dao","Important topic konta?"]});
@@ -847,7 +905,7 @@ aiAsk.onclick=async()=>{const q=aiQ.value.trim(),sub=aiSubject.value;
  if(!aiUse()){aiAns.textContent="Ajker free 5ta proshno sesh. Pro nile unlimited ⭐";save();fillAiPage();return}
  save();aiAsk.disabled=true;aiAns.textContent="Bhabchi… 🤔";
  const prompt=`You are a friendly ${sub} teacher for a Bangladeshi HSC student. The student asks about ${sub}: "${q}". RULE: If the question is NOT about studying ${sub} or education, reply exactly: "🙏 Dukkho, ami sudhu porashona-r proshner uttor dite pari." Otherwise explain simply in easy English (Bangla words welcome) with one example and one memory trick. Max 160 words.`;
- try{aiAns.textContent=await aiText(prompt)}catch{aiRefund();aiAns.textContent="Problem holo, proshno count hoyni. Abar try koro."}
+ try{aiAns.textContent=await aiText(prompt)}catch(e){aiRefund();aiAns.textContent=e&&e.fallback?e.fallback+"\n\n(Proshno count hoyni — free AI busy, ektu pore abar try koro.)":"Problem holo, proshno count hoyni. Abar try koro."}
  aiAsk.disabled=false;fillAiPage()};
 const _re6=renderExtra;renderExtra=function(){_re6();fillAiPage()};
 
@@ -866,6 +924,22 @@ const _load2=load;load=function(){_load2();
    :'<p class="sub">Keu registration koreni ekhono.</p>')}
  else if(host)host.remove()};
 
+// --- Humanities G preset + share + offline
+presetGBtn.onclick=()=>{window._pickerTouched=true;pfLevel.value="HSC";pfGroup.value="Arts / Humanities";
+ pickMain=new Set(["Economics","Logic","Geography"]);pickFourth="Civics & Good Governance";renderPicker();
+ pfGroupBtn.click();
+ if(confirm("Humanities G subjects saved ✅\n\nAdd ready-made chapters for Bangla, English, ICT, Economics, Logic, Geography and Civics?")){
+  let added=0;db.subjects.forEach(sub=>{(TEMPLATES[sub]||[]).forEach(c=>{
+   if(!db.topics.some(t=>t.subject===sub&&t.title===c)){db.topics.push({subject:sub,title:c,done:{},weak:false,note:""});added++}})});
+  pfGroupMsg.textContent="Humanities G preset ready ✅ Added "+added+" chapters. Subjects: "+db.subjects.join(", ")+" (⭐ 4th: Civics & Good Governance)";
+  confetti();save()}};
+shareBtn.onclick=async()=>{const url="https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/";
+ const data={title:"Exam Preparation Tracker",text:"Free exam tracker for students — streaks, countdowns, topics and an AI coach. Built by Ahnaf Shahriar.",url};
+ try{if(navigator.share){await navigator.share(data);shareMsg.textContent="Thanks for sharing 🤝"}
+  else{await navigator.clipboard.writeText(url);shareMsg.textContent="Link copied ✅ Send it to a friend."}}
+ catch{shareMsg.textContent=url}};
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+ navigator.serviceWorker.register("sw.js").catch(()=>{})}
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
 </script></body></html>
