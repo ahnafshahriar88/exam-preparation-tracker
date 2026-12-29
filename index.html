@@ -7,7 +7,7 @@
 <meta property="og:title" content="Exam Preparation Tracker — by Ahnaf Shahriar">
 <meta property="og:description" content="Free exam tracker for every student: streaks, countdowns, subjects, topics, AI coach and focus timer.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<meta property="og:url" content="https://ahnafshahriar88.github.io/exam-preparation-tracker/"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
@@ -303,7 +303,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
  </section>
 </div>
 <footer>Exam Preparation Tracker · Created by <b>Ahnaf Shahriar</b> · Notre Dame College, Dhaka<br>
-<button id="creatorBtn2">About the Creator</button> <a href="https://gamma.app/docs/-8653kwrj8mm5yox" target="_blank"><button>🌐 Creator's Portfolio</button></a></footer>
+<button id="creatorBtn2">About the Creator</button> <a href="https://ahnafshahriar88.github.io/" target="_blank"><button>🌐 Creator's Portfolio</button></a></footer>
 <div id="recoveryModal" class="modal hidden"><div class="box">
 <h2 style="margin-top:0">🔑 Save your recovery key</h2>
 <p class="sub" style="line-height:1.7">Account created ✅ This is your <b>recovery key</b>. You will need it if you forget your password. Save it somewhere safe — it will not be shown again.</p>
@@ -320,8 +320,8 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
 Dream: University of Dhaka. Interested in technology, AI, design and building useful tools for students.<br>
 Motto: <i>“Consistency matters more than temporary motivation.”</i><br>
 This tracker is free for every student — if it helps you, share it with a friend. 🤝</p>
-<div class="row"><a href="https://gamma.app/docs/-8653kwrj8mm5yox" target="_blank"><button class="primary">🌐 My Portfolio</button></a>
-<a href="https://github.com/ahnafshahriar888-spec" target="_blank"><button>GitHub profile</button></a>
+<div class="row"><a href="https://ahnafshahriar88.github.io/" target="_blank"><button class="primary">🌐 My Portfolio</button></a>
+<a href="https://github.com/ahnafshahriar88" target="_blank"><button>GitHub profile</button></a>
 <button id="creatorClose">Close</button></div></div></div>
 <nav>
  <button data-page="home" class="active">🏠<br>Home</button>
@@ -542,7 +542,7 @@ askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent
  try{askOut.textContent=await aiText(prompt)}
  catch(e){aiRefund();save();askOut.textContent=e&&e.fallback?e.fallback+"\n\n(Your question was NOT counted — free AI is busy, try again later.)":"Something went wrong — your question was NOT counted. Try again."}
  askBtn.disabled=false};
-proBtn.onclick=()=>{alert("⭐ Pro is launching soon!\n\nFor early access, contact the creator Ahnaf Shahriar on GitHub: ahnafshahriar888-spec");proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
+proBtn.onclick=()=>{alert("⭐ Pro is launching soon!\n\nFor early access, contact the creator Ahnaf Shahriar on GitHub: ahnafshahriar88");proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar88)."};
 ["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("input",()=>{
  db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim(),roll:pfRoll.value.trim(),section:pfSection.value.trim()};save()}));
 
@@ -753,7 +753,7 @@ sbPull.onclick=async()=>{try{const rows=await sbFetch("GET");
 bkashBtn.onclick=()=>{const trx=bkashTrx.value.trim();
  if(trx.length<6){bkashMsg.textContent="Enter your bKash Transaction ID.";return}
  db.proRequest={trx,at:new Date().toISOString()};save();
- bkashMsg.textContent="Saved on this device ✅ Now send this Transaction ID to Ahnaf Shahriar (GitHub: ahnafshahriar888-spec) so he can verify and unlock Pro: "+trx};
+ bkashMsg.textContent="Saved on this device ✅ Now send this Transaction ID to Ahnaf Shahriar (GitHub: ahnafshahriar88) so he can verify and unlock Pro: "+trx};
 const _re2=renderExtra;renderExtra=function(){_re2();fillMore()};
 
 
@@ -933,7 +933,7 @@ presetGBtn.onclick=()=>{window._pickerTouched=true;pfLevel.value="HSC";pfGroup.v
    if(!db.topics.some(t=>t.subject===sub&&t.title===c)){db.topics.push({subject:sub,title:c,done:{},weak:false,note:""});added++}})});
   pfGroupMsg.textContent="Humanities G preset ready ✅ Added "+added+" chapters. Subjects: "+db.subjects.join(", ")+" (⭐ 4th: Civics & Good Governance)";
   confetti();save()}};
-shareBtn.onclick=async()=>{const url="https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/";
+shareBtn.onclick=async()=>{const url="https://ahnafshahriar88.github.io/exam-preparation-tracker/";
  const data={title:"Exam Preparation Tracker",text:"Free exam tracker for students — streaks, countdowns, topics and an AI coach. Built by Ahnaf Shahriar.",url};
  try{if(navigator.share){await navigator.share(data);shareMsg.textContent="Thanks for sharing 🤝"}
   else{await navigator.clipboard.writeText(url);shareMsg.textContent="Link copied ✅ Send it to a friend."}}
