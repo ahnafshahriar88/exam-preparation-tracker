@@ -55,6 +55,6 @@ Found a bug or have an idea? Open an issue — I'd love to hear it. See [CONTRIB
 
 ---
 
-Built by **Ahnaf Shahriar** · Notre Dame College, Dhaka · Dream: University of Dhaka · [Portfolio](https://ahnafshahriar88.github.io/) · [GitHub](https://github.com/ahnafshahriar88)
+Built by **Ahnaf Shahriar** · Notre Dame College, Dhaka · [Portfolio](https://ahnafshahriar88.github.io/) · [GitHub](https://github.com/ahnafshahriar88)
 
 > Consistency matters more than temporary motivation.
