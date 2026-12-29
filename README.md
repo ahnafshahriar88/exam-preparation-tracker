@@ -2,7 +2,7 @@
 
 Hi, I'm **Ahnaf Shahriar**, a student at Notre Dame College, Dhaka. I built this tracker because I kept losing track of what I had studied, what was still weak, and how many days were left before my exams. Now it's free for every student.
 
-**Try it:** https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/
+**Try it:** https://ahnafshahriar88.github.io/exam-preparation-tracker/
 
 Open it on your phone, make an account (or continue as guest), add your exam date, and start your streak.
 
@@ -33,7 +33,7 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, hosted free on G
 ## Run it locally
 
 ```bash
-git clone https://github.com/ahnafshahriar888-spec/exam-preparation-tracker.git
+git clone https://github.com/ahnafshahriar88/exam-preparation-tracker.git
 cd exam-preparation-tracker
 python3 -m http.server 8000
 ```
@@ -55,6 +55,6 @@ Found a bug or have an idea? Open an issue — I'd love to hear it. See [CONTRIB
 
 ---
 
-Built by **Ahnaf Shahriar** · Notre Dame College, Dhaka · Dream: University of Dhaka · [Portfolio](https://gamma.app/docs/-8653kwrj8mm5yox) · [GitHub](https://github.com/ahnafshahriar888-spec)
+Built by **Ahnaf Shahriar** · Notre Dame College, Dhaka · Dream: University of Dhaka · [Portfolio](https://ahnafshahriar88.github.io/) · [GitHub](https://github.com/ahnafshahriar88)
 
 > Consistency matters more than temporary motivation.
