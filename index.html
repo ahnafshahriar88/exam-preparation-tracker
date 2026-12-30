@@ -188,6 +188,39 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
 #leaderBtn{font-size:var(--fs-md)}
 @media(max-width:560px){.big{font-size:var(--fs-lg)}h1{font-size:var(--fs-lg)}
  .wrap{padding:var(--sp3)}button{padding:var(--sp3)}}
+/* League leaderboard (Chorcha-inspired, own gem design) */
+.leagueHead{text-align:center;padding:var(--sp4) var(--sp2) var(--sp3);border-radius:var(--r-md);
+ background:radial-gradient(420px 200px at 50% -40px,rgba(255,122,60,.22),transparent 70%),var(--bg);
+ border:1px solid var(--line);margin:var(--sp3) 0}
+.gemRow{display:flex;justify-content:center;align-items:flex-end;gap:var(--sp3);min-height:64px}
+.gem{width:32px;height:32px;flex:none;opacity:.4;filter:saturate(.55);
+ clip-path:polygon(50% 0,92% 26%,74% 100%,26% 100%,8% 26%)}
+.gem0{background:linear-gradient(150deg,#d6d3d1,#78716c 55%,#44403c)}
+.gem1{background:linear-gradient(150deg,#f0b27a,#b45309 55%,#7c2d12)}
+.gem2{background:linear-gradient(150deg,#f8fafc,#94a3b8 55%,#475569)}
+.gem3{background:linear-gradient(150deg,#fde68a,#f59e0b 55%,#b45309)}
+.gem4{background:linear-gradient(150deg,#a5f3fc,#6366f1 55%,#4338ca)}
+.gem.current{width:48px;height:48px;opacity:1;filter:saturate(1.15) drop-shadow(0 0 16px rgba(255,170,60,.55))}
+.leagueName{font-size:var(--fs-lg);font-weight:800;margin-top:var(--sp2)}
+.leagueBar{height:12px;background:var(--line);border-radius:var(--r-pill);overflow:hidden;margin:var(--sp3) 0 var(--sp2)}
+.leagueBar i{display:block;height:100%;width:0;border-radius:var(--r-pill);
+ background:linear-gradient(90deg,#b91c1c,#ea580c,#f59e0b);transition:width .5s ease}
+.leagueMeta{display:flex;justify-content:space-between;gap:var(--sp2);flex-wrap:wrap;
+ font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums}
+.leaderAvatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;
+ justify-content:center;color:#fff;font-weight:800;font-size:var(--fs-md)}
+.leaderScore{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.leaderScore .rankNum{display:block;font-size:var(--fs-lg);font-weight:800;line-height:1.15}
+.leaderScore .pts{display:block;font-size:var(--fs-sm);color:var(--muted);font-weight:700}
+.leaderRow.top1{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--bg))}
+.leaderRow.top2{border-color:#94a3b8;background:color-mix(in srgb,#94a3b8 12%,var(--bg))}
+.leaderRow.top3{border-color:#b45309;background:color-mix(in srgb,#b45309 12%,var(--bg))}
+.leaderRow.me{border-color:var(--green);outline:none;
+ background:color-mix(in srgb,var(--green) 18%,var(--bg))}
+#leaderPinned{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;
+ margin-top:var(--sp3);box-shadow:0 12px 32px rgba(0,0,0,.35);
+ background:color-mix(in srgb,var(--green) 26%,var(--card))}
+@media(prefers-reduced-motion:reduce){.leagueBar i{transition:none}}
 @media(prefers-reduced-transparency:reduce){
  nav,.modal .box{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
  body{background-image:none}body::before{display:none}}
@@ -439,9 +472,16 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
   <h2>Leaderboard</h2>
   <div class="card" id="leaderCard"><b>Leaderboard</b>
    <p class="sub">Every logged-in student, ranked by points. Earn points by studying: topic stage +10, daily check-in +20, focus session +50, MCQ correct answer +10 each, revision done +15, past paper +20, daily quest +30, streak day by day.</p>
+   <div class="leagueHead hidden" id="leagueHead">
+    <div class="gemRow" id="leagueGems" aria-hidden="true"></div>
+    <div class="leagueName" id="leagueName"></div>
+    <div class="leagueBar" role="progressbar" aria-label="League progress" id="leagueBar"><i id="leagueBarFill"></i></div>
+    <div class="leagueMeta"><span id="leagueProg"></span><span id="leagueNext"></span></div>
+   </div>
    <div class="row"><span class="segBtns" role="group" aria-label="Leaderboard period"><button type="button" id="leaderTabAll" class="on">All time</button><button type="button" id="leaderTabWeek">This week</button></span></div>
    <p class="sub" id="leaderMe"></p>
    <div id="leaderList"><p class="sub">Loading leaderboard…</p></div>
+   <div id="leaderPinned" class="leaderRow me hidden"></div>
    <div class="row"><button id="leaderRefresh" type="button">Refresh leaderboard</button></div></div>
  </section>
 </div>
@@ -1139,31 +1179,84 @@ function fillMore(){const subs=db.subjects.length?db.subjects:Object.keys(TEMPLA
  freezeMsg.textContent=`You have ${db.freezes??1} streak freeze(s). Miss a day? Use one and your streak survives.`+(db.plan==="pro"?" ⭐ Pro: +1 freeze every week.":" Pro gets weekly freezes.");
  renderLeaderboard()}
 let _leaderData=null,_leaderLoading=false,_leaderTried=false,_leaderTab="all";
+/* Leagues by all-time points (Chorcha-inspired tiers, own thresholds):
+   Iron 0-99, Bronze 100-299, Silver 300-599, Gold 600-999, Diamond 1000+.
+   Only real registered students ever appear — never fake fillers. */
+const LEAGUES=[{min:0,en:"Iron",bn:"আয়রন"},{min:100,en:"Bronze",bn:"ব্রোঞ্জ"},
+ {min:300,en:"Silver",bn:"সিলভার"},{min:600,en:"Gold",bn:"গোল্ড"},{min:1000,en:"Diamond",bn:"ডায়মন্ড"}];
+function leagueOf(points){
+ const p=Math.max(0,Math.floor(Number(points)||0));
+ let idx=0;LEAGUES.forEach((l,i)=>{if(p>=l.min)idx=i});
+ const cur=LEAGUES[idx],next=LEAGUES[idx+1]||null;
+ const span=next?next.min-cur.min:0,inLeague=p-cur.min;
+ return{points:p,index:idx,league:cur,next,span,inLeague,
+  pct:next?Math.min(100,Math.round(inLeague/span*100)):100,
+  toNext:next?next.min-p:0,
+  name:LANG==="bn"?cur.bn+" লীগ":cur.en+" League",
+  nextName:next?(LANG==="bn"?next.bn+" লীগ":next.en+" League"):""}}
+window.__league={of:leagueOf,leagues:LEAGUES};
+function renderLeague(){
+ const head=document.getElementById("leagueHead");if(!head)return;
+ if(!session||session==="guest"||!users[session]||!db){head.classList.add("hidden");return}
+ const L=leagueOf(db.xp),bn=LANG==="bn";
+ head.classList.remove("hidden");
+ document.getElementById("leagueGems").innerHTML=LEAGUES.map((l,i)=>
+  `<span class="gem gem${i}${i===L.index?" current":""}" title="${bn?l.bn+" লীগ":l.en+" League"}"></span>`).join("");
+ document.getElementById("leagueName").textContent=L.name;
+ const fill=document.getElementById("leagueBarFill");fill.style.width=L.pct+"%";
+ const bar=document.getElementById("leagueBar");
+ bar.setAttribute("aria-valuenow",L.pct);bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");
+ document.getElementById("leagueProg").textContent=L.next
+  ?(bn?`${L.inLeague} / ${L.span} পয়েন্ট`:`${L.inLeague} / ${L.span} points`)
+  :(bn?`${L.points} পয়েন্ট`:`${L.points} points`);
+ document.getElementById("leagueNext").textContent=L.next
+  ?(bn?`আর ${L.toNext} পয়েন্ট পরেই ${L.nextName}`:`${L.toNext} points to ${L.nextName}`)
+  :(bn?"সর্বোচ্চ লীগ":"Highest league")}
+const AVATAR_COLORS=["#db2777","#7c3aed","#2563eb","#059669","#d97706","#dc2626","#0891b2","#65a30d"];
+function leaderAvatar(name){
+ const n=String(name||"?").trim()||"?";
+ let h=0;for(const c of n)h=(h*31+c.codePointAt(0))>>>0;
+ return`<span class="leaderAvatar" style="background:${AVATAR_COLORS[h%AVATAR_COLORS.length]}" aria-hidden="true">${esc([...n][0].toUpperCase())}</span>`}
+function leaderRowHtml(u,rank,mine,week){
+ const tier=String(u.tier||"Free");
+ const badge=/pro/i.test(tier)?' <span class="chip">⭐ Pro</span>':/plus/i.test(tier)?' <span class="chip">✨ Plus</span>':"";
+ const pts=week?Number(u.weekly)||0:Number(u.points)||0;
+ const top=rank>=1&&rank<=3?" top"+rank:"";
+ return`<div class="leaderRow${top}${mine?" me":""}">${leaderAvatar(u.name)}<span class="who" data-noi18n>${esc(u.name)}${mine?(LANG==="bn"?" (তুমি)":" (You)"):""}${badge}</span><span class="leaderScore"><span class="rankNum">${rank||"—"}</span><span class="pts">${pts} ${LANG==="bn"?"পয়েন্ট":"pts"}</span></span></div>`}
 function renderLeaderboard(){
  const list=document.getElementById("leaderList"),me=document.getElementById("leaderMe");
  if(!list||!me)return;
+ const pinned=document.getElementById("leaderPinned");
  if(!session||session==="guest"||!users[session]){
+  renderLeague();if(pinned)pinned.classList.add("hidden");
   me.textContent="Login to join the leaderboard — your name and points will appear here with every other student.";
   list.innerHTML='<p class="sub">Login to join the leaderboard.</p>';return}
+ renderLeague();
  const myName=users[session].name||"";
  const week=_leaderTab==="week";
  const tabAll=document.getElementById("leaderTabAll"),tabWeek=document.getElementById("leaderTabWeek");
  if(tabAll)tabAll.classList.toggle("on",!week);
  if(tabWeek)tabWeek.classList.toggle("on",week);
+ const showPinned=(u,rank)=>{if(!pinned)return;
+  pinned.innerHTML=leaderRowHtml(u,rank,true,week)
+   .replace(/^<div class="leaderRow[^"]*">/,"").replace(/<\/div>$/,"");
+  pinned.classList.remove("hidden")};
  if(!_leaderData){me.textContent="Your points: "+db.xp;
+  showPinned({name:myName,points:db.xp,weekly:0,tier:tierLabel(tierOf())},0);
   if(!_leaderLoading&&!_leaderTried)loadLeaderboard();return}
  const rows=[..._leaderData.users].sort((a,b)=>week?(b.weekly-a.weekly):(b.points-a.points));
  if(!rows.length){me.textContent="Your points: "+db.xp;
-  list.innerHTML='<p class="sub">No students on the leaderboard yet — study something and be the first.</p>';return}
- const mineIdx=rows.findIndex(u=>u.name===myName&&Number(u.points)===db.xp);
+  list.innerHTML='<p class="sub">No students on the leaderboard yet — study something and be the first.</p>';
+  showPinned({name:myName,points:db.xp,weekly:0,tier:tierLabel(tierOf())},0);return}
+ let mineIdx=rows.findIndex(u=>u.name===myName&&Number(u.points)===db.xp);
+ if(mineIdx<0){const named=rows.map((u,i)=>u.name===myName?i:-1).filter(i=>i>=0);
+  if(named.length===1)mineIdx=named[0]}
  const myPts=week?(mineIdx>=0?rows[mineIdx].weekly:0):db.xp;
  me.textContent=(week?"Your points this week: ":"Your points: ")+myPts+
   (mineIdx>=0?" · Your rank: #"+(mineIdx+1)+" of "+rows.length:"");
- list.innerHTML=rows.map((u,i)=>{
-  const tier=String(u.tier||"Free");
-  const badge=/pro/i.test(tier)?' <span class="chip">⭐ Pro</span>':/plus/i.test(tier)?' <span class="chip">✨ Plus</span>':"";
-  const mine=i===mineIdx;
-  return`<div class="leaderRow${mine?" me":""}"><span class="rank">${["🥇","🥈","🥉"][i]||(i+1)}</span><span class="who" data-noi18n>${esc(u.name)}${mine?" (You)":""}${badge}</span><span class="pts">${week?u.weekly:Number(u.points)||0} pts</span></div>`}).join("")}
+ list.innerHTML=rows.map((u,i)=>leaderRowHtml(u,i+1,i===mineIdx,week)).join("");
+ showPinned(mineIdx>=0?rows[mineIdx]:{name:myName,points:db.xp,weekly:0,tier:tierLabel(tierOf())},
+  mineIdx>=0?mineIdx+1:0)}
 async function loadLeaderboard(){
  if(_leaderLoading||!session||session==="guest"||!users[session])return;
  _leaderLoading=true;_leaderTried=true;pointsSync(true);
