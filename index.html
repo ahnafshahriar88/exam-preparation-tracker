@@ -657,6 +657,7 @@ const PRICING={Plus:{1:49,3:129,6:239,12:399},Pro:{1:99,3:269,6:499,12:899}};
 function tierOf(){if(session&&String(session).toLowerCase()==="ahnafshahriar888@gmail.com")return"pro";
  return db&&(db.plan==="plus"||db.plan==="pro")?db.plan:"free"}
 function tierLabel(t){return t==="pro"?"Pro":t==="plus"?"Plus":"Free"}
+function tierBadgeHtml(t){t=t||tierOf();return t==="pro"?' <span class="chip tierBadge">⭐ Pro</span>':t==="plus"?' <span class="chip tierBadge">✨ Plus</span>':""}
 function planLabel(email){
  if(String(email||"").toLowerCase()==="ahnafshahriar888@gmail.com")return"Pro";
  try{const d=safeParse(localStorage.getItem("etData:"+email),null);
@@ -731,7 +732,7 @@ function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
  return{cur,best}}
 function showApp(goHome){auth.classList.add("hidden");app.classList.remove("hidden");load();if(goHome)document.querySelector('nav button[data-page="home"]')?.click();
  hello.textContent="Hi, "+displayName()+" Consistency matters more than temporary motivation.";
- profileCard.innerHTML="<b>"+esc(displayName())+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
+ profileCard.innerHTML="<b>"+esc(displayName())+"</b>"+tierBadgeHtml()+"<br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
  deleteCard.classList.toggle("hidden",session==="guest"||!users[session]);
  if(window.__leaderboard)window.__leaderboard.reset();
  deleteConfirmBox.classList.add("hidden");deleteConfirmInput.value="";deleteMsg.textContent="";render();updateProLine();checkProStatus()}
@@ -1133,8 +1134,8 @@ focusStart.onclick=()=>timerBtn.click();
 setInterval(()=>{focusTimer.textContent=timer.textContent},500);
 // --- render student card + ai limit
 const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
- studentName.textContent=displayName()==="Guest"?"Guest Student":displayName();
- profileCard.innerHTML="<b>"+esc(displayName())+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
+ studentName.innerHTML=esc(displayName()==="Guest"?"Guest Student":displayName())+tierBadgeHtml();
+ profileCard.innerHTML="<b>"+esc(displayName())+"</b>"+tierBadgeHtml()+"<br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
  [["pfName",displayName()==="Guest"?"":displayName()],["pfPhone",(users[session]&&users[session].phone)||pf.phone||""],["pfGmail",session==="guest"?"":session],["pfDob",pf.dob||""],["pfAddress",pf.address||""]].forEach(([id,v])=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v||""});
  studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||"Add your details in Profile";
  avatarImg.src=pf.photo||"icon.svg";const av2=document.getElementById("avatarImg2");if(av2)av2.src=pf.photo||"icon.svg";
@@ -1204,6 +1205,16 @@ function leaderRowHtml(u,rank,mine,week){
  const pts=week?Number(u.weekly)||0:Number(u.points)||0;
  const top=rank>=1&&rank<=3?" top"+rank:"";
  return`<div class="leaderRow${top}${mine?" me":""}">${leaderAvatar(u.name)}<span class="who" data-noi18n>${esc(u.name)}${mine?(LANG==="bn"?" (তুমি)":" (You)"):""}${badge}</span><span class="leaderScore"><span class="rankNum">${rank||"—"}</span><span class="pts">${pts} ${LANG==="bn"?"পয়েন্ট":"pts"}</span></span></div>`}
+function realLeaderRows(users,myName){
+ /* Registry sheet formula rows can come back as blank-name placeholders
+    ("Student", 0 pts) — never show anyone who has no real account. */
+ let keptMine=false;
+ return (Array.isArray(users)?users:[]).filter(u=>{
+  if(!u||!String(u.name||"").trim())return false;
+  const placeholder=String(u.name).trim()==="Student"&&!(Number(u.points)||0)&&!(Number(u.weekly)||0)&&!/plus|pro/i.test(String(u.tier||"Free"));
+  if(!placeholder)return true;
+  if(myName==="Student"&&!keptMine){keptMine=true;return true}
+  return false})}
 function renderLeaderboard(){
  const list=document.getElementById("leaderList"),me=document.getElementById("leaderMe");
  if(!list||!me)return;
@@ -1225,7 +1236,7 @@ function renderLeaderboard(){
  if(!_leaderData){me.textContent="Your points: "+db.xp;
   showPinned({name:myName,points:db.xp,weekly:0,tier:tierLabel(tierOf())},0);
   if(!_leaderLoading&&!_leaderTried)loadLeaderboard();return}
- const rows=[..._leaderData.users].sort((a,b)=>week?(b.weekly-a.weekly):(b.points-a.points));
+ const rows=realLeaderRows(_leaderData.users,myName).sort((a,b)=>week?(b.weekly-a.weekly):(b.points-a.points));
  if(!rows.length){me.textContent="Your points: "+db.xp;
   list.innerHTML='<p class="sub">No students on the leaderboard yet — study something and be the first.</p>';
   showPinned({name:myName,points:db.xp,weekly:0,tier:tierLabel(tierOf())},0);return}
@@ -1244,10 +1255,10 @@ async function loadLeaderboard(){
  try{const r=await fetch(REGISTRY_URL+"?action=leaderboard");
   const data=await r.json().catch(()=>null);
   if(data&&data.ok&&Array.isArray(data.users)){
-   const rows=data.users.filter(u=>u&&u.name)
+   const myName=displayName();
+   const rows=realLeaderRows(data.users,myName)
     .map(u=>({name:String(u.name),points:Number(u.points)||0,weekly:Number(u.weekly)||0,tier:String(u.tier||"Free")}))
     .sort((a,b)=>b.points-a.points);
-   const myName=displayName();
    const idx=rows.findIndex(u=>u.name===myName&&u.points===db.xp);
    _leaderData={users:rows,total:rows.length,rank:idx>=0?idx+1:0};
   }else if(!_leaderData){
