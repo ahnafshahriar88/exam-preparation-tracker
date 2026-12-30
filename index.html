@@ -40,7 +40,7 @@ section.page{display:none}section.page.active{display:block}
 #focusMode .big{font-size:72px}.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ff8a3c,#c81e1e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;transition:transform 4s ease-in-out;margin:14px auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal .box{background:var(--card);color:var(--text);border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px}
-.plan{border:2px solid var(--line);border-radius:16px;padding:16px;flex:1;min-width:200px}.plan.pro{border-color:#f59e0b}.plan.plus{border-color:#38bdf8}
+.plan{border:2px solid var(--line);border-radius:16px;padding:16px;flex:1;min-width:200px}.plan.pro{border-color:rgba(245,158,11,.65);box-shadow:0 0 24px rgba(245,158,11,.18);border-color:#f59e0b}.plan.plus{border-color:rgba(168,85,247,.55)}
 .mcqOpt{display:block;width:100%;text-align:left;margin:6px 0}.mcqOpt.correct{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:800}.mcqOpt.wrong{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:800}.mcqWhy{background:color-mix(in srgb,var(--green) 12%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
 
@@ -202,12 +202,19 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
 #leaderPinned{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;
  margin-top:var(--sp3);box-shadow:0 12px 32px rgba(0,0,0,.35);
  background:color-mix(in srgb,var(--green) 26%,var(--card))}
-.tierBadge{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
- min-width:24px;height:20px;padding:0 7px;margin-left:6px;border-radius:999px;color:#fff;
- font-size:12px;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1;flex:none;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(124,58,237,.35)}
-.tierBadge.pro{background:linear-gradient(120deg,#f59e0b,#7c3aed 70%)}
-.tierBadge.plus{background:linear-gradient(120deg,#a855f7,#4f46e5)}
+.tierBadge{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:3px;vertical-align:middle;
+ min-width:24px;height:20px;padding:0 7px;margin-left:6px;border-radius:999px;color:#fff;overflow:hidden;
+ font-size:12px;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1;flex:none}
+.tierBadge svg{width:12px;height:12px;flex:none}
+.tierBadge.plus{background:linear-gradient(120deg,#a855f7,#6d28d9);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(124,58,237,.3)}
+.tierBadge.pro{height:22px;padding:0 9px;color:#3d2703;
+ background:linear-gradient(115deg,#fde68a 0%,#f59e0b 38%,#d97706 62%,#fbbf24 100%);
+ border:1px solid rgba(255,236,170,.9);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(146,64,14,.45),0 0 14px rgba(245,158,11,.55),0 3px 10px rgba(217,119,6,.4)}
+.tierBadge.pro::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%)}
+@media(prefers-reduced-transparency:reduce){.tierBadge.pro{box-shadow:none}.tierBadge.pro::after{display:none}}
 .leaderRow{box-sizing:border-box;max-width:100%}
 .leaderRow .who{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .leaderAvatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -391,12 +398,12 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
   <div class="card"><b>Subscription</b><p class="sub" id="subCurrentLine"></p></div>
   <div class="card" id="plans"><b>Plans</b><div class="row" style="align-items:stretch">
    <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>All subjects &amp; topics tracking</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: <b>5/day</b></li><li>MCQ Practice: <b>5 questions/day</b></li><li>Focus timer &amp; relaxation</li><li>Leaderboard with every student</li></ul><b>Free forever</b></div>
-   <div class="plan plus"><b>✨ Plus</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>30/day</b></li><li>MCQ Practice: <b>50 questions/day</b></li><li>Everything in Free</li><li>Advanced stats, themes &amp; weekly report stay Pro-only</li></ul>
+   <div class="plan plus"><b><span class="tierBadge plus" title="Plus" aria-label="Plus">P+</span> Plus</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>30/day</b></li><li>MCQ Practice: <b>50 questions/day</b></li><li>Everything in Free</li><li>Advanced stats, themes &amp; weekly report stay Pro-only</li></ul>
    <div class="row"><select id="plusDur" aria-label="Plus duration">
     <option value="1">1 month — Tk 49</option><option value="3">3 months — Tk 129</option>
     <option value="6">6 months — Tk 239</option><option value="12">12 months — Tk 399</option></select></div>
    <b id="plusPrice">Tk 49 / 1 month</b><div class="row"><button id="plusBtn" class="primary">Get Plus</button></div></div>
-   <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>100/day</b></li><li>MCQ Practice: <b>200 questions/day</b></li><li>Advanced stats &amp; weak-topic analysis</li><li>AI Note Maker &amp; weekly report card</li><li>Priority feature requests</li></ul>
+   <div class="plan pro"><b><span class="tierBadge pro" title="Pro" aria-label="Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18h18l-1.6-9.2-4.9 3.9L12 5l-2.5 7.7-4.9-3.9L3 18zm0 2h18v2H3v-2z"/></svg>P</span> Pro</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>100/day</b></li><li>MCQ Practice: <b>200 questions/day</b></li><li>Advanced stats &amp; weak-topic analysis</li><li>AI Note Maker &amp; weekly report card</li><li>Priority feature requests</li></ul>
    <div class="row"><select id="proDur" aria-label="Pro duration">
     <option value="1">1 month — Tk 99</option><option value="3">3 months — Tk 269</option>
     <option value="6">6 months — Tk 499</option><option value="12">12 months — Tk 899</option></select></div>
@@ -676,7 +683,7 @@ function tierOf(){if(session&&String(session).toLowerCase()==="ahnafshahriar888@
  return db&&(db.plan==="plus"||db.plan==="pro")?db.plan:"free"}
 function tierLabel(t){return t==="pro"?"Pro":t==="plus"?"Plus":"Free"}
 function tierBadgeHtml(t){t=String(t||tierOf()).toLowerCase();
- if(t==="pro")return' <span class="tierBadge pro" title="Pro" aria-label="Pro">P</span>';
+ if(t==="pro")return' <span class="tierBadge pro" title="Pro" aria-label="Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18h18l-1.6-9.2-4.9 3.9L12 5l-2.5 7.7-4.9-3.9L3 18zm0 2h18v2H3v-2z"/></svg>P</span>';
  if(t==="plus")return' <span class="tierBadge plus" title="Plus" aria-label="Plus">P+</span>';
  return""}
 function planLabel(email){
