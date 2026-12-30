@@ -281,6 +281,16 @@ button:disabled{transform:none}
   <button class="danger" id="resetBtn">Reset my data</button></div>
   <p class="sub">Your study data stays in this browser; only your name, phone number, Gmail and subscription info go to the creator's registry sheet. Export a backup to move your study data to another phone or browser.</p>
   <div class="row"><button id="shareBtn">🔗 Share this tracker with a friend</button><span class="sub" id="shareMsg"></span></div>
+  <div class="card hidden" id="deleteCard"><b>Delete account</b>
+   <p class="sub">This removes your account and all your study data on this device. You can create a new account afterwards with the same Gmail.</p>
+   <div class="row"><button class="danger" id="deleteAccountBtn">Delete my account</button></div>
+   <div id="deleteConfirmBox" class="hidden">
+    <p class="sub">Are you sure? This cannot be undone. Type <b>DELETE</b> below to confirm.</p>
+    <div class="row"><input id="deleteConfirmInput" placeholder="Type DELETE" autocomplete="off">
+    <button class="danger" id="deleteConfirmBtn">Yes, delete my account</button>
+    <button id="deleteCancelBtn">Cancel</button></div>
+    <p class="sub" id="deleteMsg"></p>
+   </div></div>
  </section>
 
 
@@ -441,7 +451,9 @@ function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
  return{cur,best}}
 function showApp(goHome){auth.classList.add("hidden");app.classList.remove("hidden");load();if(goHome)document.querySelector('nav button[data-page="home"]')?.click();
  hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 Consistency matters more than temporary motivation.";
- profileCard.innerHTML="<b>"+esc(users[session]?.name||"Guest")+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";render()}
+ profileCard.innerHTML="<b>"+esc(users[session]?.name||"Guest")+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
+ deleteCard.classList.toggle("hidden",session==="guest"||!users[session]);
+ deleteConfirmBox.classList.add("hidden");deleteConfirmInput.value="";deleteMsg.textContent="";render()}
 /* Login mascot: covers its eyes while a password is typed, peeks when revealed. */
 function updateMascot(){const revealed=authPass.type==="text"||fpNew.type==="text";
  const typing=document.activeElement===authPass||document.activeElement===fpNew;
@@ -555,6 +567,30 @@ guestBtn.onclick=()=>{const g=safeParse(localStorage.getItem("etData:guest"),nul
    localStorage.removeItem("etData:guest")}}
  session="guest";localStorage.setItem("etSession",session);showApp(true)};
 logoutBtn.onclick=()=>{localStorage.removeItem("etSession");location.reload()};
+/* Delete account: removes only this user's local record + data on this device,
+   tells the creator registry (event=delete), then back to signup so the same
+   Gmail can create a fresh account. Other accounts here are untouched. */
+deleteAccountBtn.onclick=()=>{if(session==="guest"||!users[session])return;
+ deleteConfirmBox.classList.remove("hidden");deleteConfirmInput.focus()};
+deleteCancelBtn.onclick=()=>{deleteConfirmBox.classList.add("hidden");
+ deleteConfirmInput.value="";deleteMsg.textContent=""};
+deleteConfirmBtn.onclick=()=>{const email=session;
+ if(email==="guest"||!users[email])return;
+ if(deleteConfirmInput.value.trim().toUpperCase()!=="DELETE"){
+  deleteMsg.textContent="Type DELETE exactly to confirm, or press Cancel.";return}
+ const gone={name:users[email].name||"",phone:users[email].phone||""};
+ registrySend({event:"delete",name:gone.name,phone:gone.phone,email,plan:planLabel(email),
+  details:"Account deleted by user"});
+ users={...safeParse(localStorage.getItem("etUsers"),{}),...users};
+ delete users[email];
+ localStorage.setItem("etUsers",JSON.stringify(users));
+ localStorage.removeItem("etData:"+email);
+ localStorage.removeItem("etAiQuota:"+email);
+ localStorage.removeItem("etSession");
+ session="";db=null;
+ app.classList.add("hidden");auth.classList.remove("hidden");
+ tabSignup.onclick();authEmail.value=email;authPass.value="";
+ authMsg.textContent="Your account has been deleted ✅ You can create a new account now with the same Gmail."};
 themeBtn.onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("etTheme",document.body.className);
  themeBtn.textContent=document.body.classList.contains("light")?"☀️":"🌙"};
 if(localStorage.getItem("etTheme")==="light"){document.body.classList.add("light");themeBtn.textContent="☀️"}
