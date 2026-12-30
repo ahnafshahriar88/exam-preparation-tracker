@@ -40,7 +40,8 @@ section.page{display:none}section.page.active{display:block}
 #focusMode .big{font-size:72px}.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ff8a3c,#c81e1e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;transition:transform 4s ease-in-out;margin:14px auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal .box{background:var(--card);color:var(--text);border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px}
-.plan{border:2px solid var(--line);border-radius:16px;padding:16px;flex:1;min-width:200px}.plan.pro{border-color:#f59e0b}
+.plan{border:2px solid var(--line);border-radius:16px;padding:16px;flex:1;min-width:200px}.plan.pro{border-color:#f59e0b}.plan.plus{border-color:#38bdf8}
+.mcqOpt{display:block;width:100%;text-align:left;margin:6px 0}.mcqOpt.correct{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:800}.mcqOpt.wrong{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:800}.mcqWhy{background:color-mix(in srgb,var(--green) 12%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
 
 /* Glass + gentle motion */
@@ -268,11 +269,20 @@ button:disabled{transform:none}
    <div class="row"><button id="pfGroupBtn" class="primary">Save my subjects</button></div>
    <p class="sub" id="pfGroupMsg">Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.</p></div>
   <div class="card" id="plans"><b>Plans</b><div class="row" style="align-items:stretch">
-   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 5/day</li><li>Focus timer &amp; relaxation</li></ul><b>Free forever</b></div>
-   <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>Unlimited AI Coach &amp; Ask AI</li><li>Advanced stats &amp; weak-topic analysis</li><li>Custom themes</li><li>Leaderboard with friends (soon)</li><li>Priority feature requests</li></ul>
-   <b>Tk 99/month</b><div class="row"><button id="proBtn" class="primary">Upgrade to Pro</button></div><p class="sub" id="proMsg"></p></div>
+   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>All subjects &amp; topics tracking</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: <b>5/day</b></li><li>MCQ Practice: <b>5 questions/day</b></li><li>Focus timer &amp; relaxation</li></ul><b>Free forever</b></div>
+   <div class="plan plus"><b>✨ Plus</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>30/day</b></li><li>MCQ Practice: <b>50 questions/day</b></li><li>Everything in Free</li><li>Advanced stats, themes, leaderboard &amp; cloud sync stay Pro-only</li></ul>
+   <div class="row"><select id="plusDur" aria-label="Plus duration">
+    <option value="1">1 month — Tk 49</option><option value="3">3 months — Tk 129</option>
+    <option value="6">6 months — Tk 239</option><option value="12">12 months — Tk 399</option></select></div>
+   <b id="plusPrice">Tk 49 / 1 month</b><div class="row"><button id="plusBtn" class="primary">Get Plus</button></div></div>
+   <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>100/day</b></li><li>MCQ Practice: <b>200 questions/day</b></li><li>Advanced stats &amp; weak-topic analysis</li><li>AI Note Maker, weekly report, leaderboard, cloud sync</li><li>Priority feature requests</li></ul>
+   <div class="row"><select id="proDur" aria-label="Pro duration">
+    <option value="1">1 month — Tk 99</option><option value="3">3 months — Tk 269</option>
+    <option value="6">6 months — Tk 499</option><option value="12">12 months — Tk 899</option></select></div>
+   <b id="proPrice">Tk 99 / 1 month</b><div class="row"><button id="proBtn" class="primary">Get Pro</button></div><p class="sub" id="proMsg"></p></div>
+   </div>
    <p class="sub" id="proStatusLine"></p>
-  </div></div>
+  </div>
   <div class="card"><b>About the Creator</b>
    <p class="sub">Made with ❤️ by <b>Ahnaf Shahriar</b> for students everywhere.</p>
    <div class="row"><button id="creatorBtn" class="primary">Meet Ahnaf Shahriar</button></div></div>
@@ -322,10 +332,12 @@ button:disabled{transform:none}
    <p class="sub">Add ready-made chapters for your subjects in one tap.</p>
    <div class="row"><select id="tplSubject"></select><button id="tplBtn" class="primary">Add chapters</button></div>
    <p class="sub" id="tplMsg"></p></div>
-  <div class="card proCard"><b>MCQ Practice</b> <span class="chip">⭐ PRO</span>
-   <p class="sub">AI makes 5 MCQs from any topic. Counts toward your daily AI limit.</p>
+  <div class="card"><b>MCQ Practice</b> <span class="chip" id="mcqChip">Free 5/day · Plus 50/day · Pro 200/day</span>
+   <p class="sub">AI makes 5 board-style MCQs from any topic, with the correct answer + explanation after you answer. <span id="mcqLeft"></span></p>
+   <div class="row" id="mcqChips"></div>
    <div class="row"><input id="mcqTopic" placeholder="Topic (e.g. Economics: Demand)"><button id="mcqBtn" class="primary">Start MCQ</button></div>
-   <div id="mcqBox"></div></div>
+   <div id="mcqBox"></div>
+   <div class="row"><a href="https://chorcha.net" target="_blank" rel="noopener"><button type="button">📚 Practice more on Chorcha</button></a></div></div>
   <div class="card proCard"><b>AI Note Maker</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Short note + keyword chain for any topic.</p>
    <div class="row"><input id="noteTopic" placeholder="Topic (e.g. Flow Chart rules)"><button id="noteBtn" class="primary">Make note</button></div>
@@ -351,8 +363,10 @@ button:disabled{transform:none}
    <div class="row"><input id="sbUrl" placeholder="https://xxxx.supabase.co"><input id="sbKey" placeholder="Anon public key"></div>
    <div class="row"><button id="sbSave" class="primary">Save &amp; test sync</button><button id="sbPush">⬆ Upload my data</button><button id="sbPull">⬇ Download my data</button></div>
    <p class="sub" id="sbMsg"></p></div>
-  <div class="card"><b>Upgrade to Pro (bKash)</b>
-   <p class="sub">Send Tk 99 to the creator's bKash (ask Ahnaf Shahriar for the number), then enter your transaction ID. Pro unlocks after verification.</p>
+  <div class="card" id="bkashCard"><b id="bkashTitle">Upgrade to Plus / Pro (bKash)</b>
+   <p class="sub" id="bkashInfo"></p>
+   <div class="row"><select id="subTier" aria-label="Plan"><option>Plus</option><option selected>Pro</option></select>
+   <select id="subDur" aria-label="Duration"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></div>
    <div class="row"><input id="bkashTrx" placeholder="bKash Transaction ID"><button id="bkashBtn" class="primary">Submit</button></div>
    <p class="sub" id="bkashMsg"></p></div>
  </section>
@@ -417,10 +431,17 @@ window.__sbAuth={configured:sbConfigured,call:sbAuth};
    subscription records only — never study data, never passwords.
    Fire-and-forget: a registry failure must never block signup/login/subscribe. */
 const REGISTRY_URL="https://script.google.com/macros/s/AKfycbzkg_Hj6x-mNHCt58V3jnQwMwX4F1AMSFUqxyQ3s-0vNUEWxTqeBLBMKK6kEkUf7Uoa/exec";
+/* Tiers: Free / Plus / Pro with daily limits (not unlimited). */
+const AI_LIMITS={free:5,plus:30,pro:100};
+const MCQ_LIMITS={free:5,plus:50,pro:200};
+const PRICING={Plus:{1:49,3:129,6:239,12:399},Pro:{1:99,3:269,6:499,12:899}};
+function tierOf(){if(session&&String(session).toLowerCase()==="ahnafshahriar888@gmail.com")return"pro";
+ return db&&(db.plan==="plus"||db.plan==="pro")?db.plan:"free"}
+function tierLabel(t){return t==="pro"?"Pro":t==="plus"?"Plus":"Free"}
 function planLabel(email){
  if(String(email||"").toLowerCase()==="ahnafshahriar888@gmail.com")return"Pro";
  try{const d=safeParse(localStorage.getItem("etData:"+email),null);
-  if(d&&d.plan==="pro")return"Pro"}catch(e){}
+  if(d&&d.plan==="pro")return"Pro";if(d&&d.plan==="plus")return"Plus"}catch(e){}
  return"Free"}
 function registrySend(payload){
  try{if(!payload||!payload.email||payload.email==="guest")return;
@@ -434,16 +455,19 @@ window.__registry={send:registrySend,url:REGISTRY_URL};
 const CREATOR_EMAIL="ahnafshahriar888@gmail.com";
 function fmtDate(v){const d=new Date(v);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function updateProLine(){const el=document.getElementById("proStatusLine");if(!el||!db)return;
- if(session&&session.toLowerCase()===CREATOR_EMAIL)el.textContent="⭐ Pro active (Creator)";
- else if(db.plan==="pro")el.textContent=db.proExpiry?("⭐ Pro active until "+fmtDate(db.proExpiry)):"⭐ Pro active";
- else el.textContent="Free plan — Pro unlocks after the creator verifies your subscription."}
+ if(session&&session.toLowerCase()===CREATOR_EMAIL)el.textContent="⭐ Pro active (Creator) — AI 100/day, MCQ 200/day";
+ else if(db.plan==="pro"||db.plan==="plus"){const t=tierLabel(db.plan);
+  el.textContent=(db.plan==="pro"?"⭐ ":"✨ ")+t+" active"+(db.proExpiry?" until "+fmtDate(db.proExpiry):"")+
+   " — AI "+AI_LIMITS[db.plan]+"/day, MCQ "+MCQ_LIMITS[db.plan]+"/day"}
+ else el.textContent="Free plan — AI 5/day, MCQ 5/day. Plus/Pro unlock after the creator verifies your subscription."}
 function applyProStatus(st){
  if(!db||!session||session==="guest")return;
  if(session.toLowerCase()===CREATOR_EMAIL){db.plan="pro";delete db.proExpiry}
- else if(st&&st.ok&&/pro/i.test(String(st.status||st.plan||""))&&
-   (!st.expiry||new Date(st.expiry)>new Date())){db.plan="pro";
+ else{const raw=String((st&&(st.status||st.plan))||"").toLowerCase();
+  const tier=/pending|deleted/.test(raw)?"free":/plus/.test(raw)?"plus":/pro/.test(raw)?"pro":"free";
+  if(st&&st.ok&&tier!=="free"&&(!st.expiry||new Date(st.expiry)>new Date())){db.plan=tier;
    if(st.expiry)db.proExpiry=st.expiry;else delete db.proExpiry}
- else{db.plan="free";delete db.proExpiry}
+  else{db.plan="free";delete db.proExpiry}}
  save();updateProLine()}
 function checkProStatus(){
  if(!session||session==="guest"||!users[session])return;
@@ -461,6 +485,7 @@ function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
  d.topics=d.topics.filter(t=>t&&typeof t.title==="string"&&typeof t.subject==="string")
   .map(t=>({subject:t.subject,title:t.title,done:(t.done&&typeof t.done==="object")?t.done:{},weak:!!t.weak,note:typeof t.note==="string"?t.note:""}));
  d.days=d.days.filter(x=>typeof x==="string");if(typeof d.xp!=="number"||isNaN(d.xp))d.xp=0;
+ if(!["free","plus","pro"].includes(d.plan))d.plan="free";
  if(!d.profile||typeof d.profile!=="object")d.profile={};return d}
 function load(){db=normalize(safeParse(localStorage.getItem("etData:"+session),null))}
 function save(){try{localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){alert("Could not save — storage is full. Try a smaller photo or export a backup and reset.")}render()}
@@ -720,7 +745,7 @@ function renderExtra(){const q=quest();questText.textContent=q.text+(db.questCla
 questBtn.onclick=()=>{if(db.questClaimed===today()||!quest().ok)return;db.questClaimed=today();db.xp+=30;confetti();save()};
 pfSave.onclick=()=>{db.profile={...(db.profile||{}),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
  pfMsg.textContent="Saved — your coach will use this. ✅";save()};
-coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent="Daily free AI limit reached (5/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
+coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent=aiLimitMsg();save();return}
  save();coachBtn.disabled=true;coachText.textContent="Your coach is thinking… 🤔";
  const st=streaks(),weak=db.topics.filter(t=>t.weak).map(t=>t.subject+": "+t.title).slice(0,5);
  const left=db.topics.filter(t=>!db.stages.every(s=>t.done[s])).slice(0,5).map(t=>t.subject+": "+t.title);
@@ -744,22 +769,36 @@ photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Ima
  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
  db.profile=db.profile||{};db.profile.photo=c.toDataURL("image/jpeg",0.82);save();alert("Photo saved ✅")};
  img.onerror=()=>alert("That image could not be loaded. Try another photo.");img.src=url};
-// --- AI rate limit (Free: 5/day, Pro: unlimited)
+// --- AI rate limit by tier (Free 5/day, Plus 30/day, Pro 100/day)
 function aiQuota(){const q=safeParse(localStorage.getItem("etAiQuota:"+session),{});
  return q.date===today()?q:{date:today(),count:0}}
-function aiUse(){if(db.plan==="pro")return true;const q=aiQuota();
- if(q.count>=5)return false;q.count++;localStorage.setItem("etAiQuota:"+session,JSON.stringify(q));return true}
+function aiLimit(){return AI_LIMITS[tierOf()]}
+function aiUse(){const q=aiQuota();
+ if(q.count>=aiLimit())return false;q.count++;localStorage.setItem("etAiQuota:"+session,JSON.stringify(q));return true}
 function aiRefund(){const q=aiQuota();q.count=Math.max(0,q.count-1);localStorage.setItem("etAiQuota:"+session,JSON.stringify(q))}
-function aiLeftText(){aiLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited AI.":`Free plan: ${Math.max(0,5-aiQuota().count)} AI questions left today.`}
+function aiLeftText(){const t=tierOf();
+ aiLeft.textContent=tierLabel(t)+" plan: "+Math.max(0,aiLimit()-aiQuota().count)+" AI questions left today ("+aiLimit()+"/day)."}
+function aiLimitMsg(){const t=tierOf();
+ return "Daily AI limit reached ("+aiLimit()+"/day on "+tierLabel(t)+"). "+
+  (t==="pro"?"Come back tomorrow. ⭐":"Upgrade to "+(t==="free"?"Plus (30/day) or Pro (100/day)":"Pro (100/day)")+", or come back tomorrow. ⭐")}
+// --- MCQ quota by tier (Free 5/day, Plus 50/day, Pro 200/day; one set = 5)
+function mcqQuota(){const q=safeParse(localStorage.getItem("etMcqQuota:"+session),{});
+ return q.date===today()?q:{date:today(),count:0}}
+function mcqLimit(){return MCQ_LIMITS[tierOf()]}
+function mcqUse(n){const q=mcqQuota();
+ if(q.count+n>mcqLimit())return false;q.count+=n;localStorage.setItem("etMcqQuota:"+session,JSON.stringify(q));return true}
+function mcqRefund(n){const q=mcqQuota();q.count=Math.max(0,q.count-n);localStorage.setItem("etMcqQuota:"+session,JSON.stringify(q))}
+function mcqLeftText(){const el=document.getElementById("mcqLeft");if(!el)return;const t=tierOf();
+ el.textContent=tierLabel(t)+": "+Math.max(0,mcqLimit()-mcqQuota().count)+" MCQ questions left today ("+mcqLimit()+"/day)."}
 askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent="Type your question first 🙂";return}
- if(!aiUse()){askOut.textContent="Daily free AI limit reached (5/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
+ if(!aiUse()){askOut.textContent=aiLimitMsg();save();return}
  save();askBtn.disabled=true;askOut.textContent="Thinking… 🤔";
  const pf=db.profile||{};
  const prompt=`You are a friendly teacher. A student (${pf.cls||"school/college"}, ${pf.group||""}) asks: "${q}". Explain simply in easy English with one real-life example and one memory trick. Max 150 words.`;
  try{askOut.textContent=await aiText(prompt)}
  catch(e){aiRefund();save();askOut.textContent=e&&e.fallback?e.fallback+"\n\n(Your question was NOT counted — free AI is busy, try again later.)":"Something went wrong — your question was NOT counted. Try again."}
  askBtn.disabled=false};
-proBtn.onclick=()=>{alert("⭐ Pro is launching soon!\n\nFor early access, contact the creator Ahnaf Shahriar on GitHub: ahnafshahriar88");proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar88)."};
+/* Plus/Pro subscribe buttons wired with the bKash card below. */
 ["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("input",()=>{
  db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim(),roll:pfRoll.value.trim(),section:pfSection.value.trim()};save()}));
 
@@ -867,7 +906,7 @@ function fillMore(){const subs=db.subjects.length?db.subjects:Object.keys(TEMPLA
   return`<button class="${on?"on":""}" onclick="togglePaper(${jsq(k)})">${y} ${on?"✅":""}</button>`}).join("");
  const rows=[{name:(users[session]?.name||"You")+" (You)",xp:db.xp},...(db.friends||[])].sort((a,b)=>b.xp-a.xp);
  leaderList.innerHTML=rows.map((r,i)=>`<div class="row"><b>${["🥇","🥈","🥉"][i]||(i+1)+"."}</b><span style="flex:1">${esc(r.name)}</span><b>${r.xp} XP</b></div>`).join("");
- freezeMsg.textContent=`You have ${db.freezes??1} streak freeze(s). Miss a day? Use one and your streak survives.`+(db.plan==="pro"?" ⭐ Pro: +1 freeze every week.":" Free: 1 freeze. Pro gets weekly freezes.");
+ freezeMsg.textContent=`You have ${db.freezes??1} streak freeze(s). Miss a day? Use one and your streak survives.`+(db.plan==="pro"?" ⭐ Pro: +1 freeze every week.":" Pro gets weekly freezes.");
  [["sbUrl",db.sb?.url],["sbKey",db.sb?.key]].forEach(([id,v])=>{const el=$(id);if(document.activeElement!==el&&!el.dataset.dirty)el.value=v||""})}
 function doneRevision(t){db.revisions=db.revisions.filter(r=>!(r.title===t&&r.date<=today()));studyToday(15);save();sndGood()}
 function togglePaper(k){db.pastPapers[k]=!db.pastPapers[k];if(db.pastPapers[k]&&awardOnce("paper|"+k))studyToday(20);save()}
@@ -918,25 +957,64 @@ async function aiText(prompt){
  const topic=(prompt.match(/"([^"]+)"/)||[])[1]||"your topic";
  if(/^\s*(hi|hello|hey|assalamu)/i.test(topic))return "Hi! 👋 Ami tomar AI study coach. Jekono topic likho — jemon 'Economics: Demand' — ami sohoj kore bujhiye dibo.";
  const err=new Error("offline-fallback");err.fallback=`📚 ${topic} — sohoj kore bujho:\n\n1️⃣ Age definition-ta nijer bhashay bolo.\n2️⃣ Ekta real-life example khujo.\n3️⃣ Book bondho kore mone mone kauke bujhaccho emon bhabe bolo.\n4️⃣ 3ta keyword likhe rakho, kal revision-e kaj lagbe.\n\n(Free AI ekhon busy, tai offline guide dilam — ektu pore abar ask korle full AI answer paba.)`;throw err}
+/* MCQ Practice (Chorcha-style flow, AI-generated board-style questions —
+   not copied from any question bank): answer -> correct option green with
+   check, wrong pick red with cross, correct answer + explanation shown. */
+function validMcqs(qs){return Array.isArray(qs)&&qs.length>=1&&qs.every(q=>q&&
+ typeof q.q==="string"&&q.q.trim()&&Array.isArray(q.options)&&q.options.length===4&&
+ q.options.every(o=>typeof o==="string"&&o.trim())&&
+ Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4&&
+ typeof q.why==="string"&&q.why.trim())}
+async function fetchMcqs(topic){
+ const prompt=`Make 5 board-style MCQs about "${topic}" for a Bangladeshi HSC student. Reply ONLY with a JSON array, no other text: [{"q":"question","options":["a","b","c","d"],"answer":0,"why":"one short sentence explaining why the correct option is right"}] where answer is the index (0-3) of the correct option. Every question must have exactly 4 options and a why.`;
+ let lastErr=null;
+ for(let attempt=0;attempt<2;attempt++){
+  try{const t=await aiText(prompt);
+   const qs=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
+   if(validMcqs(qs))return qs.slice(0,5);
+   lastErr=new Error("invalid MCQ JSON");
+  }catch(e){lastErr=e}}
+ throw lastErr||new Error("MCQ failed")}
+function renderMcqChips(){const host=document.getElementById("mcqChips");if(!host)return;
+ const subs=(db&&db.subjects&&db.subjects.length?db.subjects:["Economics","ICT","Bangla","English","Logic","Geography"]).slice(0,6);
+ host.innerHTML=subs.map(sub=>`<button type="button" class="chip" data-mcqchip="${esc(sub)}">${esc(sub)}</button>`).join("");
+ host.querySelectorAll("[data-mcqchip]").forEach(b=>b.onclick=()=>{mcqTopic.value=b.dataset.mcqchip;mcqTopic.focus()})}
 mcqBtn.onclick=async()=>{const topic=mcqTopic.value.trim();
  if(!topic){mcqBox.innerHTML='<p class="sub">Type a topic first 🙂</p>';return}
- if(!aiUse()){mcqBox.innerHTML='<p class="sub">Daily free AI limit reached. Pro = unlimited ⭐</p>';save();return}
- save();mcqBtn.disabled=true;mcqBox.innerHTML='<p class="sub">Making your MCQs… 🤔</p>';
- try{const t=await aiText(`Make 5 MCQs about "${topic}" for a Bangladeshi HSC student. Reply ONLY with a JSON array, no other text: [{"q":"question","options":["a","b","c","d"],"answer":0}] where answer is the index of the correct option.`);
-  const qs=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));let score=0,answered=0;
-  mcqBox.innerHTML=qs.map((q,i)=>`<div class="card"><b>${i+1}. ${esc(q.q)}</b><div class="row">${
-   q.options.map((o,j)=>`<button onclick="answerMcq(this,${j},${q.answer})">${esc(o)}</button>`).join("")}</div></div>`).join("")+'<p class="sub" id="mcqScore"></p>';
-  window._mcq={score:0,answered:0,total:qs.length}}
- catch{aiRefund();save();mcqBox.innerHTML='<p class="sub">The free AI is busy right now. Your question was NOT counted — try again in a little while.</p>'}
+ if(!mcqUse(5)){const t=tierOf();
+  mcqBox.innerHTML='<p class="sub">Daily MCQ limit reached ('+mcqLimit()+' questions/day on '+tierLabel(t)+'). '+
+   (t==="pro"?'Come back tomorrow ⭐':'Upgrade to '+(t==="free"?'Plus (50/day) or Pro (200/day)':'Pro (200/day)')+' in Profile → Plans, or come back tomorrow ⭐')+'</p>';
+  mcqLeftText();save();return}
+ save();mcqBtn.disabled=true;mcqBox.innerHTML='<p class="sub">Making your MCQs… 🤔</p>';mcqLeftText();
+ try{const qs=await fetchMcqs(topic);
+  window._mcq={score:0,answered:0,total:qs.length,qs};
+  mcqBox.innerHTML=qs.map((q,i)=>`<div class="card"><b>${i+1}. ${esc(q.q)}</b><div data-mcqopts="${i}">${
+   q.options.map((o,j)=>`<button type="button" class="mcqOpt" onclick="answerMcq(this,${i},${j})">${"ABCD"[j]}. ${esc(o)}</button>`).join("")}</div>
+   <div class="mcqWhy hidden" id="mcqWhy${i}"></div></div>`).join("")+
+   '<p class="sub" id="mcqScore"></p><div class="row hidden" id="mcqNextRow"><button class="primary" id="mcqNextBtn">Next set ➜</button></div>';
+  const nb=document.getElementById("mcqNextBtn");if(nb)nb.onclick=()=>mcqBtn.click()}
+ catch{mcqRefund(5);save();mcqLeftText();
+  mcqBox.innerHTML='<p class="sub">The free AI is busy right now. These questions were NOT counted — try again in a little while.</p>'}
  mcqBtn.disabled=false};
-function answerMcq(btn,j,ans){const box=btn.parentElement;if(box.dataset.done)return;box.dataset.done=1;
- btn.classList.add(j===ans?"on":"weak","on");if(j===ans){window._mcq.score++;sndGood()}else sndPop();
- window._mcq.answered++;
- if(window._mcq.answered===window._mcq.total){const sc=window._mcq.score;
-  mcqScore.textContent=`🎉 Score: ${sc}/${window._mcq.total} · +${sc*10} XP`;db.xp+=sc*10;studyToday(0);save();if(sc>=4)confetti()}}
+function answerMcq(btn,i,j){const m=window._mcq;if(!m||!m.qs[i])return;
+ const q=m.qs[i],box=btn.parentElement;if(box.dataset.done)return;box.dataset.done=1;
+ const opts=[...box.querySelectorAll(".mcqOpt")];
+ opts.forEach((o,k)=>{o.disabled=true;
+  if(k===q.answer){o.classList.add("correct");o.textContent="✓ "+o.textContent}
+  else if(k===j){o.classList.add("wrong");o.textContent="✗ "+o.textContent}});
+ const why=document.getElementById("mcqWhy"+i);
+ if(why){why.classList.remove("hidden");
+  why.innerHTML=(j===q.answer?"✅ <b>Correct!</b> ":"❌ <b>Wrong.</b> Correct answer: <b>"+"ABCD"[q.answer]+". "+esc(q.options[q.answer])+"</b> ")+
+   "<br><span class=\"sub\">"+esc(q.why)+"</span>"}
+ if(j===q.answer){m.score++;sndGood()}else sndPop();
+ m.answered++;
+ if(m.answered===m.total){const sc=m.score;
+  mcqScore.textContent=`🎉 Score: ${sc}/${m.total} · +${sc*10} XP`;
+  const nr=document.getElementById("mcqNextRow");if(nr)nr.classList.remove("hidden");
+  db.xp+=sc*10;studyToday(0);save();if(sc>=4)confetti()}}
 noteBtn.onclick=async()=>{const topic=noteTopic.value.trim();
  if(!topic){noteOut.textContent="Type a topic first 🙂";return}
- if(!aiUse()){noteOut.textContent="Daily free AI limit reached. Pro = unlimited ⭐";save();return}
+ if(!aiUse()){noteOut.textContent=aiLimitMsg();save();return}
  save();noteBtn.disabled=true;noteOut.textContent="Making your note… 🤔";
  try{noteOut.textContent=await aiText(`Make a short study note on "${topic}" for a Bangladeshi HSC student: key points in simple English, then a keyword chain with arrows to memorize it, then 3 likely exam questions. Max 200 words.`)}
  catch{aiRefund();save();noteOut.textContent="The free AI is busy right now. Your question was NOT counted — try again in a little while."}
@@ -967,12 +1045,34 @@ sbPull.onclick=async()=>{try{const rows=await sbFetch("GET");
  if(!rows.length){sbMsg.textContent="No cloud data found for this account yet. Upload first.";return}
  db={...blank(),...rows[0].data};save();sbMsg.textContent="Downloaded ✅ Welcome back!"}
  catch(e){sbMsg.textContent="Download failed: "+String(e.message).slice(0,140)}};
-bkashBtn.onclick=()=>{const trx=bkashTrx.value.trim();
+/* Plus/Pro pricing + bKash subscribe flow */
+function subChoice(){const tier=document.getElementById("subTier")?.value==="Plus"?"Plus":"Pro";
+ const months=Number(document.getElementById("subDur")?.value)||1;
+ return{tier,months,amount:PRICING[tier][months]}}
+function syncSubUI(){const{tier,months,amount}=subChoice();
+ const info=document.getElementById("bkashInfo");
+ if(info)info.textContent="Send Tk "+amount+" to the creator's bKash (ask Ahnaf Shahriar for the number) for "+tier+" — "+months+" month"+(months>1?"s":"")+", then enter your transaction ID. "+tier+" unlocks after verification.";
+ const pp=document.getElementById("plusPrice"),pr=document.getElementById("proPrice");
+ if(pp)pp.textContent="Tk "+PRICING.Plus[Number(document.getElementById("plusDur")?.value)||1]+" / "+(Number(document.getElementById("plusDur")?.value)||1)+" month"+((Number(document.getElementById("plusDur")?.value)||1)>1?"s":"");
+ if(pr)pr.textContent="Tk "+PRICING.Pro[Number(document.getElementById("proDur")?.value)||1]+" / "+(Number(document.getElementById("proDur")?.value)||1)+" month"+((Number(document.getElementById("proDur")?.value)||1)>1?"s":"")}
+function choosePlan(tier){const dur=document.getElementById(tier==="Plus"?"plusDur":"proDur");
+ const st=document.getElementById("subTier"),sd=document.getElementById("subDur");
+ if(st)st.value=tier;if(sd&&dur)sd.value=dur.value;syncSubUI();
+ const _bc=document.getElementById("bkashCard");if(_bc&&_bc.scrollIntoView)_bc.scrollIntoView({behavior:"smooth"});
+ const msg=document.getElementById("bkashMsg");
+ if(msg)msg.textContent=tier+" selected — send the amount by bKash, then submit your Transaction ID below."}
+["plusDur","proDur","subTier","subDur"].forEach(id=>{const el=document.getElementById(id);
+ if(el)el.addEventListener("change",syncSubUI)});
+const _plusBtn=document.getElementById("plusBtn"),_proBtn=document.getElementById("proBtn");
+if(_plusBtn)_plusBtn.onclick=()=>choosePlan("Plus");
+if(_proBtn)_proBtn.onclick=()=>choosePlan("Pro");
+syncSubUI();
+bkashBtn.onclick=()=>{const trx=bkashTrx.value.trim();const{tier,months,amount}=subChoice();
  if(trx.length<6){bkashMsg.textContent="Enter your bKash Transaction ID.";return}
- db.proRequest={trx,at:new Date().toISOString()};save();
- if(session&&session!=="guest")registrySend({event:"subscribe",name:users[session]?.name||"",phone:users[session]?.phone||"",email:session,plan:"Pro",amount:99,trxid:trx,details:"bKash Pro subscription request"});
- bkashMsg.textContent="Saved ✅ Your subscription request was sent to Ahnaf Shahriar for verification. Keep this Transaction ID: "+trx};
-const _re2=renderExtra;renderExtra=function(){_re2();fillMore()};
+ db.proRequest={trx,tier,months,amount,at:new Date().toISOString()};save();
+ if(session&&session!=="guest")registrySend({event:"subscribe",name:users[session]?.name||"",phone:users[session]?.phone||"",email:session,plan:tier,amount,trxid:trx,details:"bKash "+tier+" "+months+" month"+(months>1?"s":"")+" subscription request"});
+ bkashMsg.textContent="Saved ✅ Your "+tier+" ("+months+" month"+(months>1?"s":"")+", Tk "+amount+") subscription request was sent to Ahnaf Shahriar for verification. Keep this Transaction ID: "+trx};
+const _re2=renderExtra;renderExtra=function(){_re2();fillMore();renderMcqChips();mcqLeftText()};
 
 
 // --- Guide tour, fullscreen pomodoro, rotate
@@ -1044,8 +1144,8 @@ function applyProLocks(){const pro=db.plan==="pro";
   card.querySelector(".lockVeil")?.remove();card.classList.toggle("locked",!pro);
   if(!pro){const veil=document.createElement("div");veil.className="lockVeil";
    veil.innerHTML=`<div style="font-size:34px">🔒</div><b>Pro feature</b>
-   <span>Free-te tracking, streak, chapter template ar dine 5ta AI question paba.<br>Eta unlock korte Pro nao — Tk 99/month.</span>
-   <button class="primary" onclick="document.querySelector('[data-page=profile]').click();setTimeout(()=>document.getElementById('plans').scrollIntoView({behavior:'smooth'}),300)">⭐ See Pro plan</button>`;
+   <span>Free: AI 5/day, MCQ 5/day. Plus (Tk 49/month): AI 30/day, MCQ 50/day.<br>Eta unlock korte Pro nao — Tk 99/month theke, AI 100/day, MCQ 200/day.</span>
+   <button class="primary" onclick="document.querySelector('[data-page=profile]').click();setTimeout(()=>document.getElementById('plans').scrollIntoView({behavior:'smooth'}),300)">⭐ See Plus / Pro plans</button>`;
    card.appendChild(veil)}})}
 const _re4=renderExtra;renderExtra=function(){_re4();applyProLocks()};
 
@@ -1096,7 +1196,7 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 
 // --- AI Teacher page: subject select, study-only guard
 function fillAiPage(){const keepAi=aiSubject.value;aiSubject.innerHTML=db.subjects.map(x=>`<option>${esc(x)}</option>`).join("");if(db.subjects.includes(keepAi))aiSubject.value=keepAi;
- aiPageLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited.":`Free: ${Math.max(0,5-aiQuota().count)} proshno baki ajke.`;
+ aiPageLeft.textContent=tierLabel(tierOf())+": "+Math.max(0,aiLimit()-aiQuota().count)+" proshno baki ajke ("+aiLimit()+"/day).";
  const sug={};db.subjects.forEach(sub=>{const t=db.topics.find(t=>t.subject===sub);
   sug[sub]=t?["Explain: "+t.title,"MCQ dao: "+t.title,"Keyword chain: "+t.title]:["Chapter list dao","Important topic konta?"]});
  const list=sug[aiSubject.value]||[];
@@ -1106,7 +1206,7 @@ const OFFTOPIC=/\b(girlfriend|boyfriend|love|prem|movie|song|gaan|game|football|
 aiAsk.onclick=async()=>{const q=aiQ.value.trim(),sub=aiSubject.value;
  if(!q){aiAns.textContent="Age proshno likho 🙂";return}
  if(OFFTOPIC.test(q)){aiAns.textContent="🙏 Dukkho, ami sudhu porashona-r proshner uttor dite pari. "+sub+" niye proshno koro, bujhiye dibo.";return}
- if(!aiUse()){aiAns.textContent="Ajker free 5ta proshno sesh. Pro nile unlimited ⭐";save();fillAiPage();return}
+ if(!aiUse()){aiAns.textContent="Ajker AI limit sesh ("+aiLimit()+"/day, "+tierLabel(tierOf())+" plan). Kal abar try koro, ba Plus/Pro nao ⭐";save();fillAiPage();return}
  save();aiAsk.disabled=true;aiAns.textContent="Bhabchi… 🤔";
  const prompt=`You are a friendly ${sub} teacher for a Bangladeshi HSC student. The student asks about ${sub}: "${q}". RULE: If the question is NOT about studying ${sub} or education, reply exactly: "🙏 Dukkho, ami sudhu porashona-r proshner uttor dite pari." Otherwise explain simply in easy English (Bangla words welcome) with one example and one memory trick. Max 160 words.`;
  try{aiAns.textContent=await aiText(prompt)}catch(e){aiRefund();aiAns.textContent=e&&e.fallback?e.fallback+"\n\n(Proshno count hoyni — free AI busy, ektu pore abar try koro.)":"Problem holo, proshno count hoyni. Abar try koro."}
@@ -1131,16 +1231,17 @@ async function adminLoadUsers(){
   adminUsers=Array.isArray(data.users)?data.users:[];
   adminMsg(adminUsers.length+" user(s) loaded ✅");renderAdminUsers();
  }catch(e){adminMsg("Network problem — try again.")}}
-async function adminSetPro(email,enable,days){
+async function adminSetPro(email,enable,days,tier){
  const tok=adminToken();if(!tok){adminMsg("Enter your admin token first.");return}
- adminMsg((enable?"Enabling":"Disabling")+" Pro for "+email+"…");
+ tier=tier==="Plus"?"Plus":"Pro";
+ adminMsg((enable?"Enabling "+tier:"Disabling")+" for "+email+"…");
  try{const r=await fetch(REGISTRY_URL,{method:"POST",
    headers:{"Content-Type":"text/plain;charset=utf-8"},
-   body:JSON.stringify({event:"setpro",token:tok,email,enable:!!enable,days:Number(days)||30})});
+   body:JSON.stringify({event:"setpro",token:tok,email,enable:!!enable,days:Number(days)||30,tier})});
   let data=null;try{data=await r.json()}catch(e){}
   if(data&&data.ok===false){adminMsg("Failed — check the token.");return}
-  adminMsg(enable?("⭐ Pro enabled for "+email+" for "+(Number(days)||30)+" days ✅")
-                 :("Pro disabled for "+email+" ✅"));
+  adminMsg(enable?("⭐ "+tier+" enabled for "+email+" for "+(Number(days)||30)+" days ✅")
+                 :("Plus/Pro disabled for "+email+" ✅"));
   adminLoadUsers();
  }catch(e){adminMsg("Network problem — try again.")}}
 function renderAdminUsers(){
@@ -1148,30 +1249,34 @@ function renderAdminUsers(){
  const q=(document.getElementById("adminSearch")?.value||"").toLowerCase();
  const rows=adminUsers.filter(u=>!q||[u.name,u.email,u.phone].join(" ").toLowerCase().includes(q));
  host.innerHTML=rows.length?rows.map(u=>{
-  const pro=/pro/i.test(String(u.status||u.plan||""))&&!/pending|deleted/i.test(String(u.status||""))&&
-   (!u.expiry||new Date(u.expiry)>new Date());
+  const raw=String(u.status||u.plan||"");
+  const active=!/pending|deleted/i.test(raw)&&(!u.expiry||new Date(u.expiry)>new Date());
+  const badge=active&&/plus/i.test(raw)?"✨ Plus":active&&/pro/i.test(raw)?"⭐ Pro":"Free";
   return`<div class="card" style="margin:8px 0;padding:12px">
-   <b>${esc(u.name||"—")}</b> ${pro?"⭐ Pro":"Free"}<br>
+   <b>${esc(u.name||"—")}</b> ${badge}<br>
    <span class="sub">${esc(u.email||"")} · ${esc(u.phone||"no phone")}<br>
    Status: ${esc(u.status||u.plan||"Free")}${u.expiry?" · expiry "+esc(fmtDate(u.expiry)):""}
    ${u.lastLogin?" · last login "+esc(fmtDate(u.lastLogin)):""}${u.loginCount?" · "+esc(u.loginCount)+" logins":""}</span>
-   <div class="row"><input type="number" min="1" value="30" style="max-width:90px"
-     id="days-${esc(u.email)}" aria-label="Pro duration in days">
-    <button class="primary" data-setpro="1" data-email="${esc(u.email)}">Enable Pro</button>
+   <div class="row"><select id="tier-${esc(u.email)}" aria-label="Tier" style="max-width:110px">
+     <option>Plus</option><option selected>Pro</option></select>
+    <input type="number" min="1" value="30" style="max-width:90px"
+     id="days-${esc(u.email)}" aria-label="Duration in days">
+    <button class="primary" data-setpro="1" data-email="${esc(u.email)}">Enable</button>
     <button class="danger" data-setpro="0" data-email="${esc(u.email)}">Disable</button></div></div>`}).join("")
   :'<p class="sub">No users found. Press Load users.</p>';
  host.querySelectorAll("[data-setpro]").forEach(b=>b.onclick=()=>{
   const email=b.dataset.email;
   const days=document.getElementById("days-"+email)?.value||30;
-  adminSetPro(email,b.dataset.setpro==="1",days)})}
+  const tier=document.getElementById("tier-"+email)?.value||"Pro";
+  adminSetPro(email,b.dataset.setpro==="1",days,tier)})}
 const _load2=load;load=function(){_load2();
  if(isCreator()&&db.plan!=="pro"){db.plan="pro";save()}
  let host=document.getElementById("adminCard");
  if(isCreator()){
   if(!host){host=document.createElement("div");host.className="card";host.id="adminCard";
    document.getElementById("page-profile").appendChild(host);
-   host.innerHTML=`<b>Creator Panel — Pro control ⭐</b>
-    <p class="sub">Enable or disable Pro for any user, with a duration in days.
+   host.innerHTML=`<b>Creator Panel — Plus/Pro control ⭐</b>
+    <p class="sub">Enable Plus or Pro for any user, with a duration in days, or disable.
     Expiry auto-disables Pro. Token stays only in this browser.</p>
     <div class="row"><input id="adminToken" type="password" placeholder="Admin token" autocomplete="off">
     <button id="adminTokenSave" class="primary">Save token</button></div>
