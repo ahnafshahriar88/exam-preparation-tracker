@@ -164,7 +164,7 @@ button:disabled{transform:none}
   <div class="row"><input id="authPass" type="password" placeholder="Password" autocomplete="current-password"><button id="showPass" type="button" title="Show password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="row"><button id="forgotBtn" type="button">Forgot password?</button></div>
   <div id="forgotBox" class="hidden">
-   <p class="sub"><b>Forgot your password?</b> Get a 6-digit code (OTP) on your Gmail, or use your recovery key. The code is valid for 3 minutes — use only the newest email's code (older codes stop working when a new one is sent), and check your Spam folder too. You can resend after 30 seconds.</p>
+   <p class="sub"><b>Forgot your password?</b> Get a 6-digit code (OTP) on your Gmail, or use your recovery key. The code is valid for 10 minutes — use only the newest email's code (older codes stop working when a new one is sent), and check your Spam folder too. You can resend after 30 seconds.</p>
    <div class="row"><button id="fpMethodOtp" type="button" class="primary" style="flex:1">Gmail OTP</button><button id="fpMethodKey" type="button" style="flex:1">Recovery key</button></div>
    <div class="row"><input id="fpEmail" type="email" placeholder="Your Gmail / account email" autocomplete="email"></div>
    <div id="fpOtpSendRow" class="row"><button id="fpSendBtn" type="button" class="primary" style="flex:1">Send OTP to my Gmail</button></div>
@@ -498,7 +498,7 @@ async function fpSendOtp(){const email=fpEmail.value.trim().toLowerCase();
   if(r.status===429){fpMsg.textContent="Too many codes requested. Wait a few minutes, then try again.";fpSendBtn.disabled=false;return}
   /* Generic message either way: never reveal whether this email is registered. */
   fpOtpSent=true;fpSetMethod("otp");fpStartCooldown();
-  fpMsg.textContent="If this email has an account, a 6-digit code is on its way to your Gmail. It is valid for 3 minutes — check inbox and Spam, use only the newest code, then enter it below. You can resend after 30 seconds.";
+  fpMsg.textContent="If this email has an account, a 6-digit code is on its way to your Gmail. It is valid for 10 minutes — check inbox and Spam, use only the newest code, then enter it below. You can resend after 30 seconds.";
   fpOtp.focus();
  }catch(e){fpMsg.textContent="Could not send the code — check your internet and try again.";fpSendBtn.disabled=false}}
 fpSendBtn.onclick=fpSendOtp;fpResendBtn.onclick=fpSendOtp;
