@@ -316,10 +316,6 @@ button:disabled{transform:none}
    <div class="helpItem"><b>AI Coach / Ask AI</b><br><span class="sub">Coach bole ajke ki porba; Ask AI diye jekono topic bujhe nao. Free-te dine 5ta AI question.</span></div>
    <div class="row"><button id="tourBtn" class="primary">▶️ Start quick tour</button></div></div>
 
-  <div class="card"><b>Gemini AI</b>
-   <p class="sub">Use Google Gemini for smarter AI Coach, Ask AI, MCQ and notes. Get a free key from Google AI Studio (aistudio.google.com), paste it here — it stays only in your browser, never in the public code.</p>
-   <div class="row"><input id="geminiKey" type="password" placeholder="Gemini API key"><button id="geminiSave" class="primary">Save key</button><button id="geminiTest">Test</button></div>
-   <p class="sub" id="geminiMsg"></p></div>
   <div class="card proCard"><b>Your Week in Numbers</b> <span class="chip">⭐ PRO</span><canvas id="weekChart" width="640" height="220" style="width:100%"></canvas>
    <p class="sub" id="weekStats"></p></div>
   <div class="card"><b>Chapter Templates</b>
@@ -1004,7 +1000,7 @@ timerBtn.onclick=async()=>{const starting=!int;_timerBtn();
   await goFullscreen(focusMode)}};
 
 
-// --- 3D hero (Three.js), tilt, Gemini, weekly chart
+// --- 3D hero (Three.js), tilt, weekly chart
 (function(){const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 sc.onload=()=>{try{const c=bg3d,renderer=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,2,.1,100);cam.position.z=7;
@@ -1027,21 +1023,7 @@ document.addEventListener("pointermove",e=>{const card=e.target.closest?.(".card
  const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
  card.style.transform=`perspective(800px) rotateX(${-y*4}deg) rotateY(${x*4}deg) translateY(-2px)`});
 document.addEventListener("pointerout",e=>{const card=e.target.closest?.(".card");if(card)card.style.transform=""});
-// Gemini
-geminiSave.onclick=()=>{localStorage.setItem("etGeminiKey",geminiKey.value.trim());
- geminiMsg.textContent=geminiKey.value.trim()?"Gemini key saved in your browser ✅ AI features will use Gemini now.":"Key removed — using free AI."};
-geminiKey.value=localStorage.getItem("etGeminiKey")||"";
-async function geminiText(prompt){const key=localStorage.getItem("etGeminiKey");if(!key)throw 0;
- const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
- {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
- body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
- if(!r.ok)throw 0;const j=await r.json();
- const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("").trim();if(!t)throw 0;return t}
-geminiTest.onclick=async()=>{geminiMsg.textContent="Testing Gemini… 🤔";
- try{geminiMsg.textContent="Gemini says: "+await geminiText("Say hello to a student in one short motivating sentence.")}
- catch{geminiMsg.textContent="Gemini test failed — check the key. Free AI will be used instead."}};
-const _aiText=aiText;aiText=async function(prompt){try{return await geminiText(prompt)}catch{return _aiText(prompt)}};
-// aiText already tries Gemini first (wrapper above); no fetch override needed.
+localStorage.removeItem("etGeminiKey");
 // weekly chart
 function drawWeek(){const c=weekChart;if(!c)return;const x=c.getContext("2d");x.clearRect(0,0,640,220);
  const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
