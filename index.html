@@ -754,7 +754,7 @@ coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent=aiLimitMsg();save(
  const ctx=`Student: ${users[session]?.name||"a student"}, class/level: ${pf.cls||"unknown"}, goal: ${pf.goal||"do well in exams"}, hardest subject: ${pf.weak||"unknown"}, daily study target: ${pf.mins||30} minutes. Streak: ${st.cur} days. XP: ${db.xp}. Next exam: ${nx?nx.name+" on "+new Date(nx.at).toDateString():"none added"}. Weak topics: ${weak.join("; ")||"none"}. Unfinished topics: ${left.join("; ")||"none"}.`;
  const prompt="You are a warm, encouraging study coach for a school/college student. Based on this data, give a short personal plan for today: 1) one kind sentence using their name/goal, 2) exactly what to study first and for how long, 3) one memory trick, 4) one motivating line about their streak. Max 120 words, simple English, no headings. Data: "+ctx;
  try{const t=await aiText(prompt);coachText.textContent=t}
- catch{aiRefund();coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}
+ catch(e){if(e&&e.code==="limit"){aiMarkLimit();coachText.textContent=aiLimitMsg()}else{aiRefund();coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}}
  coachBtn.disabled=false};
 const _render=render;render=function(){_render();if(db)renderExtra()};
 
@@ -776,6 +776,7 @@ function aiLimit(){return AI_LIMITS[tierOf()]}
 function aiUse(){const q=aiQuota();
  if(q.count>=aiLimit())return false;q.count++;localStorage.setItem("etAiQuota:"+session,JSON.stringify(q));return true}
 function aiRefund(){const q=aiQuota();q.count=Math.max(0,q.count-1);localStorage.setItem("etAiQuota:"+session,JSON.stringify(q))}
+function aiMarkLimit(){localStorage.setItem("etAiQuota:"+session,JSON.stringify({date:today(),count:aiLimit()}))}
 function aiLeftText(){const t=tierOf();
  aiLeft.textContent=tierLabel(t)+" plan: "+Math.max(0,aiLimit()-aiQuota().count)+" AI questions left today ("+aiLimit()+"/day)."}
 function aiLimitMsg(){const t=tierOf();
@@ -796,7 +797,7 @@ askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent
  const pf=db.profile||{};
  const prompt=`You are a friendly teacher. A student (${pf.cls||"school/college"}, ${pf.group||""}) asks: "${q}". Explain simply in easy English with one real-life example and one memory trick. Max 150 words.`;
  try{askOut.textContent=await aiText(prompt)}
- catch(e){aiRefund();save();askOut.textContent=e&&e.fallback?e.fallback+"\n\n(Your question was NOT counted — free AI is busy, try again later.)":"Something went wrong — your question was NOT counted. Try again."}
+ catch(e){if(e&&e.code==="limit"){aiMarkLimit();save();askOut.textContent=aiLimitMsg()}else{aiRefund();save();askOut.textContent=e&&e.fallback?e.fallback+"\n\n(Your question was NOT counted — free AI is busy, try again later.)":"Something went wrong — your question was NOT counted. Try again."}}
  askBtn.disabled=false};
 /* Plus/Pro subscribe buttons wired with the bKash card below. */
 ["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("input",()=>{
@@ -946,7 +947,18 @@ reportBtn.onclick=()=>{const st=streaks(),done=db.topics.filter(t=>db.stages.eve
  const url=c.toDataURL("image/png");
  reportBox.innerHTML=`<img src="${url}" style="width:100%;border-radius:16px;margin-top:10px">
  <div class="row"><a href="${url}" download="my-study-week.png"><button class="primary">⬇ Download / Share</button></a></div>`;confetti()};
+/* AI via server proxy: Gemini keys live ONLY in Apps Script (server-side,
+   rotated there); never in this code. Server enforces tier daily limit. */
 async function aiText(prompt){
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),30000);
+  const email=(session&&session!=="guest")?session:"guest@exam-tracker.local";
+  const r=await fetch(REGISTRY_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify({event:"ai",email,prompt}),signal:ctl.signal});
+  if(r.ok){const data=await r.json().catch(()=>null);
+   if(data&&data.ok&&typeof data.text==="string"&&data.text.trim())return data.text.trim();
+   if(data&&data.error==="limit"){const err=new Error("ai-limit");err.code="limit";throw err}}
+ }catch(e){if(e&&e.code==="limit")throw e}
+ // proxy busy/unreachable -> existing free AI path
  const urls=["https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai",
   "https://text.pollinations.ai/"+encodeURIComponent(prompt),
   "https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=mistral"];
@@ -973,7 +985,7 @@ async function fetchMcqs(topic){
    const qs=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
    if(validMcqs(qs))return qs.slice(0,5);
    lastErr=new Error("invalid MCQ JSON");
-  }catch(e){lastErr=e}}
+  }catch(e){if(e&&e.code==="limit")throw e;lastErr=e}}
  throw lastErr||new Error("MCQ failed")}
 function renderMcqChips(){const host=document.getElementById("mcqChips");if(!host)return;
  const subs=(db&&db.subjects&&db.subjects.length?db.subjects:["Economics","ICT","Bangla","English","Logic","Geography"]).slice(0,6);
@@ -993,8 +1005,8 @@ mcqBtn.onclick=async()=>{const topic=mcqTopic.value.trim();
    <div class="mcqWhy hidden" id="mcqWhy${i}"></div></div>`).join("")+
    '<p class="sub" id="mcqScore"></p><div class="row hidden" id="mcqNextRow"><button class="primary" id="mcqNextBtn">Next set ➜</button></div>';
   const nb=document.getElementById("mcqNextBtn");if(nb)nb.onclick=()=>mcqBtn.click()}
- catch{mcqRefund(5);save();mcqLeftText();
-  mcqBox.innerHTML='<p class="sub">The free AI is busy right now. These questions were NOT counted — try again in a little while.</p>'}
+ catch(e){mcqRefund(5);save();mcqLeftText();
+  mcqBox.innerHTML='<p class="sub">'+(e&&e.code==="limit"?aiLimitMsg():"The AI is busy right now. These questions were NOT counted — try again in a little while.")+'</p>'}
  mcqBtn.disabled=false};
 function answerMcq(btn,i,j){const m=window._mcq;if(!m||!m.qs[i])return;
  const q=m.qs[i],box=btn.parentElement;if(box.dataset.done)return;box.dataset.done=1;
@@ -1017,7 +1029,7 @@ noteBtn.onclick=async()=>{const topic=noteTopic.value.trim();
  if(!aiUse()){noteOut.textContent=aiLimitMsg();save();return}
  save();noteBtn.disabled=true;noteOut.textContent="Making your note… 🤔";
  try{noteOut.textContent=await aiText(`Make a short study note on "${topic}" for a Bangladeshi HSC student: key points in simple English, then a keyword chain with arrows to memorize it, then 3 likely exam questions. Max 200 words.`)}
- catch{aiRefund();save();noteOut.textContent="The free AI is busy right now. Your question was NOT counted — try again in a little while."}
+ catch(e){if(e&&e.code==="limit"){aiMarkLimit();save();noteOut.textContent=aiLimitMsg()}else{aiRefund();save();noteOut.textContent="The AI is busy right now. Your question was NOT counted — try again in a little while."}}
  noteBtn.disabled=false};
 // revision scheduling when Revise stage completed
 const _tog2=tog;tog=function(i,s){const was=db.topics[i].done[s];_tog2(i,s);
@@ -1209,7 +1221,7 @@ aiAsk.onclick=async()=>{const q=aiQ.value.trim(),sub=aiSubject.value;
  if(!aiUse()){aiAns.textContent="Ajker AI limit sesh ("+aiLimit()+"/day, "+tierLabel(tierOf())+" plan). Kal abar try koro, ba Plus/Pro nao ⭐";save();fillAiPage();return}
  save();aiAsk.disabled=true;aiAns.textContent="Bhabchi… 🤔";
  const prompt=`You are a friendly ${sub} teacher for a Bangladeshi HSC student. The student asks about ${sub}: "${q}". RULE: If the question is NOT about studying ${sub} or education, reply exactly: "🙏 Dukkho, ami sudhu porashona-r proshner uttor dite pari." Otherwise explain simply in easy English (Bangla words welcome) with one example and one memory trick. Max 160 words.`;
- try{aiAns.textContent=await aiText(prompt)}catch(e){aiRefund();aiAns.textContent=e&&e.fallback?e.fallback+"\n\n(Proshno count hoyni — free AI busy, ektu pore abar try koro.)":"Problem holo, proshno count hoyni. Abar try koro."}
+ try{aiAns.textContent=await aiText(prompt)}catch(e){if(e&&e.code==="limit"){aiMarkLimit();aiAns.textContent=aiLimitMsg()}else{aiRefund();aiAns.textContent=e&&e.fallback?e.fallback+"\n\n(Proshno count hoyni — free AI busy, ektu pore abar try koro.)":"Problem holo, proshno count hoyni. Abar try koro."}}
  aiAsk.disabled=false;fillAiPage()};
 const _re6=renderExtra;renderExtra=function(){_re6();fillAiPage()};
 
