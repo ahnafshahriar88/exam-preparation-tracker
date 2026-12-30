@@ -106,6 +106,28 @@ input:focus,select:focus{border-color:var(--accent)}
 .card .card{background:var(--bg);box-shadow:none}
 button:disabled{transform:none}
 @media(max-width:560px){.wrap{padding:12px}.monuHero{padding:40px 20px 32px;margin:0 -12px 16px}}
+/* Login mascot (owl) + button loading morph — reel idea adapted 2026-12-31 */
+#auth .authCard{position:relative;margin-top:56px}
+#authMascot{position:absolute;left:20px;top:-54px;width:104px;height:66px;z-index:2;pointer-events:none}
+#authMascot svg{display:block;width:100%;height:100%;overflow:visible}
+#authMascot .wing{transition:transform .28s ease;transform-box:fill-box;transform-origin:center}
+#authMascot .mascotHead{transition:transform .28s ease;transform-box:fill-box;transform-origin:50% 85%}
+#authMascot[data-state="cover"] .wingL{transform:translate(21px,-21px) rotate(32deg)}
+#authMascot[data-state="cover"] .wingR{transform:translate(-21px,-21px) rotate(-32deg)}
+#authMascot[data-state="cover"] .mascotHead{transform:translateY(3px)}
+#authMascot[data-state="peek"] .wingL{transform:translate(13px,-17px) rotate(24deg)}
+#authMascot[data-state="peek"] .wingR{transform:translate(-13px,-17px) rotate(-24deg)}
+#authMascot[data-state="peek"] .mascotHead{transform:translateY(1px) rotate(-2deg)}
+@media(max-width:560px){#authMascot{left:14px;width:92px}}
+#showPass,#fpShow{display:inline-flex;align-items:center;justify-content:center;min-width:48px}
+#showPass svg,#fpShow svg{width:22px;height:22px}
+#authBtn{position:relative;transition:transform .18s ease,background .2s ease}
+#authBtn.loading{transform:scale(.975);cursor:wait}
+#authBtn.loading::after{content:"";position:absolute;right:16px;top:50%;width:18px;height:18px;margin-top:-11px;
+ border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:authSpin .7s linear infinite}
+@keyframes authSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#authMascot .wing,#authMascot .mascotHead,#authBtn{transition:none}
+ #authBtn.loading::after{animation:none}}
 </style></head><body>
 
 <div id="wipe"></div>
@@ -118,23 +140,44 @@ button:disabled{transform:none}
  <h1>Exam Preparation Tracker</h1>
  <p class="sub">Your exams, subjects, topics and study streak — in one student-friendly place.</p>
  <div class="feat"><span class="chip">Study streak</span><span class="chip">AI Coach</span><span class="chip">Daily quests</span><span class="chip">Focus mode</span></div></div>
- <div class="card">
+ <div class="card authCard">
+  <div id="authMascot" data-state="idle" aria-hidden="true"><svg viewBox="0 0 120 76" focusable="false">
+   <g class="mascotHead">
+    <polygon points="34,22 42,6 50,20" fill="#6b4226"/><polygon points="86,22 78,6 70,20" fill="#6b4226"/>
+    <ellipse cx="60" cy="42" rx="34" ry="30" fill="#8a5a3b"/>
+    <ellipse cx="60" cy="48" rx="24" ry="20" fill="#f5ece4"/>
+    <circle cx="48" cy="40" r="5" fill="#2b1a12"/><circle cx="72" cy="40" r="5" fill="#2b1a12"/>
+    <circle cx="49.6" cy="38.4" r="1.6" fill="#fff"/><circle cx="73.6" cy="38.4" r="1.6" fill="#fff"/>
+    <polygon points="54,48 66,48 60,56" fill="#e64a12"/>
+   </g>
+   <g><path d="M38 76 L38 62 Q49 56 60 62 Q71 56 82 62 L82 76 Q71 70 60 76 Q49 70 38 76 Z" fill="#b91c1c"/>
+    <path d="M42 74 L42 64 Q51 59 58 63 L58 73 Q50 68 42 74 Z" fill="#fff3e2"/>
+    <path d="M78 74 L78 64 Q69 59 62 63 L62 73 Q70 68 78 74 Z" fill="#fff3e2"/></g>
+   <g class="wing wingL"><ellipse cx="25" cy="63" rx="15" ry="9" transform="rotate(-18 25 63)" fill="#6b4226"/>
+    <path d="M15 60 Q25 66 35 61" fill="none" stroke="#8a5a3b" stroke-width="2.4" stroke-linecap="round"/></g>
+   <g class="wing wingR"><ellipse cx="95" cy="63" rx="15" ry="9" transform="rotate(18 95 63)" fill="#6b4226"/>
+    <path d="M85 61 Q95 66 105 60" fill="none" stroke="#8a5a3b" stroke-width="2.4" stroke-linecap="round"/></g>
+  </svg></div>
   <div class="row"><button id="tabLogin" class="primary">Log in</button><button id="tabSignup">Create account</button></div>
   <div class="row hidden" id="nameRow"><input id="authName" placeholder="Your name" autocomplete="name"></div>
-  <div class="row"><input id="authEmail" type="email" placeholder="Email" autocomplete="email"></div>
-  <div class="row"><input id="authPass" type="password" placeholder="Password" autocomplete="current-password"><button id="showPass" type="button" title="Show password">👁️</button></div>
+  <div class="row"><input id="authEmail" type="email" placeholder="Gmail / email" autocomplete="email"></div>
+  <div class="row"><input id="authPass" type="password" placeholder="Password" autocomplete="current-password"><button id="showPass" type="button" title="Show password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="row"><button id="forgotBtn" type="button">Forgot password?</button></div>
   <div id="forgotBox" class="hidden">
-   <p class="sub">Enter your account email and recovery key (shown when you created the account). Old accounts without a key can reset on this device.</p>
-   <div class="row"><input id="fpEmail" type="email" placeholder="Account email"></div>
-   <div class="row"><input id="fpKey" placeholder="Recovery key (if you have one)"></div>
-   <div class="row"><input id="fpNew" type="password" placeholder="New password"><button id="fpShow" type="button">👁️</button></div>
+   <p class="sub"><b>Forgot your password?</b> Get a 6-digit code (OTP) on your Gmail, or use your recovery key.</p>
+   <div class="row"><button id="fpMethodOtp" type="button" class="primary" style="flex:1">Gmail OTP</button><button id="fpMethodKey" type="button" style="flex:1">Recovery key</button></div>
+   <div class="row"><input id="fpEmail" type="email" placeholder="Your Gmail / account email" autocomplete="email"></div>
+   <div id="fpOtpSendRow" class="row"><button id="fpSendBtn" type="button" class="primary" style="flex:1">Send OTP to my Gmail</button></div>
+   <div id="fpOtpCodeRow" class="row hidden"><input id="fpOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP code"></div>
+   <div id="fpKeyRow" class="row hidden"><input id="fpKey" placeholder="Recovery key (shown when you created the account)"></div>
+   <div class="row"><input id="fpNew" type="password" placeholder="New password" autocomplete="new-password"><button id="fpShow" type="button" title="Show password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
    <div class="row"><button id="fpBtn" class="primary" style="flex:1">Reset password</button><button id="fpClose" type="button">Cancel</button></div>
-   <p class="sub" id="fpMsg"></p></div>
+   <div id="fpResendRow" class="row hidden"><button id="fpResendBtn" type="button" style="flex:1">Resend OTP</button></div>
+   <p class="sub" id="fpMsg" role="status"></p></div>
   <div class="row"><button id="authBtn" class="primary" style="flex:1">Log in</button></div>
   <div class="row"><button id="guestBtn" style="flex:1">Continue as guest</button></div>
   <p class="sub" id="authMsg"></p>
-  <p class="sub">Accounts are stored securely (hashed password) in this browser only — no data is sent anywhere. Cloud sync across devices is on the roadmap.</p>
+  <p class="sub">Your study data stays in this browser. Your Gmail is used only so you can reset a forgotten password with an OTP code.</p>
  </div>
 </div>
 
@@ -342,6 +385,26 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function safeParse(t,f){try{const v=JSON.parse(t);return v&&typeof v==="object"?v:f}catch{return f}}
 let users=safeParse(localStorage.getItem("etUsers"),{}),session=localStorage.getItem("etSession")||"",mode="login",db=null;
+/* Gmail OTP password reset via Supabase Auth (REST; publishable key is public by design).
+   Fill these two in after creating the Supabase project. Until then OTP stays off and
+   local accounts + recovery key keep working exactly as before. */
+const SB_AUTH_URL="https://beunpsploqzfptpsaqbt.supabase.co",SB_AUTH_KEY="sb_publishable_0yemKRz7TSwjlOy_0tqSAQ_1Hf66_1y";
+const sbConfigured=()=>SB_AUTH_URL.startsWith("https://")&&!SB_AUTH_URL.includes("__")&&SB_AUTH_KEY.length>20&&!SB_AUTH_KEY.includes("__");
+async function sbAuth(path,body,token,method){
+ const r=await fetch(SB_AUTH_URL+"/auth/v1"+path,{method:method||"POST",
+  headers:{"apikey":SB_AUTH_KEY,"Content-Type":"application/json",...(token?{"Authorization":"Bearer "+token}:{})},
+  body:JSON.stringify(body||{})});
+ let data=null;try{data=await r.json()}catch(e){}
+ return{ok:r.ok,status:r.status,data}}
+/* Fire-and-forget: never block or fail local signup/login because of the network. */
+function sbEnsureAccount(email,pass,isSignup){
+ if(!sbConfigured()||!navigator.onLine)return;
+ (async()=>{try{
+   if(isSignup){await sbAuth("/signup",{email,password:pass});return}
+   const si=await sbAuth("/token?grant_type=password",{email,password:pass});
+   if(!si.ok)await sbAuth("/signup",{email,password:pass});
+ }catch(e){}})()}
+window.__sbAuth={configured:sbConfigured,call:sbAuth};
 function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0,profile:{},questClaimed:""}}
 function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
  ["exams","subjects","topics","days"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
@@ -363,32 +426,105 @@ function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
 function showApp(goHome){auth.classList.add("hidden");app.classList.remove("hidden");load();if(goHome)document.querySelector('nav button[data-page="home"]')?.click();
  hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 Consistency matters more than temporary motivation.";
  profileCard.innerHTML="<b>"+esc(users[session]?.name||"Guest")+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";render()}
+/* Login mascot: covers its eyes while a password is typed, peeks when revealed. */
+function updateMascot(){const revealed=authPass.type==="text"||fpNew.type==="text";
+ const typing=document.activeElement===authPass||document.activeElement===fpNew;
+ authMascot.dataset.state=revealed?"peek":(typing?"cover":"idle")}
+[authPass,fpNew].forEach(el=>{el.addEventListener("focus",updateMascot);el.addEventListener("blur",()=>setTimeout(updateMascot,0))});
+const EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.6 6.9A16.9 16.9 0 0 0 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/></svg>';
+function setAuthLoading(on){authBtn.classList.toggle("loading",on);authBtn.disabled=on;
+ authBtn.setAttribute("aria-busy",on?"true":"false");
+ authBtn.textContent=on?"Please wait…":(mode==="signup"?"Create account":"Log in")}
 tabLogin.onclick=()=>{mode="login";nameRow.classList.add("hidden");authBtn.textContent="Log in";tabLogin.className="primary";tabSignup.className=""};
 tabSignup.onclick=()=>{mode="signup";nameRow.classList.remove("hidden");authBtn.textContent="Create account";tabSignup.className="primary";tabLogin.className=""};
 authBtn.onclick=async()=>{const email=authEmail.value.trim().toLowerCase(),pass=authPass.value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg.textContent="Enter a valid email address (e.g. you@example.com).";return}
  if(mode==="signup"&&pass.length<6){authMsg.textContent="Choose a password of at least 6 characters.";return}
  if(pass.length<4){authMsg.textContent="Enter your password.";return}
+ setAuthLoading(true);const authT0=Date.now();
+ try{
  const h=await hash(email+":"+pass);
  if(mode==="signup"){if(users[email]){authMsg.textContent="Account already exists — log in instead.";return}
   const rk=Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   users[email]={name:authName.value.trim()||email.split("@")[0],hash:h,recovery:await hash("recovery:"+rk)};
   localStorage.setItem("etUsers",JSON.stringify(users));
+  sbEnsureAccount(email,pass,true);
   session=email;localStorage.setItem("etSession",session);
   recoveryKeyText.textContent=rk;recoveryMsg.textContent="";recoveryModal.classList.remove("hidden");return}
  else if(!users[email]||users[email].hash!==h){authMsg.textContent="Wrong email or password.";return}
- session=email;localStorage.setItem("etSession",session);showApp(true)};
+ session=email;localStorage.setItem("etSession",session);sbEnsureAccount(email,pass,false);showApp(true);
+ }finally{const wait=350-(Date.now()-authT0);if(wait>0)await new Promise(r=>setTimeout(r,wait));setAuthLoading(false)}};
 recoveryCopy.onclick=async()=>{try{await navigator.clipboard.writeText(recoveryKeyText.textContent);recoveryMsg.textContent="Copied ✅ Paste it somewhere safe."}catch{recoveryMsg.textContent="Copy failed — write the key down instead."}};
 recoveryDone.onclick=()=>{recoveryModal.classList.add("hidden");showApp(true)};
 [authEmail,authPass,authName].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")authBtn.click()}));
 
-showPass.onclick=()=>{authPass.type=authPass.type==="password"?"text":"password";showPass.textContent=authPass.type==="password"?"👁️":"🙈";showPass.title=authPass.type==="password"?"Show password":"Hide password"};
-fpShow.onclick=()=>{fpNew.type=fpNew.type==="password"?"text":"password";fpShow.textContent=fpNew.type==="password"?"👁️":"🙈"};
+showPass.onclick=()=>{authPass.type=authPass.type==="password"?"text":"password";
+ showPass.innerHTML=authPass.type==="password"?EYE_SVG:EYE_OFF_SVG;
+ showPass.title=authPass.type==="password"?"Show password":"Hide password";
+ showPass.setAttribute("aria-label",showPass.title);updateMascot();authPass.focus()};
+fpShow.onclick=()=>{fpNew.type=fpNew.type==="password"?"text":"password";
+ fpShow.innerHTML=fpNew.type==="password"?EYE_SVG:EYE_OFF_SVG;
+ fpShow.title=fpNew.type==="password"?"Show password":"Hide password";
+ fpShow.setAttribute("aria-label",fpShow.title);updateMascot();fpNew.focus()};
 forgotBtn.onclick=()=>{forgotBox.classList.toggle("hidden");if(!forgotBox.classList.contains("hidden")&&authEmail.value.trim())fpEmail.value=authEmail.value.trim()};fpClose.onclick=()=>forgotBox.classList.add("hidden");
+let fpMethod="otp",fpOtpSent=false,fpCooldownUntil=0,fpCooldownTimer=null;
+function fpSetMethod(m){fpMethod=m;
+ fpMethodOtp.className=m==="otp"?"primary":"";fpMethodKey.className=m==="key"?"primary":"";
+ fpOtpSendRow.classList.toggle("hidden",m!=="otp");
+ fpOtpCodeRow.classList.toggle("hidden",!(m==="otp"&&fpOtpSent));
+ fpResendRow.classList.toggle("hidden",!(m==="otp"&&fpOtpSent));
+ fpKeyRow.classList.toggle("hidden",m!=="key");fpMsg.textContent=""}
+fpMethodOtp.onclick=()=>fpSetMethod("otp");fpMethodKey.onclick=()=>fpSetMethod("key");
+function fpStartCooldown(){fpCooldownUntil=Date.now()+60000;
+ const tick=()=>{const left=Math.ceil((fpCooldownUntil-Date.now())/1000);
+  const dis=left>0;fpSendBtn.disabled=dis;fpResendBtn.disabled=dis;
+  fpResendBtn.textContent=dis?("Resend OTP in "+left+"s"):"Resend OTP";
+  if(!dis&&fpCooldownTimer){clearInterval(fpCooldownTimer);fpCooldownTimer=null}};
+ tick();if(fpCooldownTimer)clearInterval(fpCooldownTimer);fpCooldownTimer=setInterval(tick,1000)}
+async function fpSendOtp(){const email=fpEmail.value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){fpMsg.textContent="Enter your Gmail / account email first.";return}
+ if(!sbConfigured()){fpMsg.textContent="Gmail OTP is not set up yet — use your recovery key for now.";return}
+ if(Date.now()<fpCooldownUntil){fpMsg.textContent="Please wait a little before asking for another code.";return}
+ fpSendBtn.disabled=true;fpMsg.textContent="Sending code…";
+ try{/* First-time reset: an old local-only account has no Supabase user yet, so
+    /recover alone would send nothing. Create the auth user with a random
+    throwaway password first (ignored if it already exists); ownership is
+    still proven by the Gmail OTP before any real password is set. */
+  try{const rb=new Uint8Array(24);crypto.getRandomValues(rb);
+   const throwaway=[...rb].map(b=>b.toString(16).padStart(2,"0")).join("")+"Aa1!";
+   await sbAuth("/signup",{email,password:throwaway})}catch(e){}
+  const r=await sbAuth("/recover",{email});
+  if(r.status===429){fpMsg.textContent="Too many codes requested. Wait a few minutes, then try again.";fpSendBtn.disabled=false;return}
+  /* Generic message either way: never reveal whether this email is registered. */
+  fpOtpSent=true;fpSetMethod("otp");fpStartCooldown();
+  fpMsg.textContent="If this email has an account, a 6-digit code is on its way to your Gmail. Check inbox and spam, then enter it below.";
+  fpOtp.focus();
+ }catch(e){fpMsg.textContent="Could not send the code — check your internet and try again.";fpSendBtn.disabled=false}}
+fpSendBtn.onclick=fpSendOtp;fpResendBtn.onclick=fpSendOtp;
+async function fpResetWithOtp(email,np){const code=fpOtp.value.trim();
+ if(!/^\d{6}$/.test(code)){fpMsg.textContent="Enter the 6-digit code from your Gmail.";return}
+ fpBtn.disabled=true;fpMsg.textContent="Checking code…";
+ try{const v=await sbAuth("/verify",{email,token:code,type:"recovery"});
+  if(!v.ok||!v.data||!v.data.access_token){
+   fpMsg.textContent=v.status===429?"Too many tries. Wait a few minutes, then ask for a new code.":"That code is wrong or has expired. Check the newest email, or resend a code.";
+   fpBtn.disabled=false;return}
+  const u=await sbAuth("/user",{password:np},v.data.access_token,"PUT");
+  if(!u.ok){fpMsg.textContent="Code accepted, but the password could not be changed. Ask for a new code and try again.";fpBtn.disabled=false;return}
+  /* Keep the local account in step (create it on a new device if needed). */
+  if(!users[email])users[email]={name:email.split("@")[0]};
+  users[email].hash=await hash(email+":"+np);localStorage.setItem("etUsers",JSON.stringify(users));
+  fpBtn.disabled=false;fpOtpSent=false;fpOtp.value="";fpNew.value="";
+  authEmail.value=email;forgotBox.classList.add("hidden");
+  authMsg.textContent="Password reset ✅ Now log in with your new password.";
+ }catch(e){fpMsg.textContent="Network problem — check your internet and try again.";fpBtn.disabled=false}}
 fpBtn.onclick=async()=>{const email=fpEmail.value.trim().toLowerCase(),np=fpNew.value;
  if(!email){fpMsg.textContent="Enter your account email first.";return}
- if(!users[email]){fpMsg.textContent="No account found with this email on this device.";return}
  if(np.length<6){fpMsg.textContent="New password must be at least 6 characters.";return}
+ if(fpMethod==="otp"){
+  if(!fpOtpSent){await fpSendOtp();return}
+  await fpResetWithOtp(email,np);return}
+ if(!users[email]){fpMsg.textContent="No account found with this email on this device. Try Gmail OTP instead.";return}
  if(users[email].recovery){const kh=await hash("recovery:"+fpKey.value.trim().toUpperCase());
   if(kh!==users[email].recovery){fpMsg.textContent="Wrong recovery key.";return}}
  users[email].hash=await hash(email+":"+np);localStorage.setItem("etUsers",JSON.stringify(users));
