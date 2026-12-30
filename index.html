@@ -160,6 +160,7 @@ button:disabled{transform:none}
   </svg></div>
   <div class="row"><button id="tabLogin" class="primary">Log in</button><button id="tabSignup">Create account</button></div>
   <div class="row hidden" id="nameRow"><input id="authName" placeholder="Your name" autocomplete="name"></div>
+  <div class="row hidden" id="phoneRow"><input id="authPhone" type="tel" placeholder="Phone number (e.g. 01XXXXXXXXX)" autocomplete="tel" inputmode="tel"></div>
   <div class="row"><input id="authEmail" type="email" placeholder="Gmail / email" autocomplete="email"></div>
   <div class="row"><input id="authPass" type="password" placeholder="Password" autocomplete="current-password"><button id="showPass" type="button" title="Show password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="row"><button id="forgotBtn" type="button">Forgot password?</button></div>
@@ -177,7 +178,7 @@ button:disabled{transform:none}
   <div class="row"><button id="authBtn" class="primary" style="flex:1">Log in</button></div>
   <div class="row"><button id="guestBtn" style="flex:1">Continue as guest</button></div>
   <p class="sub" id="authMsg"></p>
-  <p class="sub">Your study data stays in this browser. Your Gmail is used only so you can reset a forgotten password with an OTP code.</p>
+  <p class="sub">Your study data stays in this browser. Your name, phone number and Gmail are sent to the creator's registry sheet (for account & subscription records), and your Gmail is used for password-reset OTP codes.</p>
  </div>
 </div>
 
@@ -278,7 +279,7 @@ button:disabled{transform:none}
   <button onclick="document.getElementById('importFile').click()">⬆ Import backup</button>
   <input id="importFile" type="file" accept=".json" hidden>
   <button class="danger" id="resetBtn">Reset my data</button></div>
-  <p class="sub">Your data never leaves your device. Export a backup to move it to another phone or browser.</p>
+  <p class="sub">Your study data stays in this browser; only your name, phone number, Gmail and subscription info go to the creator's registry sheet. Export a backup to move your study data to another phone or browser.</p>
   <div class="row"><button id="shareBtn">🔗 Share this tracker with a friend</button><span class="sub" id="shareMsg"></span></div>
  </section>
 
@@ -405,6 +406,21 @@ function sbEnsureAccount(email,pass,isSignup){
    if(!si.ok)await sbAuth("/signup",{email,password:pass});
  }catch(e){}})()}
 window.__sbAuth={configured:sbConfigured,call:sbAuth};
+/* Creator registry (Google Sheet via Apps Script webhook): name/phone/Gmail +
+   subscription records only — never study data, never passwords.
+   Fire-and-forget: a registry failure must never block signup/login/subscribe. */
+const REGISTRY_URL="https://script.google.com/macros/s/AKfycbzkg_Hj6x-mNHCt58V3jnQwMwX4F1AMSFUqxyQ3s-0vNUEWxTqeBLBMKK6kEkUf7Uoa/exec";
+function planLabel(email){
+ if(String(email||"").toLowerCase()==="ahnafshahriar888@gmail.com")return"Pro";
+ try{const d=safeParse(localStorage.getItem("etData:"+email),null);
+  if(d&&d.plan==="pro")return"Pro"}catch(e){}
+ return"Free"}
+function registrySend(payload){
+ try{if(!payload||!payload.email||payload.email==="guest")return;
+  fetch(REGISTRY_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify(payload),keepalive:true}).catch(()=>{});
+ }catch(e){}}
+window.__registry={send:registrySend,url:REGISTRY_URL};
 function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0,profile:{},questClaimed:""}}
 function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
  ["exams","subjects","topics","days"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
@@ -436,28 +452,32 @@ const EYE_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function setAuthLoading(on){authBtn.classList.toggle("loading",on);authBtn.disabled=on;
  authBtn.setAttribute("aria-busy",on?"true":"false");
  authBtn.textContent=on?"Please wait…":(mode==="signup"?"Create account":"Log in")}
-tabLogin.onclick=()=>{mode="login";nameRow.classList.add("hidden");authBtn.textContent="Log in";tabLogin.className="primary";tabSignup.className=""};
-tabSignup.onclick=()=>{mode="signup";nameRow.classList.remove("hidden");authBtn.textContent="Create account";tabSignup.className="primary";tabLogin.className=""};
+tabLogin.onclick=()=>{mode="login";nameRow.classList.add("hidden");phoneRow.classList.add("hidden");authBtn.textContent="Log in";tabLogin.className="primary";tabSignup.className=""};
+tabSignup.onclick=()=>{mode="signup";nameRow.classList.remove("hidden");phoneRow.classList.remove("hidden");authBtn.textContent="Create account";tabSignup.className="primary";tabLogin.className=""};
 authBtn.onclick=async()=>{const email=authEmail.value.trim().toLowerCase(),pass=authPass.value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg.textContent="Enter a valid email address (e.g. you@example.com).";return}
  if(mode==="signup"&&pass.length<6){authMsg.textContent="Choose a password of at least 6 characters.";return}
+ const phone=authPhone.value.trim();
+ if(mode==="signup"&&phone.replace(/\D/g,"").length<11){authMsg.textContent="Enter your phone number (at least 11 digits, e.g. 01XXXXXXXXX).";return}
  if(pass.length<4){authMsg.textContent="Enter your password.";return}
  setAuthLoading(true);const authT0=Date.now();
  try{
  const h=await hash(email+":"+pass);
  if(mode==="signup"){if(users[email]){authMsg.textContent="Account already exists — log in instead.";return}
   const rk=Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-  users[email]={name:authName.value.trim()||email.split("@")[0],hash:h,recovery:await hash("recovery:"+rk)};
+  users[email]={name:authName.value.trim()||email.split("@")[0],phone,hash:h,recovery:await hash("recovery:"+rk)};
   localStorage.setItem("etUsers",JSON.stringify(users));
   sbEnsureAccount(email,pass,true);
+  registrySend({event:"signup",name:users[email].name,phone,email,plan:planLabel(email)});
   session=email;localStorage.setItem("etSession",session);
   recoveryKeyText.textContent=rk;recoveryMsg.textContent="";recoveryModal.classList.remove("hidden");return}
  else if(!users[email]||users[email].hash!==h){authMsg.textContent="Wrong email or password.";return}
- session=email;localStorage.setItem("etSession",session);sbEnsureAccount(email,pass,false);showApp(true);
+ session=email;localStorage.setItem("etSession",session);sbEnsureAccount(email,pass,false);
+ registrySend({event:"login",name:users[email].name||"",phone:users[email].phone||"",email,plan:planLabel(email)});showApp(true);
  }finally{const wait=350-(Date.now()-authT0);if(wait>0)await new Promise(r=>setTimeout(r,wait));setAuthLoading(false)}};
 recoveryCopy.onclick=async()=>{try{await navigator.clipboard.writeText(recoveryKeyText.textContent);recoveryMsg.textContent="Copied ✅ Paste it somewhere safe."}catch{recoveryMsg.textContent="Copy failed — write the key down instead."}};
 recoveryDone.onclick=()=>{recoveryModal.classList.add("hidden");showApp(true)};
-[authEmail,authPass,authName].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")authBtn.click()}));
+[authEmail,authPass,authName,authPhone].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")authBtn.click()}));
 
 showPass.onclick=()=>{authPass.type=authPass.type==="password"?"text":"password";
  showPass.innerHTML=authPass.type==="password"?EYE_SVG:EYE_OFF_SVG;
@@ -893,7 +913,8 @@ sbPull.onclick=async()=>{try{const rows=await sbFetch("GET");
 bkashBtn.onclick=()=>{const trx=bkashTrx.value.trim();
  if(trx.length<6){bkashMsg.textContent="Enter your bKash Transaction ID.";return}
  db.proRequest={trx,at:new Date().toISOString()};save();
- bkashMsg.textContent="Saved on this device ✅ Now send this Transaction ID to Ahnaf Shahriar (GitHub: ahnafshahriar88) so he can verify and unlock Pro: "+trx};
+ if(session&&session!=="guest")registrySend({event:"subscribe",name:users[session]?.name||"",phone:users[session]?.phone||"",email:session,plan:"Pro",amount:99,trxid:trx,details:"bKash Pro subscription request"});
+ bkashMsg.textContent="Saved ✅ Your subscription request was sent to Ahnaf Shahriar for verification. Keep this Transaction ID: "+trx};
 const _re2=renderExtra;renderExtra=function(){_re2();fillMore()};
 
 
