@@ -3,60 +3,58 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exam Preparation Tracker — Study Streaks, Countdowns & Topics</title>
 <meta name="description" content="Free student-friendly exam tracker: accounts, study streaks, exam countdowns, customizable subjects, topics and study stages. Works great on phones.">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#171210">
 <meta property="og:title" content="Exam Preparation Tracker — by Ahnaf Shahriar">
 <meta property="og:description" content="Free exam tracker for every student: streaks, countdowns, subjects, topics, AI coach and focus timer.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ahnafshahriar88.github.io/exam-preparation-tracker/"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
-body.light{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b}
+:root{--bg:#171210;--card:#241a16;--line:#3d2c24;--text:#f5ece4;--muted:#c9ab97;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--accent:#ff7a3c}
+body.light{--bg:#fff8f0;--card:#ffffff;--line:#eeddc9;--text:#2b1a12;--muted:#7a5c4a;--accent:#c2410c}
 body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px}
-.wrap{max-width:960px;margin:auto;padding:16px}h1{font-family:Fredoka,Nunito,sans-serif;font-size:26px;margin:6px 0}h2{margin:22px 0 8px;font-size:19px}
-.sub{color:var(--muted);font-size:14px}.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:20px;padding:20px;margin:14px 0;transform-style:preserve-3d}
-.big{font-size:30px;font-weight:800;line-height:1.15}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.wrap{max-width:960px;margin:auto;padding:16px}h1{font-family:Fredoka,Nunito,sans-serif;font-size:26px;margin:6px 0}h2{margin:24px 0 8px;font-size:19px}
+.sub{color:var(--muted);font-size:14px}.hero{position:relative;overflow:hidden;background:#7a0d0d;color:#fff3e2;border-radius:16px;padding:24px;margin:14px 0;transform-style:preserve-3d}
+.big{font-size:30px;font-weight:800;line-height:1.15}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{text-align:center}.stat b{font-size:28px;display:block}
-button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer;font-size:15px;min-height:44px}
+button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer;font-size:15px;min-height:44px}
 button.primary{background:#f97316;border-color:#f97316;color:#fff;font-weight:700}
 button.on{background:#16a34a;border-color:#16a34a;color:#fff}button.weak.on{background:#dc2626;border-color:#dc2626}
-button.danger{color:#f87171}button:disabled{opacity:.45;cursor:not-allowed}input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;flex:1;min-width:140px}
+button.danger{color:#f87171}button:disabled{opacity:.45;cursor:not-allowed}input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;flex:1;min-width:140px}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
 .topic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.note{width:100%;margin-top:8px;flex:none}
-.chip{background:var(--line);border-radius:999px;padding:3px 10px;font-size:12px}.empty{color:var(--muted);padding:16px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.chip{background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}.empty{color:var(--muted);padding:16px;border:1px dashed var(--line);border-radius:16px;text-align:center}
 .week{display:flex;gap:6px;justify-content:space-between}.day{flex:1;text-align:center;font-size:12px;color:var(--muted)}
 .day i{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:4px auto;border-radius:50%;background:var(--line);font-style:normal;font-size:16px}
-.day.done i{background:var(--amber);color:#fff}.day.today{color:var(--text);font-weight:700}
+.day.done i{background:var(--amber);color:#2b1a12;font-weight:800}.day.today{color:var(--text);font-weight:700}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;border-radius:0;background:none;font-size:13px;padding:10px 4px}nav button.active{color:#3b82f6;font-weight:800}
+nav button{flex:1;border:0;border-radius:0;background:none;font-size:13px;padding:10px 4px}nav button.active{color:var(--accent);font-weight:800;box-shadow:inset 0 3px 0 var(--accent)}
 section.page{display:none}section.page.active{display:block}
 #auth{max-width:440px;margin:8vh auto;padding:16px}.hidden{display:none!important}
 @media(max-width:560px){.big{font-size:24px}h1{font-size:22px}button{padding:10px 12px}}
 
 .avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #f97316;background:var(--line)}
-#focusMode{position:fixed;inset:0;background:#020617;color:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
-#focusMode .big{font-size:72px}.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#38bdf8,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;transition:transform 4s ease-in-out;margin:14px auto}
+#focusMode{position:fixed;inset:0;background:#14060a;color:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#focusMode .big{font-size:72px}.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ff8a3c,#c81e1e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;transition:transform 4s ease-in-out;margin:14px auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal .box{background:var(--card);color:var(--text);border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.modal .box{background:var(--card);color:var(--text);border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px}
 .plan{border:2px solid var(--line);border-radius:16px;padding:16px;flex:1;min-width:200px}.plan.pro{border-color:#f59e0b}
 footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
 
 /* Glass + gentle motion */
-body{background:radial-gradient(600px 400px at 10% -5%,rgba(249,115,22,.35),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(59,130,246,.30),transparent 60%),radial-gradient(500px 400px at 50% 115%,rgba(168,85,247,.25),transparent 60%),var(--bg);background-attachment:fixed}
-body.light{background:radial-gradient(600px 400px at 10% -5%,rgba(251,191,36,.45),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(96,165,250,.35),transparent 60%),#f8fafc;background-attachment:fixed}
-.card{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
-nav{background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.card{background:var(--card)}
+nav{background:var(--card)}
 button{transition:transform .15s ease,background .2s ease}button:active{transform:scale(.96)}
 @media(hover:hover){button:hover{transform:translateY(-1px)}.card{transition:transform .2s ease}.card:hover{transform:translateY(-2px)}}
 section.page.active{animation:pageIn .35s ease both}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.hero{animation:pageIn .5s ease both;box-shadow:0 14px 36px rgba(239,68,68,.28)}
-#auth .card{border-radius:24px;padding:22px}
-.authHero{text-align:center;padding:18px 6px 4px}.authHero .logo{font-size:54px;animation:floaty 3s ease-in-out infinite;display:inline-block}
+.hero{animation:pageIn .5s ease both}
+#auth .card{border-radius:16px;padding:24px}
+.authHero{text-align:left;padding:24px 0 4px}.authHero .logo{font-size:54px;animation:floaty 3s ease-in-out infinite;display:inline-block}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.feat{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .card{animation:cardIn .45s ease both}.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}
@@ -67,15 +65,14 @@ section.page.active{animation:pageIn .35s ease both}
 .helpItem{padding:10px 0;border-bottom:1px solid var(--line)}.helpItem:last-child{border:0}
 #focusMode.rotated{transform:rotate(90deg);width:100vh;height:100vw;left:50%;top:50%;translate:-50% -50%}
 
-.card{transform-style:preserve-3d;will-change:transform}
-.stat b{text-shadow:0 4px 14px rgba(0,0,0,.25)}
+
 
 .proCard{position:relative}
 .proCard.locked>*:not(.lockVeil){filter:blur(3px);pointer-events:none;user-select:none}
 .lockVeil{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
-background:rgba(15,23,42,.45);backdrop-filter:blur(2px);border-radius:18px;color:#fff;text-align:center;padding:16px;z-index:2}
+background:rgba(20,6,10,.55);border-radius:16px;color:#fff;text-align:center;padding:16px;z-index:2}
 
-.subjCard{border-radius:18px;padding:16px;color:#fff;overflow:hidden;position:relative}
+.subjCard{border-radius:16px;padding:16px;color:#fff;overflow:hidden;position:relative}
 .subjIcon{font-size:34px;display:inline-block;animation:floaty 3s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.subjIcon,.card,#streak{animation:none}}
@@ -84,24 +81,33 @@ background:rgba(15,23,42,.45);backdrop-filter:blur(2px);border-radius:18px;color
 body{background:
  repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,90,31,.05) 46px 47px),
  var(--bg)}
-h1,h2,.big{font-family:'Archivo Black',Nunito,sans-serif;letter-spacing:-.5px;text-transform:uppercase}
+h1,.big{font-family:'Archivo Black',Nunito,sans-serif;letter-spacing:-.5px;text-transform:uppercase}
+h2{font-family:Nunito,sans-serif;font-weight:800}
 #auth{max-width:1100px;margin:0 auto;padding:0 16px 40px}
-.monuHero{position:relative;overflow:hidden;border-radius:0 0 28px 28px;margin:0 -16px 22px;padding:56px 28px 44px;
- background:linear-gradient(105deg,#7a0d0d 0 52%,#ff5a1f 52.2% 100%);color:#fff3e2;
- background-image:repeating-linear-gradient(115deg,transparent 0 44px,rgba(0,0,0,.14) 44px 45px),linear-gradient(105deg,#7a0d0d 0 52%,#ff5a1f 52.2% 100%)}
+.monuHero{position:relative;overflow:hidden;border-radius:0 0 24px 24px;margin:0 -16px 22px;padding:56px 28px 44px;
+ background:linear-gradient(105deg,#7a0d0d 0 52%,#e64a12 52.2% 100%);color:#fff3e2;
+ background-image:repeating-linear-gradient(115deg,transparent 0 44px,rgba(0,0,0,.14) 44px 45px),linear-gradient(105deg,#7a0d0d 0 52%,#e64a12 52.2% 100%)}
 .monuHero .mega{font-family:'Archivo Black',sans-serif;font-size:clamp(52px,11vw,124px);line-height:.92;text-transform:uppercase;letter-spacing:-2px}
 .monuHero .mega span{color:#14060a}
 .monuHero p{font-size:clamp(16px,2.4vw,21px);max-width:520px;font-weight:700}
 .monuArrow{font-size:clamp(40px,7vw,76px);font-weight:900;animation:arrowNudge 1.4s ease-in-out infinite;display:inline-block}
 @keyframes arrowNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}
-.hero{background-image:repeating-linear-gradient(115deg,transparent 0 40px,rgba(0,0,0,.16) 40px 41px),linear-gradient(105deg,#7a0d0d 0 45%,#ff5a1f 45.2% 100%)!important;border-radius:24px}
+.hero{background-image:repeating-linear-gradient(115deg,transparent 0 40px,rgba(0,0,0,.16) 40px 41px),linear-gradient(105deg,#7a0d0d 0 45%,#e64a12 45.2% 100%)!important;border-radius:16px}
 .hero .big{font-size:clamp(30px,6vw,52px);line-height:1;text-transform:uppercase}
-button.primary{background:linear-gradient(105deg,#c81e1e,#ff5a1f);text-transform:uppercase;letter-spacing:.4px}
-nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
-#wipe{position:fixed;inset:0;z-index:60;pointer-events:none;background:linear-gradient(105deg,#7a0d0d 0 50%,#ff5a1f 50.2% 100%);
+button.primary{background:linear-gradient(105deg,#b91c1c,#ea580c);border-color:#b91c1c;color:#fff}
+nav button{min-height:56px;font-size:12px}
+#wipe{position:fixed;inset:0;z-index:60;pointer-events:none;background:linear-gradient(105deg,#7a0d0d 0 50%,#e64a12 50.2% 100%);
  clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%);transition:clip-path .55s cubic-bezier(.7,0,.2,1)}
 #wipe.go{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}
 @media(prefers-reduced-motion:reduce){.monuArrow{animation:none}#wipe{transition:none}}
+/* Design polish 2026-12-31: focus, feedback, flat nested cards */
+nav svg{width:22px;height:22px;display:block;margin:0 auto 2px}
+button,input,select,a{outline:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input:focus,select:focus{border-color:var(--accent)}
+.card .card{background:var(--bg);box-shadow:none}
+button:disabled{transform:none}
+@media(max-width:560px){.wrap{padding:12px}.monuHero{padding:40px 20px 32px;margin:0 -12px 16px}}
 </style></head><body>
 
 <div id="wipe"></div>
@@ -110,10 +116,10 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
   <div class="mega">Ready for<br><span>Exam</span> Day?<br>We are! <span class="monuArrow">➜</span></div>
   <p>Streak, MCQ, AI coach ar chapter tracking — sob ek jaygay. Consistency matters more than temporary motivation.</p>
  </div>
- <div class="authHero"><span class="logo">📚</span>
+ <div class="authHero">
  <h1>Exam Preparation Tracker</h1>
  <p class="sub">Your exams, subjects, topics and study streak — in one student-friendly place.</p>
- <div class="feat"><span class="chip">🔥 Study streak</span><span class="chip">🤖 AI Coach</span><span class="chip">🎯 Daily quests</span><span class="chip">🍅 Focus mode</span></div></div>
+ <div class="feat"><span class="chip">Study streak</span><span class="chip">AI Coach</span><span class="chip">Daily quests</span><span class="chip">Focus mode</span></div></div>
  <div class="card">
   <div class="row"><button id="tabLogin" class="primary">Log in</button><button id="tabSignup">Create account</button></div>
   <div class="row hidden" id="nameRow"><input id="authName" placeholder="Your name" autocomplete="name"></div>
@@ -135,7 +141,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
 </div>
 
 <div id="app" class="hidden"><div class="wrap">
- <div class="row" style="justify-content:space-between"><h1>📚 Exam Tracker</h1>
+ <div class="row" style="justify-content:space-between"><h1>Exam Tracker</h1>
  <span><button id="soundBtn" title="Sound on/off">🔊</button> <button id="themeBtn">🌙</button> <button id="logoutBtn">Log out</button></span></div>
  <div class="sub" id="hello"></div>
 
@@ -154,13 +160,13 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
    <div class="row"><button id="checkin" class="primary">✅ I studied today</button><span class="sub" id="streakMsg"></span></div></div>
   <div class="card"><div class="row" style="margin:0"><b>Progress</b><div class="bar"><i id="bar"></i></div></div>
    <div id="subjectProgress"></div></div>
-  <div class="card"><b>🍅 Focus timer</b><div class="big" id="timer">25:00</div>
+  <div class="card"><b>Focus timer</b><div class="big" id="timer">25:00</div>
    <div class="row"><button id="timerBtn" class="primary">Start</button><button id="timerReset">Reset</button><button id="focusBtn">🎧 Focus Mode</button></div>
    <div class="row"><span class="sub">Duration:</span><button class="durBtn" data-min="15">15 min</button><button class="durBtn" data-min="25">25 min</button><button class="durBtn" data-min="50">50 min</button></div></div>
-  <div class="card"><b>🤖 Your AI Study Coach</b>
+  <div class="card"><b>Your AI Study Coach</b>
    <p class="sub" id="coachText">Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.</p>
    <div class="row"><button id="coachBtn" class="primary">✨ Coach, what should I study now?</button></div></div>
-  <div class="card"><b>🧘 Pre-Study Relaxation</b>
+  <div class="card"><b>Pre-Study Relaxation</b>
    <p class="sub">2 minutes of calm before studying = better focus and memory. Try box breathing:</p>
    <div class="breath" id="breathCircle">Ready?</div>
    <div class="row" style="justify-content:center"><button id="breathBtn" class="primary">Start breathing (4-4-4-4)</button></div>
@@ -173,17 +179,17 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
     <li><b>Sunlight + short walk</b> — morning light sets your body clock; even a 5-10 min walk boosts alertness and memory.</li>
     <li><b>Cold water on face</b> — triggers the dive reflex, quickly calming your nervous system.</li>
    </ul></div>
-  <div class="card"><b>💬 Ask AI about any topic</b>
+  <div class="card"><b>Ask AI about any topic</b>
    <p class="sub">Stuck on a topic? Ask here and get a simple explanation with an example. <span id="aiLeft"></span></p>
    <div class="row"><input id="askInput" placeholder="e.g. Explain photosynthesis simply"><button id="askBtn" class="primary">Ask AI</button></div>
    <p class="sub" id="askOut" style="white-space:pre-wrap"></p></div>
-  <div class="card"><b>🎯 Today's quest</b><p class="sub" id="questText"></p>
+  <div class="card"><b>Today's quest</b><p class="sub" id="questText"></p>
    <div class="row"><button id="questBtn">Claim quest reward</button></div></div>
-  <div class="card"><b>🏅 Your badges</b><div class="row" id="badges"></div></div>
+  <div class="card"><b>Your badges</b><div class="row" id="badges"></div></div>
  </section>
 
  <section class="page" id="page-topics">
-  <h2>📖 Subjects &amp; Topics</h2>
+  <h2>Subjects &amp; Topics</h2>
   <div class="row"><input id="subjectName" placeholder="New subject (e.g. Biology)"><button id="addSubject" class="primary">+ Subject</button></div>
   <div class="row" id="subjectChips"></div>
   <div class="row"><select id="topicSubject"></select><input id="topicName" placeholder="New topic (e.g. Chapter 3)"><button id="addTopic" class="primary">+ Topic</button></div>
@@ -193,25 +199,25 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
  </section>
 
  <section class="page" id="page-exams">
-  <h2>🗓️ My Exams</h2>
+  <h2>My Exams</h2>
   <div class="row"><input id="examName" placeholder="Exam name (e.g. Physics Final)"><input id="examDate" type="datetime-local"><button id="addExam" class="primary">+ Add exam</button></div>
   <div id="examList"></div>
  </section>
 
  <section class="page" id="page-profile">
-  <h2>👤 Profile &amp; Data</h2>
+  <h2>Profile &amp; Data</h2>
   <div class="card" id="profileCard"></div>
   <div class="card"><div class="row" style="margin:0"><img id="avatarImg2" class="avatar" alt="Student photo" src="icon.svg">
    <span><b>Profile photo</b><br><label class="sub" for="photoInput" style="cursor:pointer">📷 Change photo</label></span></div></div>
-  <div class="card"><b>🎓 Make it yours</b>
+  <div class="card"><b>Make it yours</b>
    <div class="row"><input id="pfGoal" placeholder="Your goal (e.g. Dhaka University)"></div>
    <div class="row"><input id="pfWeak" placeholder="Subject you find hardest"><input id="pfMins" type="number" min="5" placeholder="Study minutes per day"></div>
    <div class="row"><button id="pfSave" class="primary">Save my profile</button><span class="sub" id="pfMsg"></span></div></div>
-  <div class="card"><b>🎓 Student details</b>
+  <div class="card"><b>Student details</b>
    <div class="row"><input id="pfInst" placeholder="School / College / University name"></div>
    <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div>
    <p class="sub">✏️ Details save automatically as you type.</p></div>
-  <div class="card"><b>📚 Select your subjects</b>
+  <div class="card"><b>Select your subjects</b>
    <p class="sub">Like Chorcha: pick your level and group first — then choose only <b>your</b> subjects. Not everyone has every subject!</p>
    <div class="row"><select id="pfLevel"><option value="">Select level</option><option>School (Class 8-10)</option><option>SSC</option><option>HSC</option><option>University Admission</option><option>BCS / Job</option></select>
    <select id="pfGroup"><option value="">Select group</option><option>Science</option><option>Arts / Humanities</option><option>Commerce</option></select></div>
@@ -219,12 +225,12 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
    <div id="subjectPicker"></div>
    <div class="row"><button id="pfGroupBtn" class="primary">Save my subjects</button></div>
    <p class="sub" id="pfGroupMsg">Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.</p></div>
-  <div class="card" id="plans"><b>💎 Plans</b><div class="row" style="align-items:stretch">
+  <div class="card" id="plans"><b>Plans</b><div class="row" style="align-items:stretch">
    <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 5/day</li><li>Focus timer &amp; relaxation</li></ul><b>Free forever</b></div>
    <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>Unlimited AI Coach &amp; Ask AI</li><li>Advanced stats &amp; weak-topic analysis</li><li>Custom themes</li><li>Leaderboard with friends (soon)</li><li>Priority feature requests</li></ul>
    <b>Tk 99/month</b><div class="row"><button id="proBtn" class="primary">Upgrade to Pro</button></div><p class="sub" id="proMsg"></p></div>
   </div></div>
-  <div class="card"><b>👨‍💻 About the Creator</b>
+  <div class="card"><b>About the Creator</b>
    <p class="sub">Made with ❤️ by <b>Ahnaf Shahriar</b> for students everywhere.</p>
    <div class="row"><button id="creatorBtn" class="primary">Meet Ahnaf Shahriar</button></div></div>
   <div class="row"><button id="exportBtn">⬇ Export backup (JSON)</button>
@@ -237,7 +243,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
 
 
  <section class="page" id="page-ai">
-  <h2>🤖 AI Teacher</h2>
+  <h2>AI Teacher</h2>
   <div class="card"><b>Subject select kore proshno koro</b>
    <p class="sub">Sudhu porashona-r proshno. Azira/onno proshno korle AI uttor dibe na. <span id="aiPageLeft"></span></p>
    <div class="row"><select id="aiSubject"></select></div>
@@ -246,57 +252,57 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
    <p class="sub" id="aiAns" style="white-space:pre-wrap"></p></div>
  </section>
  <section class="page" id="page-more">
-  <h2>🚀 Study Hub</h2>
-  <div class="card"><b>🧭 Guide — konta ki kajer jonno?</b>
-   <div class="helpItem"><b>🏠 Home</b><br><span class="sub">Tomar dashboard: porer exam countdown, streak, XP, daily quest, AI coach, relaxation ar focus timer.</span></div>
-   <div class="helpItem"><b>📖 Topics</b><br><span class="sub">Subject onujayi chapter/topic add kore Bujha → Mone Rakha → Practice → Revise stage tick dao. Weak topic alada mark koro.</span></div>
-   <div class="helpItem"><b>🗓️ Exams</b><br><span class="sub">Exam-er date bosao, countdown auto dekhabe konta age.</span></div>
-   <div class="helpItem"><b>🚀 Study Hub</b><br><span class="sub">Chapter template, MCQ practice, AI note, revision reminder, past paper, leaderboard, streak freeze, report card, cloud sync.</span></div>
-   <div class="helpItem"><b>👤 Profile</b><br><span class="sub">Tomar info, photo, group onujayi subject selection (3 main + 1 fourth), plan ar data backup.</span></div>
-   <div class="helpItem"><b>🔥 Streak</b><br><span class="sub">Protidin ontoto ektu porlei streak barbe. Ekdin miss hole streak freeze diye bachao.</span></div>
-   <div class="helpItem"><b>🤖 AI Coach / Ask AI</b><br><span class="sub">Coach bole ajke ki porba; Ask AI diye jekono topic bujhe nao. Free-te dine 5ta AI question.</span></div>
+  <h2>Study Hub</h2>
+  <div class="card"><b>Guide — konta ki kajer jonno?</b>
+   <div class="helpItem"><b>Home</b><br><span class="sub">Tomar dashboard: porer exam countdown, streak, XP, daily quest, AI coach, relaxation ar focus timer.</span></div>
+   <div class="helpItem"><b>Topics</b><br><span class="sub">Subject onujayi chapter/topic add kore Bujha → Mone Rakha → Practice → Revise stage tick dao. Weak topic alada mark koro.</span></div>
+   <div class="helpItem"><b>Exams</b><br><span class="sub">Exam-er date bosao, countdown auto dekhabe konta age.</span></div>
+   <div class="helpItem"><b>Study Hub</b><br><span class="sub">Chapter template, MCQ practice, AI note, revision reminder, past paper, leaderboard, streak freeze, report card, cloud sync.</span></div>
+   <div class="helpItem"><b>Profile</b><br><span class="sub">Tomar info, photo, group onujayi subject selection (3 main + 1 fourth), plan ar data backup.</span></div>
+   <div class="helpItem"><b>Streak</b><br><span class="sub">Protidin ontoto ektu porlei streak barbe. Ekdin miss hole streak freeze diye bachao.</span></div>
+   <div class="helpItem"><b>AI Coach / Ask AI</b><br><span class="sub">Coach bole ajke ki porba; Ask AI diye jekono topic bujhe nao. Free-te dine 5ta AI question.</span></div>
    <div class="row"><button id="tourBtn" class="primary">▶️ Start quick tour</button></div></div>
 
-  <div class="card"><b>✨ Gemini AI</b>
+  <div class="card"><b>Gemini AI</b>
    <p class="sub">Use Google Gemini for smarter AI Coach, Ask AI, MCQ and notes. Get a free key from Google AI Studio (aistudio.google.com), paste it here — it stays only in your browser, never in the public code.</p>
    <div class="row"><input id="geminiKey" type="password" placeholder="Gemini API key"><button id="geminiSave" class="primary">Save key</button><button id="geminiTest">Test</button></div>
    <p class="sub" id="geminiMsg"></p></div>
-  <div class="card proCard"><b>📈 Your Week in Numbers</b> <span class="chip">⭐ PRO</span><canvas id="weekChart" width="640" height="220" style="width:100%"></canvas>
+  <div class="card proCard"><b>Your Week in Numbers</b> <span class="chip">⭐ PRO</span><canvas id="weekChart" width="640" height="220" style="width:100%"></canvas>
    <p class="sub" id="weekStats"></p></div>
-  <div class="card"><b>📚 Chapter Templates</b>
+  <div class="card"><b>Chapter Templates</b>
    <p class="sub">Add ready-made chapters for your subjects in one tap.</p>
    <div class="row"><select id="tplSubject"></select><button id="tplBtn" class="primary">Add chapters</button></div>
    <p class="sub" id="tplMsg"></p></div>
-  <div class="card proCard"><b>📝 MCQ Practice</b> <span class="chip">⭐ PRO</span>
+  <div class="card proCard"><b>MCQ Practice</b> <span class="chip">⭐ PRO</span>
    <p class="sub">AI makes 5 MCQs from any topic. Counts toward your daily AI limit.</p>
    <div class="row"><input id="mcqTopic" placeholder="Topic (e.g. Economics: Demand)"><button id="mcqBtn" class="primary">Start MCQ</button></div>
    <div id="mcqBox"></div></div>
-  <div class="card proCard"><b>🧠 AI Note Maker</b> <span class="chip">⭐ PRO</span>
+  <div class="card proCard"><b>AI Note Maker</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Short note + keyword chain for any topic.</p>
    <div class="row"><input id="noteTopic" placeholder="Topic (e.g. Flow Chart rules)"><button id="noteBtn" class="primary">Make note</button></div>
    <p class="sub" id="noteOut" style="white-space:pre-wrap"></p></div>
-  <div class="card"><b>🔁 Revision Due</b><div id="revisionList"></div></div>
-  <div class="card"><b>📄 Past Paper Tracker</b>
+  <div class="card"><b>Revision Due</b><div id="revisionList"></div></div>
+  <div class="card"><b>Past Paper Tracker</b>
    <div class="row"><select id="ppSubject"></select></div><div class="row" id="ppYears"></div></div>
-  <div class="card proCard"><b>🏆 Leaderboard</b> <span class="chip">⭐ PRO</span><div id="leaderList"></div>
+  <div class="card proCard"><b>Leaderboard</b> <span class="chip">⭐ PRO</span><div id="leaderList"></div>
    <div class="row"><input id="friendName" placeholder="Friend name"><input id="friendXp" type="number" placeholder="Friend XP"><button id="friendBtn">Add friend</button></div></div>
-  <div class="card"><b>🧊 Streak Freeze</b>
+  <div class="card"><b>Streak Freeze</b>
    <p class="sub" id="freezeMsg"></p>
    <div class="row"><button id="freezeBtn" class="primary">Use streak freeze</button></div></div>
-  <div class="card proCard"><b>📊 Weekly Report Card</b> <span class="chip">⭐ PRO</span>
+  <div class="card proCard"><b>Weekly Report Card</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Make a shareable card of your week.</p>
    <div class="row"><button id="reportBtn" class="primary">Create report card</button></div>
    <div id="reportBox"></div></div>
-  <div class="card"><b>🔔 Reminders</b>
+  <div class="card"><b>Reminders</b>
    <p class="sub">Get a reminder before your streak breaks and before exams.</p>
    <div class="row"><button id="remindBtn" class="primary">Turn on reminders</button><span class="sub" id="remindMsg"></span></div></div>
-  <div class="card proCard"><b>☁️ Cloud Sync (Supabase)</b> <span class="chip">⭐ PRO</span>
+  <div class="card proCard"><b>Cloud Sync (Supabase)</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Create a free project at supabase.com, run the SQL below in its SQL editor, then paste your project URL and anon key here. ⚠️ Use only your own project: this simple setup lets anyone who has your anon key read/write the table, so never share the key.</p>
    <p class="sub"><code>create table tracker_data(email text primary key, data jsonb); alter table tracker_data enable row level security; create policy "open" on tracker_data for all using(true) with check(true);</code></p>
    <div class="row"><input id="sbUrl" placeholder="https://xxxx.supabase.co"><input id="sbKey" placeholder="Anon public key"></div>
    <div class="row"><button id="sbSave" class="primary">Save &amp; test sync</button><button id="sbPush">⬆ Upload my data</button><button id="sbPull">⬇ Download my data</button></div>
    <p class="sub" id="sbMsg"></p></div>
-  <div class="card"><b>💎 Upgrade to Pro (bKash)</b>
+  <div class="card"><b>Upgrade to Pro (bKash)</b>
    <p class="sub">Send Tk 99 to the creator's bKash (ask Ahnaf Shahriar for the number), then enter your transaction ID. Pro unlocks after verification.</p>
    <div class="row"><input id="bkashTrx" placeholder="bKash Transaction ID"><button id="bkashBtn" class="primary">Submit</button></div>
    <p class="sub" id="bkashMsg"></p></div>
@@ -305,7 +311,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
 <footer>Exam Preparation Tracker · Created by <b>Ahnaf Shahriar</b> · Notre Dame College, Dhaka<br>
 <button id="creatorBtn2">About the Creator</button> <a href="https://ahnafshahriar88.github.io/" target="_blank"><button>🌐 Creator's Portfolio</button></a></footer>
 <div id="recoveryModal" class="modal hidden"><div class="box">
-<h2 style="margin-top:0">🔑 Save your recovery key</h2>
+<h2 style="margin-top:0">Save your recovery key</h2>
 <p class="sub" style="line-height:1.7">Account created ✅ This is your <b>recovery key</b>. You will need it if you forget your password. Save it somewhere safe — it will not be shown again.</p>
 <p style="font-size:26px;font-weight:800;letter-spacing:2px;text-align:center" id="recoveryKeyText"></p>
 <div class="row"><button id="recoveryCopy" class="primary" style="flex:1">📋 Copy key</button>
@@ -315,7 +321,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
 <div id="focusQuote" style="max-width:420px"></div>
 <div class="row"><button id="focusStart" class="primary">Start / Pause</button><button id="rotateBtn">🔄 Rotate screen</button><button id="focusExit">Exit focus</button></div></div>
 <div id="creatorModal" class="modal hidden"><div class="box">
-<h2 style="margin-top:0">👨‍💻 Ahnaf Shahriar</h2>
+<h2 style="margin-top:0">Ahnaf Shahriar</h2>
 <p class="sub" style="line-height:1.8">Student at <b>Notre Dame College, Dhaka</b> (HSC 2028).<br>
 Interested in technology, AI, design and building useful tools for students.<br>
 Motto: <i>“Consistency matters more than temporary motivation.”</i><br>
@@ -324,12 +330,12 @@ This tracker is free for every student — if it helps you, share it with a frie
 <a href="https://github.com/ahnafshahriar88" target="_blank"><button>GitHub profile</button></a>
 <button id="creatorClose">Close</button></div></div></div>
 <nav>
- <button data-page="home" class="active">🏠<br>Home</button>
- <button data-page="topics">📖<br>Topics</button>
- <button data-page="exams">🗓️<br>Exams</button>
- <button data-page="ai">🤖<br>AI</button>
- <button data-page="more">🚀<br>Study Hub</button>
- <button data-page="profile">👤<br>Profile</button>
+ <button data-page="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</button>
+ <button data-page="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Topics</button>
+ <button data-page="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Exams</button>
+ <button data-page="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>AI</button>
+ <button data-page="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Study Hub</button>
+ <button data-page="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Profile</button>
 </nav></div>
 
 <script>
@@ -848,23 +854,23 @@ const _re4=renderExtra;renderExtra=function(){_re4();applyProLocks()};
 
 // --- Subject-wise themes + animation
 const SUBJ_THEME={
-"Bangla":["📖","linear-gradient(135deg,#16a34a,#065f46)"],
-"English":["🔤","linear-gradient(135deg,#2563eb,#1e3a8a)"],
-"ICT":["💻","linear-gradient(135deg,#0891b2,#164e63)"],
-"Economics":["📈","linear-gradient(135deg,#d97706,#92400e)"],
-"Civics & Good Governance":["🏛️","linear-gradient(135deg,#7c3aed,#4c1d95)"],
-"Logic":["🧩","linear-gradient(135deg,#db2777,#831843)"],
-"Geography":["🌍","linear-gradient(135deg,#059669,#134e4a)"],
-"Physics":["⚛️","linear-gradient(135deg,#4f46e5,#312e81)"],
-"Chemistry":["🧪","linear-gradient(135deg,#0d9488,#134e4a)"],
-"Biology":["🧬","linear-gradient(135deg,#65a30d,#365314)"],
-"Higher Mathematics":["∑","linear-gradient(135deg,#9333ea,#581c87)"],
-"Mathematics":["∑","linear-gradient(135deg,#9333ea,#581c87)"],
-"Accounting":["🧮","linear-gradient(135deg,#b45309,#78350f)"],
-"History":["🏺","linear-gradient(135deg,#a16207,#713f12)"],
-"Psychology":["🧠","linear-gradient(135deg,#e11d48,#881337)"],
-"Islamic Studies":["☪️","linear-gradient(135deg,#15803d,#14532d)"]};
-function subjTheme(name){return SUBJ_THEME[name]||["📚","linear-gradient(135deg,#f97316,#dc2626)"]}
+"Bangla":["📖","#16a34a"],
+"English":["🔤","#2563eb"],
+"ICT":["💻","#0891b2"],
+"Economics":["📈","#d97706"],
+"Civics & Good Governance":["🏛️","#7c3aed"],
+"Logic":["🧩","#db2777"],
+"Geography":["🌍","#059669"],
+"Physics":["⚛️","#4f46e5"],
+"Chemistry":["🧪","#0d9488"],
+"Biology":["🧬","#65a30d"],
+"Higher Mathematics":["∑","#9333ea"],
+"Mathematics":["∑","#9333ea"],
+"Accounting":["🧮","#b45309"],
+"History":["🏺","#a16207"],
+"Psychology":["🧠","#e11d48"],
+"Islamic Studies":["☪️","#15803d"]};
+function subjTheme(name){return SUBJ_THEME[name]||["📚","#f97316"]}
 function renderSubjectCards(){let host=document.getElementById("subjectCards");
  if(!host){host=document.createElement("div");host.id="subjectCards";
   host.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0";
@@ -918,7 +924,7 @@ const _load2=load;load=function(){_load2();
  if(isCreator()){if(!host){host=document.createElement("div");host.className="card";host.id="adminCard";
    document.getElementById("page-profile").appendChild(host)}
   const list=Object.entries(users);
-  host.innerHTML=`<b>👑 Creator Panel — Ahnaf Shahriar (Pro active ⭐)</b>
+  host.innerHTML=`<b>Creator Panel — Ahnaf Shahriar (Pro active ⭐)</b>
    <p class="sub">Ei device-e registration kora user: ${list.length} jon. Onno device-er user dekhte cloud sync lagbe (Supabase) — tokhon sob registration ek jaygay dekhba.</p>`+
    (list.length?list.map(([email,u])=>`<div class="row"><span style="flex:1">👤 ${esc(u.name)}</span><span class="sub">${esc(email)}</span></div>`).join("")
    :'<p class="sub">Keu registration koreni ekhono.</p>')}
