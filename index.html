@@ -202,6 +202,24 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
 #leaderPinned{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;
  margin-top:var(--sp3);box-shadow:0 12px 32px rgba(0,0,0,.35);
  background:color-mix(in srgb,var(--green) 26%,var(--card))}
+.tierBadge{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+ min-width:24px;height:20px;padding:0 7px;margin-left:6px;border-radius:999px;color:#fff;
+ font-size:12px;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1;flex:none;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(124,58,237,.35)}
+.tierBadge.pro{background:linear-gradient(120deg,#f59e0b,#7c3aed 70%)}
+.tierBadge.plus{background:linear-gradient(120deg,#a855f7,#4f46e5)}
+.leaderRow{box-sizing:border-box;max-width:100%}
+.leaderRow .who{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.leaderAvatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+@media(max-width:560px){
+ .leaderRow{gap:8px;padding:12px;margin:8px 0;align-items:center}
+ .leaderRow .who{white-space:normal;overflow:visible;text-overflow:clip;font-size:16px;line-height:1.35}
+ .leaderAvatar{width:44px;height:44px;font-size:16px}
+ .leaderScore{min-width:58px;flex:0 0 auto}
+ .leaderScore .rankNum{font-size:20px}
+ .leaderScore .pts{font-size:12px;white-space:nowrap}
+ #leaderPinned{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
 @media(prefers-reduced-transparency:reduce){
  nav,.modal .box{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
  body{background-image:none}body::before{display:none}}
@@ -657,7 +675,10 @@ const PRICING={Plus:{1:49,3:129,6:239,12:399},Pro:{1:99,3:269,6:499,12:899}};
 function tierOf(){if(session&&String(session).toLowerCase()==="ahnafshahriar888@gmail.com")return"pro";
  return db&&(db.plan==="plus"||db.plan==="pro")?db.plan:"free"}
 function tierLabel(t){return t==="pro"?"Pro":t==="plus"?"Plus":"Free"}
-function tierBadgeHtml(t){t=t||tierOf();return t==="pro"?' <span class="chip tierBadge">⭐ Pro</span>':t==="plus"?' <span class="chip tierBadge">✨ Plus</span>':""}
+function tierBadgeHtml(t){t=String(t||tierOf()).toLowerCase();
+ if(t==="pro")return' <span class="tierBadge pro" title="Pro" aria-label="Pro">P</span>';
+ if(t==="plus")return' <span class="tierBadge plus" title="Plus" aria-label="Plus">P+</span>';
+ return""}
 function planLabel(email){
  if(String(email||"").toLowerCase()==="ahnafshahriar888@gmail.com")return"Pro";
  try{const d=safeParse(localStorage.getItem("etData:"+email),null);
@@ -1195,16 +1216,18 @@ function fillMore(){const subs=db.subjects.length?db.subjects:Object.keys(TEMPLA
  renderLeaderboard()}
 let _leaderData=null,_leaderLoading=false,_leaderTried=false,_leaderTab="all";
 const AVATAR_COLORS=["#db2777","#7c3aed","#2563eb","#059669","#d97706","#dc2626","#0891b2","#65a30d"];
-function leaderAvatar(name){
+function leaderAvatar(name,mine){
+ if(mine&&db&&db.profile&&db.profile.photo)
+  return`<span class="leaderAvatar"><img src="${esc(db.profile.photo)}" alt=""></span>`;
  const n=String(name||"?").trim()||"?";
  let h=0;for(const c of n)h=(h*31+c.codePointAt(0))>>>0;
  return`<span class="leaderAvatar" style="background:${AVATAR_COLORS[h%AVATAR_COLORS.length]}" aria-hidden="true">${esc([...n][0].toUpperCase())}</span>`}
 function leaderRowHtml(u,rank,mine,week){
  const tier=String(u.tier||"Free");
- const badge=/pro/i.test(tier)?' <span class="chip">⭐ Pro</span>':/plus/i.test(tier)?' <span class="chip">✨ Plus</span>':"";
+ const badge=tierBadgeHtml(tier);
  const pts=week?Number(u.weekly)||0:Number(u.points)||0;
  const top=rank>=1&&rank<=3?" top"+rank:"";
- return`<div class="leaderRow${top}${mine?" me":""}">${leaderAvatar(u.name)}<span class="who" data-noi18n>${esc(u.name)}${mine?(LANG==="bn"?" (তুমি)":" (You)"):""}${badge}</span><span class="leaderScore"><span class="rankNum">${rank||"—"}</span><span class="pts">${pts} ${LANG==="bn"?"পয়েন্ট":"pts"}</span></span></div>`}
+ return`<div class="leaderRow${top}${mine?" me":""}">${leaderAvatar(u.name,mine)}<span class="who" data-noi18n>${esc(u.name)}${mine?(LANG==="bn"?" (তুমি)":" (You)"):""}${badge}</span><span class="leaderScore"><span class="rankNum">${rank||"—"}</span><span class="pts">${pts} ${LANG==="bn"?"পয়েন্ট":"pts"}</span></span></div>`}
 function realLeaderRows(users,myName){
  /* Registry sheet formula rows can come back as blank-name placeholders
     ("Student", 0 pts) — never show anyone who has no real account. */
