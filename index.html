@@ -271,6 +271,7 @@ button:disabled{transform:none}
    <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 5/day</li><li>Focus timer &amp; relaxation</li></ul><b>Free forever</b></div>
    <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>Unlimited AI Coach &amp; Ask AI</li><li>Advanced stats &amp; weak-topic analysis</li><li>Custom themes</li><li>Leaderboard with friends (soon)</li><li>Priority feature requests</li></ul>
    <b>Tk 99/month</b><div class="row"><button id="proBtn" class="primary">Upgrade to Pro</button></div><p class="sub" id="proMsg"></p></div>
+   <p class="sub" id="proStatusLine"></p>
   </div></div>
   <div class="card"><b>About the Creator</b>
    <p class="sub">Made with ❤️ by <b>Ahnaf Shahriar</b> for students everywhere.</p>
@@ -431,6 +432,30 @@ function registrySend(payload){
    body:JSON.stringify(payload),keepalive:true}).catch(()=>{});
  }catch(e){}}
 window.__registry={send:registrySend,url:REGISTRY_URL};
+/* Pro status from the creator registry sheet: creator enables/disables Pro
+   per user with a duration; expiry auto-disables here on next check.
+   Fire-and-forget — offline/failure keeps the current plan (grace). */
+const CREATOR_EMAIL="ahnafshahriar888@gmail.com";
+function fmtDate(v){const d=new Date(v);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function updateProLine(){const el=document.getElementById("proStatusLine");if(!el||!db)return;
+ if(session&&session.toLowerCase()===CREATOR_EMAIL)el.textContent="⭐ Pro active (Creator)";
+ else if(db.plan==="pro")el.textContent=db.proExpiry?("⭐ Pro active until "+fmtDate(db.proExpiry)):"⭐ Pro active";
+ else el.textContent="Free plan — Pro unlocks after the creator verifies your subscription."}
+function applyProStatus(st){
+ if(!db||!session||session==="guest")return;
+ if(session.toLowerCase()===CREATOR_EMAIL){db.plan="pro";delete db.proExpiry}
+ else if(st&&st.ok&&/pro/i.test(String(st.status||st.plan||""))&&
+   (!st.expiry||new Date(st.expiry)>new Date())){db.plan="pro";
+   if(st.expiry)db.proExpiry=st.expiry;else delete db.proExpiry}
+ else{db.plan="free";delete db.proExpiry}
+ save();updateProLine()}
+function checkProStatus(){
+ if(!session||session==="guest"||!users[session])return;
+ if(session.toLowerCase()===CREATOR_EMAIL){applyProStatus(null);return}
+ try{fetch(REGISTRY_URL+"?action=status&email="+encodeURIComponent(session))
+  .then(r=>r.json()).then(st=>{if(st&&typeof st==="object")applyProStatus(st)})
+  .catch(()=>{})}catch(e){}}
+window.__proStatus={check:checkProStatus,apply:applyProStatus};
 function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0,profile:{},questClaimed:""}}
 function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
  ["exams","subjects","topics","days"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
@@ -453,7 +478,7 @@ function showApp(goHome){auth.classList.add("hidden");app.classList.remove("hidd
  hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 Consistency matters more than temporary motivation.";
  profileCard.innerHTML="<b>"+esc(users[session]?.name||"Guest")+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
  deleteCard.classList.toggle("hidden",session==="guest"||!users[session]);
- deleteConfirmBox.classList.add("hidden");deleteConfirmInput.value="";deleteMsg.textContent="";render()}
+ deleteConfirmBox.classList.add("hidden");deleteConfirmInput.value="";deleteMsg.textContent="";render();updateProLine();checkProStatus()}
 /* Login mascot: covers its eyes while a password is typed, peeks when revealed. */
 function updateMascot(){const revealed=authPass.type==="text"||fpNew.type==="text";
  const typing=document.activeElement===authPass||document.activeElement===fpNew;
@@ -1107,19 +1132,81 @@ aiAsk.onclick=async()=>{const q=aiQ.value.trim(),sub=aiSubject.value;
 const _re6=renderExtra;renderExtra=function(){_re6();fillAiPage()};
 
 
-// --- Creator Pro + registration list (this device)
-function isCreator(){const u=users[session];return session!=="guest"&&u&&session.toLowerCase()==="ahnafshahriar888@gmail.com"}
+// --- Creator Pro control: enable/disable Pro per user with duration (days).
+// Admin token is the creator's secret: entered once here, kept only in this
+// browser (etAdminToken), never hardcoded in the published code.
+function isCreator(){const u=users[session];return session!=="guest"&&u&&session.toLowerCase()===CREATOR_EMAIL}
+let adminUsers=[];
+function adminToken(){return localStorage.getItem("etAdminToken")||""}
+function adminMsg(t){const el=document.getElementById("adminMsg");if(el)el.textContent=t}
+async function adminLoadUsers(){
+ const tok=adminToken();
+ if(!tok){adminMsg("Enter your admin token first, then Load users.");return}
+ adminMsg("Loading users…");
+ try{const r=await fetch(REGISTRY_URL+"?action=list&token="+encodeURIComponent(tok));
+  const data=await r.json();
+  if(!data||!data.ok){adminMsg("Could not load users — check the token.");return}
+  adminUsers=Array.isArray(data.users)?data.users:[];
+  adminMsg(adminUsers.length+" user(s) loaded ✅");renderAdminUsers();
+ }catch(e){adminMsg("Network problem — try again.")}}
+async function adminSetPro(email,enable,days){
+ const tok=adminToken();if(!tok){adminMsg("Enter your admin token first.");return}
+ adminMsg((enable?"Enabling":"Disabling")+" Pro for "+email+"…");
+ try{const r=await fetch(REGISTRY_URL,{method:"POST",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify({event:"setpro",token:tok,email,enable:!!enable,days:Number(days)||30})});
+  let data=null;try{data=await r.json()}catch(e){}
+  if(data&&data.ok===false){adminMsg("Failed — check the token.");return}
+  adminMsg(enable?("⭐ Pro enabled for "+email+" for "+(Number(days)||30)+" days ✅")
+                 :("Pro disabled for "+email+" ✅"));
+  adminLoadUsers();
+ }catch(e){adminMsg("Network problem — try again.")}}
+function renderAdminUsers(){
+ const host=document.getElementById("adminUsers");if(!host)return;
+ const q=(document.getElementById("adminSearch")?.value||"").toLowerCase();
+ const rows=adminUsers.filter(u=>!q||[u.name,u.email,u.phone].join(" ").toLowerCase().includes(q));
+ host.innerHTML=rows.length?rows.map(u=>{
+  const pro=/pro/i.test(String(u.status||u.plan||""))&&!/pending|deleted/i.test(String(u.status||""))&&
+   (!u.expiry||new Date(u.expiry)>new Date());
+  return`<div class="card" style="margin:8px 0;padding:12px">
+   <b>${esc(u.name||"—")}</b> ${pro?"⭐ Pro":"Free"}<br>
+   <span class="sub">${esc(u.email||"")} · ${esc(u.phone||"no phone")}<br>
+   Status: ${esc(u.status||u.plan||"Free")}${u.expiry?" · expiry "+esc(fmtDate(u.expiry)):""}
+   ${u.lastLogin?" · last login "+esc(fmtDate(u.lastLogin)):""}${u.loginCount?" · "+esc(u.loginCount)+" logins":""}</span>
+   <div class="row"><input type="number" min="1" value="30" style="max-width:90px"
+     id="days-${esc(u.email)}" aria-label="Pro duration in days">
+    <button class="primary" data-setpro="1" data-email="${esc(u.email)}">Enable Pro</button>
+    <button class="danger" data-setpro="0" data-email="${esc(u.email)}">Disable</button></div></div>`}).join("")
+  :'<p class="sub">No users found. Press Load users.</p>';
+ host.querySelectorAll("[data-setpro]").forEach(b=>b.onclick=()=>{
+  const email=b.dataset.email;
+  const days=document.getElementById("days-"+email)?.value||30;
+  adminSetPro(email,b.dataset.setpro==="1",days)})}
 const _load2=load;load=function(){_load2();
  if(isCreator()&&db.plan!=="pro"){db.plan="pro";save()}
  let host=document.getElementById("adminCard");
- if(isCreator()){if(!host){host=document.createElement("div");host.className="card";host.id="adminCard";
-   document.getElementById("page-profile").appendChild(host)}
-  const list=Object.entries(users);
-  host.innerHTML=`<b>Creator Panel — Ahnaf Shahriar (Pro active ⭐)</b>
-   <p class="sub">Ei device-e registration kora user: ${list.length} jon. Onno device-er user dekhte cloud sync lagbe (Supabase) — tokhon sob registration ek jaygay dekhba.</p>`+
-   (list.length?list.map(([email,u])=>`<div class="row"><span style="flex:1">👤 ${esc(u.name)}</span><span class="sub">${esc(email)}</span></div>`).join("")
-   :'<p class="sub">Keu registration koreni ekhono.</p>')}
- else if(host)host.remove()};
+ if(isCreator()){
+  if(!host){host=document.createElement("div");host.className="card";host.id="adminCard";
+   document.getElementById("page-profile").appendChild(host);
+   host.innerHTML=`<b>Creator Panel — Pro control ⭐</b>
+    <p class="sub">Enable or disable Pro for any user, with a duration in days.
+    Expiry auto-disables Pro. Token stays only in this browser.</p>
+    <div class="row"><input id="adminToken" type="password" placeholder="Admin token" autocomplete="off">
+    <button id="adminTokenSave" class="primary">Save token</button></div>
+    <div class="row"><input id="adminSearch" placeholder="Search name / Gmail / phone">
+    <button id="adminLoad" class="primary">Load users</button></div>
+    <p class="sub" id="adminMsg"></p><div id="adminUsers"></div>`;
+   const tokEl=document.getElementById("adminToken");
+   tokEl.value=adminToken();
+   document.getElementById("adminTokenSave").onclick=()=>{
+    localStorage.setItem("etAdminToken",tokEl.value.trim());
+    adminMsg(tokEl.value.trim()?"Token saved ✅ Now Load users.":"Token cleared.")};
+   document.getElementById("adminLoad").onclick=adminLoadUsers;
+   document.getElementById("adminSearch").addEventListener("input",renderAdminUsers);
+   if(adminToken())adminLoadUsers();
+  }
+ }else if(host)host.remove()};
+window.__admin={load:adminLoadUsers,setPro:adminSetPro,users:()=>adminUsers};
 
 // --- Humanities G preset + share + offline
 presetGBtn.onclick=()=>{window._pickerTouched=true;pfLevel.value="HSC";pfGroup.value="Arts / Humanities";
