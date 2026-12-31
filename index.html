@@ -282,7 +282,7 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
   <div class="row"><button id="authBtn" class="primary" style="flex:1">Log in</button></div>
   <div class="row"><button id="guestBtn" style="flex:1">Continue as guest</button></div>
   <p class="sub" id="authMsg"></p>
-  <p class="sub">Your study data stays in this browser. Your name, phone number and Gmail are sent to the creator's registry sheet (for account & subscription records), and your Gmail is used for password-reset OTP codes.</p>
+  <p class="sub">Your study data is saved in your cloud account, so logging in on any phone or device brings it back. Your name, phone number and Gmail are sent to the creator's registry sheet (for account & subscription records), your Gmail is used for password-reset OTP codes, and your profile photo (if you add one) is shown on the leaderboard.</p>
  </div>
 </div>
 
@@ -290,6 +290,7 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
  <div class="row" style="justify-content:space-between"><h1>Exam Tracker</h1>
  <span><span class="langSeg" role="group" aria-label="Language"><button type="button" data-lang="bn">বাংলা</button><button type="button" data-lang="en">English</button></span> <button id="soundBtn" title="Sound on/off">🔊</button> <button id="themeBtn">🌙</button> <button id="logoutBtn">Log out</button></span></div>
  <div class="sub" id="hello"></div>
+ <div class="sub" id="syncLine" role="status"></div>
 
  <section class="page active" id="page-home">
   <div class="hero" id="hero3d"><canvas id="bg3d" style="position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none"></canvas><div style="position:relative"><div>Next exam</div><div class="big" id="nextName" data-noi18n>No exam added yet</div>
@@ -319,7 +320,7 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
    <div class="row"><span class="sub">Duration:</span><button class="durBtn" data-min="15">15 min</button><button class="durBtn" data-min="25">25 min</button><button class="durBtn" data-min="50">50 min</button></div></div>
   <div class="card"><b>Your AI Study Coach</b>
    <p class="sub" id="coachText">Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.</p>
-   <div class="row"><button id="coachBtn" class="primary">✨ Coach, what should I study now?</button></div></div>
+   <div class="row"><button id="coachBtn" class="primary">✨ Coach, what should I study now?</button><button id="coachGo" class="hidden">Start now</button></div></div>
   <div class="card"><b>Pre-Study Relaxation</b>
    <p class="sub">2 minutes of calm before studying = better focus and memory. Try box breathing:</p>
    <div class="breath" id="breathCircle">Ready?</div>
@@ -386,7 +387,7 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
    <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div>
    <p class="sub">Details save automatically as you type.</p></div>
   <div class="card"><b>Select your subjects</b>
-   <p class="sub">Like Chorcha: pick your level and group first — then choose only <b>your</b> subjects. Not everyone has every subject!</p>
+   <p class="sub">Pick your level and group first — then choose only <b>your</b> subjects. Not everyone has every subject!</p>
    <div class="row"><select id="pfLevel"><option value="">Select level</option><option>School (Class 8-10)</option><option>SSC</option><option>HSC</option><option>University Admission</option><option>BCS / Job</option></select>
    <select id="pfGroup"><option value="">Select group</option><option>Science</option><option>Arts / Humanities</option><option>Commerce</option></select></div>
    <div class="row"><button id="presetGBtn" type="button">Humanities G preset — Economics · Logic · Geography + Civics (4th)</button></div>
@@ -398,7 +399,7 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
   <div class="card"><b>Subscription</b><p class="sub" id="subCurrentLine"></p></div>
   <div class="card" id="plans"><b>Plans</b><div class="row" style="align-items:stretch">
    <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>All subjects &amp; topics tracking</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: <b>5/day</b></li><li>MCQ Practice: <b>5 questions/day</b></li><li>Focus timer &amp; relaxation</li><li>Leaderboard with every student</li></ul><b>Free forever</b></div>
-   <div class="plan plus"><b><span class="tierBadge plus" title="Plus" aria-label="Plus">P+</span> Plus</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>30/day</b></li><li>MCQ Practice: <b>50 questions/day</b></li><li>Everything in Free</li><li>Advanced stats, themes &amp; weekly report stay Pro-only</li></ul>
+   <div class="plan plus"><b><span class="tierBadge plus" title="Plus" aria-label="Plus">P+</span> Plus</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>30/day</b></li><li>MCQ Practice: <b>50 questions/day</b></li><li>Everything in Free</li><li>Advanced stats, AI Note Maker &amp; weekly report unlocked</li></ul>
    <div class="row"><select id="plusDur" aria-label="Plus duration">
     <option value="1">1 month — Tk 49</option><option value="3">3 months — Tk 129</option>
     <option value="6">6 months — Tk 239</option><option value="12">12 months — Tk 399</option></select></div>
@@ -423,11 +424,13 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
   <div class="card"><b>About the Creator</b>
    <p class="sub">Made with by <b>Ahnaf Shahriar</b> for students everywhere.</p>
    <div class="row"><button id="creatorBtn" class="primary">Meet Ahnaf Shahriar</button></div></div>
+  <div class="card"><b>Cloud sync</b><p class="sub" id="syncStatusMore"></p>
+  <div class="row"><button id="syncNowBtn">Sync now</button></div></div>
   <div class="row"><button id="exportBtn">Export backup (JSON)</button>
   <button onclick="document.getElementById('importFile').click()">Import backup</button>
   <input id="importFile" type="file" accept=".json" hidden>
   <button class="danger" id="resetBtn">Reset my data</button></div>
-  <p class="sub">Your study data stays in this browser; only your name, phone number, Gmail and subscription info go to the creator's registry sheet. Export a backup to move your study data to another phone or browser.</p>
+  <p class="sub">Your study data syncs to your cloud account automatically — log in on any phone or device to get it back. Only your name, phone number, Gmail and subscription info go to the creator's registry sheet. You can also export a backup file.</p>
   <div class="row"><button id="shareBtn">Share this tracker with a friend</button><span class="sub" id="shareMsg"></span></div>
   <div class="card hidden" id="deleteCard"><b>Delete account</b>
    <p class="sub">This removes your account and all your study data on this device. You can create a new account afterwards with the same Gmail.</p>
@@ -474,8 +477,7 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
    <p class="sub">AI makes 5 board-style MCQs from any topic, with the correct answer + explanation after you answer. <span id="mcqLeft"></span></p>
    <div class="row" id="mcqChips"></div>
    <div class="row"><input id="mcqTopic" placeholder="Topic (e.g. Economics: Demand)"><button id="mcqBtn" class="primary">Start MCQ</button></div>
-   <div id="mcqBox"></div>
-   <div class="row"><a href="https://chorcha.net" target="_blank" rel="noopener"><button type="button">Practice more on Chorcha</button></a></div></div>
+   <div id="mcqBox"></div></div>
   <div class="card proCard"><b>AI Note Maker</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Short note + keyword chain for any topic.</p>
    <div class="row"><input id="noteTopic" placeholder="Topic (e.g. Flow Chart rules)"><button id="noteBtn" class="primary">Make note</button></div>
@@ -548,7 +550,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;")
    dictionary + patterns below translate the UI to Bengali script.
    No Banglish anywhere. Choice persists in localStorage (etLang). */
 let LANG=(localStorage.getItem("etLang")==="en")?"en":"bn";
-const I18N={"Ready for": "পরীক্ষার দিনের জন্য", "Exam": "প্রস্তুত তো?", "Day?": "আমরা", "We are!": "প্রস্তুত!", "Streak, MCQ, AI coach and chapter tracking — all in one place. Consistency matters more than temporary motivation.": "Streak, MCQ, AI coach আর chapter tracking — সব এক জায়গায়। সাময়িক motivation-এর চেয়ে ধারাবাহিকতাই বেশি গুরুত্বপূর্ণ।", "Exam Preparation Tracker": "পরীক্ষা প্রস্তুতি ট্র্যাকার", "Your exams, subjects, topics and study streak — in one student-friendly place.": "তোমার পরীক্ষা, বিষয়, topic আর study streak — সব এক জায়গায়, শিক্ষার্থীদের জন্য সহজ করে।", "Study streak": "Study streak", "AI Coach": "AI Coach", "Daily quests": "প্রতিদিনের quest", "Focus mode": "Focus mode", "Log in": "লগ ইন", "Create account": "অ্যাকাউন্ট খোলো", "Your name": "তোমার নাম", "Phone number (e.g. 01XXXXXXXXX)": "ফোন নম্বর (যেমন 01XXXXXXXXX)", "Gmail / email": "Gmail / ইমেইল", "Password": "পাসওয়ার্ড", "Forgot password?": "পাসওয়ার্ড ভুলে গেছ?", "Forgot your password?": "পাসওয়ার্ড ভুলে গেছ?", "Get a 6-digit code (OTP) on your Gmail, or use your recovery key. Forgot password works with Gmail OTP only — phone number is for signing in. The code is valid for 10 minutes — use only the newest email's code (older codes stop working when a new one is sent), and check your Spam folder too. You can resend after 30 seconds.": "Gmail-এ ৬ সংখ্যার code (OTP) নাও, অথবা recovery key ব্যবহার করো। পাসওয়ার্ড ভুলে গেলে শুধু Gmail OTP দিয়েই reset হবে — ফোন নম্বর শুধু login-এর জন্য। Code-টা ১০ মিনিট পর্যন্ত কাজ করবে — শুধু সবচেয়ে নতুন email-এর code ব্যবহার করো (নতুন code পাঠালে পুরোনোগুলো কাজ করবে না), Spam folder-ও দেখো। ৩০ সেকেন্ড পর আবার পাঠাতে পারবে।", "Gmail OTP": "Gmail OTP", "Recovery key": "Recovery key", "Your Gmail / account email": "তোমার Gmail / অ্যাকাউন্টের ইমেইল", "Send OTP to my Gmail": "আমার Gmail-এ OTP পাঠাও", "6-digit OTP code": "৬ সংখ্যার OTP code", "Recovery key (shown when you created the account)": "Recovery key (অ্যাকাউন্ট খোলার সময় দেখানো হয়েছিল)", "New password": "নতুন পাসওয়ার্ড", "Reset password": "পাসওয়ার্ড reset করো", "Cancel": "বাতিল", "Resend OTP": "আবার OTP পাঠাও", "Continue as guest": "Guest হিসেবে চালিয়ে যাও", "Your study data stays in this browser. Your name, phone number and Gmail are sent to the creator's registry sheet (for account & subscription records), and your Gmail is used for password-reset OTP codes.": "তোমার পড়াশোনার data এই browser-এই থাকে। তোমার নাম, ফোন নম্বর আর Gmail creator-এর registry sheet-এ পাঠানো হয় (অ্যাকাউন্ট ও subscription-এর record-এর জন্য), আর Gmail ব্যবহার হয় password-reset OTP code-এর জন্য।", "Exam Tracker": "পরীক্ষা ট্র্যাকার", "Log out": "লগ আউট", "Student": "শিক্ষার্থী", "Add your details in Profile": "Profile-এ তোমার তথ্য যোগ করো", "Change photo": "ছবি বদলাও", "Next exam": "পরের পরীক্ষা", "No exam added yet": "এখনো কোনো পরীক্ষা যোগ করা হয়নি", "Add your first exam in the Exams tab.": "Exams tab-এ তোমার প্রথম পরীক্ষা যোগ করো।", "Day streak": "দিনের streak", "Best streak": "সেরা streak", "Overall progress": "সার্বিক অগ্রগতি", "This week": "এই সপ্তাহ", "I studied today": "আজ পড়েছি", "Progress": "অগ্রগতি", "Focus timer": "Focus timer", "Start": "শুরু করো", "Reset": "Reset", "Focus Mode": "Focus Mode", "Duration:": "সময়:", "Your AI Study Coach": "তোমার AI Study Coach", "Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.": "নিচে চাপ দাও, coach তোমার streak, দুর্বল topic আর পরের পরীক্ষা দেখে ঠিক কী করতে হবে বলে দেবে।", "✨ Coach, what should I study now?": "✨ Coach, এখন কী পড়ব?", "Pre-Study Relaxation": "পড়ার আগে মন শান্ত করা", "2 minutes of calm before studying = better focus and memory. Try box breathing:": "পড়ার আগে ২ মিনিট শান্ত থাকা = ভালো focus আর মনে রাখা। Box breathing চেষ্টা করো:", "Ready?": "প্রস্তুত?", "Start breathing (4-4-4-4)": "শ্বাসের ব্যায়াম শুরু করো (4-4-4-4)", "Stop": "থামাও", "Science-backed ways to reset your brain:": "মস্তিষ্ক সতেজ করার বিজ্ঞানসম্মত উপায়:", "Ask AI about any topic": "যেকোনো topic নিয়ে AI-কে জিজ্ঞেস করো", "Stuck on a topic? Ask here and get a simple explanation with an example.": "কোনো topic-এ আটকে গেছ? এখানে জিজ্ঞেস করো, উদাহরণসহ সহজ ব্যাখ্যা পাবে।", "e.g. Explain photosynthesis simply": "যেমন: সালোকসংশ্লেষণ সহজ করে বোঝাও", "Ask AI": "AI-কে জিজ্ঞেস করো", "Today's quest": "আজকের quest", "Claim quest reward": "Quest-এর পুরস্কার নাও", "Your badges": "তোমার badge", "Subjects & Topics": "বিষয় ও Topic", "New subject (e.g. Biology)": "নতুন বিষয় (যেমন জীববিজ্ঞান)", "+ Subject": "+ বিষয়", "New topic (e.g. Chapter 3)": "নতুন topic (যেমন অধ্যায় ৩)", "+ Topic": "+ Topic", "Search topics": "Topic খোঁজো", "All subjects": "সব বিষয়", "Weak only": "শুধু দুর্বলগুলো", "Study stages:": "পড়ার ধাপ:", "New stage (e.g. Mock Test)": "নতুন ধাপ (যেমন Mock Test)", "+ Stage": "+ ধাপ", "My Exams": "আমার পরীক্ষা", "Exam name (e.g. Physics Final)": "পরীক্ষার নাম (যেমন পদার্থবিজ্ঞান ফাইনাল)", "+ Add exam": "+ পরীক্ষা যোগ করো", "Profile & Data": "Profile ও Data", "Profile photo": "Profile ছবি", "Make it yours": "নিজের মতো সাজাও", "Your goal (e.g. Dhaka University)": "তোমার লক্ষ্য (যেমন ঢাকা বিশ্ববিদ্যালয়)", "Subject you find hardest": "যে বিষয়টা সবচেয়ে কঠিন লাগে", "Study minutes per day": "প্রতিদিন পড়ার মিনিট", "Save my profile": "আমার profile save করো", "Student details": "শিক্ষার্থীর তথ্য", "School / College / University name": "স্কুল / কলেজ / বিশ্ববিদ্যালয়ের নাম", "Class (e.g. HSC 2028 / Class 10)": "শ্রেণি (যেমন HSC 2028 / Class 10)", "Roll": "রোল", "Section": "শাখা", "Details save automatically as you type.": "লিখলেই তথ্য নিজে নিজে save হয়ে যাবে।", "Select your subjects": "তোমার বিষয় বেছে নাও", "Like Chorcha: pick your level and group first — then choose only": "Chorcha-র মতো: আগে তোমার level আর group বেছে নাও — তারপর শুধু", "your": "তোমার", "subjects. Not everyone has every subject!": "বিষয়গুলো বেছে নাও। সবার সব বিষয় থাকে না!", "Select level": "Level বেছে নাও", "Select group": "Group বেছে নাও", "Save my subjects": "আমার বিষয় save করো", "Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.": "আবশ্যিক বিষয় সবার জন্য যোগ হবে। ৩টা মূল বিষয় + আলাদা ১টা ৪র্থ বিষয় বেছে নাও।", "Plans": "Plan", "Free": "Free", "All subjects & topics tracking": "সব বিষয় ও topic tracking", "Streak, XP, badges, quests": "Streak, XP, badge, quest", "AI Coach + Ask AI:": "AI Coach + Ask AI:", "MCQ Practice:": "MCQ Practice:", "Focus timer & relaxation": "Focus timer ও মন শান্ত করা", "Leaderboard with every student": "সব শিক্ষার্থীর সঙ্গে leaderboard", "Free forever": "চিরদিন free", "Everything in Free": "Free-র সবকিছু", "Advanced stats, themes & weekly report stay Pro-only": "Advanced stats, theme ও weekly report শুধু Pro-তে", "Advanced stats & weak-topic analysis": "Advanced stats ও দুর্বল topic বিশ্লেষণ", "AI Note Maker & weekly report card": "AI Note Maker ও weekly report card", "Priority feature requests": "আগে feature request-এর সুযোগ", "Get Plus": "Plus নাও", "Get Pro": "Pro নাও", "About the Creator": "Creator সম্পর্কে", "Made by": "তৈরি করেছেন", "for students everywhere.": "সব শিক্ষার্থীর জন্য।", "Meet Ahnaf Shahriar": "আহনাফ শাহরিয়ারের সঙ্গে পরিচিত হও", "Export backup (JSON)": "Backup export করো (JSON)", "Import backup": "Backup import করো", "Reset my data": "আমার data reset করো", "Share this tracker with a friend": "বন্ধুর সঙ্গে এই tracker share করো", "Delete account": "অ্যাকাউন্ট মুছে ফেলো", "This removes your account and all your study data on this device. You can create a new account afterwards with the same Gmail.": "এতে এই device থেকে তোমার অ্যাকাউন্ট আর সব পড়াশোনার data মুছে যাবে। পরে একই Gmail দিয়ে নতুন অ্যাকাউন্ট খুলতে পারবে।", "Delete my account": "আমার অ্যাকাউন্ট মুছে ফেলো", "Are you sure? This cannot be undone. Type": "তুমি কি নিশ্চিত? এটা আর ফেরানো যাবে না। নিচে", "below to confirm.": "লিখে নিশ্চিত করো।", "Type DELETE": "DELETE লেখো", "Yes, delete my account": "হ্যাঁ, আমার অ্যাকাউন্ট মুছে ফেলো", "AI Teacher": "AI শিক্ষক", "Select a subject and ask": "বিষয় বেছে নিয়ে জিজ্ঞেস করো", "Study questions only. The AI will not answer off-topic questions.": "শুধু পড়াশোনার প্রশ্ন। বিষয়ের বাইরের প্রশ্নের উত্তর AI দেবে না।", "Write your question…": "তোমার প্রশ্ন লেখো…", "Study Hub": "Study Hub", "Guide — what is each part for?": "Guide — কোন অংশ কী কাজের?", "Home": "Home", "Topics": "Topic", "Exams": "পরীক্ষা", "Profile": "Profile", "Streak": "Streak", "Start quick tour": "ছোট tour শুরু করো", "Your Week in Numbers": "সংখ্যায় তোমার সপ্তাহ", "Chapter Templates": "অধ্যায়ের তালিকা", "Add ready-made chapters for your subjects in one tap.": "এক চাপে তোমার বিষয়ের তৈরি অধ্যায় যোগ করো।", "Add chapters": "অধ্যায় যোগ করো", "MCQ Practice": "MCQ Practice", "AI makes 5 board-style MCQs from any topic, with the correct answer + explanation after you answer.": "AI যেকোনো topic থেকে board-ধাঁচের ৫টা MCQ বানায়, উত্তর দেওয়ার পর সঠিক উত্তর + ব্যাখ্যা দেখায়।", "Topic (e.g. Economics: Demand)": "Topic (যেমন অর্থনীতি: চাহিদা)", "Start MCQ": "MCQ শুরু করো", "Practice more on Chorcha": "Chorcha-তে আরও practice করো", "AI Note Maker": "AI Note Maker", "Short note + keyword chain for any topic.": "যেকোনো topic-এর ছোট note + keyword chain।", "Topic (e.g. Flow Chart rules)": "Topic (যেমন Flow Chart-এর নিয়ম)", "Make note": "Note বানাও", "Revision Due": "Revision বাকি", "Past Paper Tracker": "বিগত বছরের প্রশ্ন", "Leaderboard": "Leaderboard", "Refresh leaderboard": "Leaderboard refresh করো", "Streak Freeze": "Streak Freeze", "Use streak freeze": "Streak freeze ব্যবহার করো", "Weekly Report Card": "সাপ্তাহিক Report Card", "Make a shareable card of your week.": "তোমার সপ্তাহের share করার মতো card বানাও।", "Create report card": "Report card বানাও", "Reminders": "Reminder", "Get a reminder before your streak breaks and before exams.": "Streak ভাঙার আগে আর পরীক্ষার আগে reminder পাও।", "Turn on reminders": "Reminder চালু করো", "Upgrade to Plus / Pro (bKash)": "Plus / Pro-তে upgrade করো (bKash)", "bKash Transaction ID": "bKash Transaction ID", "Submit": "জমা দাও", "Creator's Portfolio": "Creator-এর Portfolio", "Save your recovery key": "তোমার recovery key save করো", "Account created This is your": "অ্যাকাউন্ট তৈরি হয়েছে। এটা তোমার", "recovery key": "recovery key", "You will need it if you forget your password. Save it somewhere safe — it will not be shown again.": "পাসওয়ার্ড ভুলে গেলে এটা লাগবে। নিরাপদ জায়গায় রাখো — আর দেখানো হবে না।", "Copy key": "Key copy করো", "I saved it — continue": "Save করেছি — চালিয়ে যাও", "Start / Pause": "শুরু / থামাও", "Rotate screen": "Screen ঘোরাও", "Exit focus": "Focus থেকে বের হও", "Student at": "শিক্ষার্থী,", "Interested in technology, AI, design and building useful tools for students.": "প্রযুক্তি, AI, design আর শিক্ষার্থীদের জন্য কাজের tool বানাতে আগ্রহী।", "Motto:": "মূলমন্ত্র:", "This tracker is free for every student — if it helps you, share it with a friend.": "এই tracker সব শিক্ষার্থীর জন্য free — কাজে লাগলে বন্ধুর সঙ্গে share করো।", "My Portfolio": "আমার Portfolio", "GitHub profile": "GitHub profile", "Close": "বন্ধ করো", "Please wait…": "একটু অপেক্ষা করো…", "Thinking…": "ভাবছি…", "Your coach is thinking…": "তোমার coach ভাবছে…", "Making your MCQs…": "তোমার MCQ বানানো হচ্ছে…", "Making your note…": "তোমার note বানানো হচ্ছে…", "Type a topic first": "আগে একটা topic লেখো", "Type your question first": "আগে তোমার প্রশ্ন লেখো", "Write your question first": "আগে তোমার প্রশ্ন লেখো", "Next set": "পরের set", "Correct!": "সঠিক!", "Wrong.": "ভুল।", "Correct answer:": "সঠিক উত্তর:", "Login to join the leaderboard — your name and points will appear here with every other student.": "Leaderboard-এ যোগ দিতে login করো — তোমার নাম আর পয়েন্ট অন্য সব শিক্ষার্থীর সঙ্গে এখানে দেখাবে।", "Login to join the leaderboard.": "Leaderboard-এ যোগ দিতে login করো।", "Loading leaderboard…": "Leaderboard load হচ্ছে…", "No students on the leaderboard yet — study something and be the first.": "Leaderboard-এ এখনো কোনো শিক্ষার্থী নেই — কিছু পড়ে প্রথম হও।", "Leaderboard could not load — check your internet and press Refresh.": "Leaderboard load হয়নি — internet দেখে Refresh চাপ দাও।", "Every logged-in student, ranked by points. Earn points by studying: topic stage +10, daily check-in +20, focus session +50, MCQ correct answer +10 each, revision done +15, past paper +20, daily quest +30, streak day by day.": "Login করা প্রত্যেক শিক্ষার্থী, পয়েন্ট অনুযায়ী সাজানো। পড়ে পয়েন্ট পাও: topic-এর ধাপ +10, প্রতিদিনের check-in +20, focus session +50, MCQ-র প্রতিটি সঠিক উত্তর +10, revision শেষ +15, বিগত বছরের প্রশ্ন +20, প্রতিদিনের quest +30, প্রতিদিনের streak।", "Request sent. Creator will verify bKash and enable.": "Request পাঠানো হয়েছে। Creator bKash যাচাই করে চালু করে দেবেন।", "Today counted — streak safe!": "আজ গণনা হয়েছে — streak নিরাপদ!", "Study a topic or tap the button to keep your streak.": "Streak রাখতে একটা topic পড়ো বা button চাপ দাও।", "All exams done": "সব পরীক্ষা শেষ", "No exams yet.": "এখনো কোনো পরীক্ষা নেই।", "Add your next exam in the Exams tab.": "Exams tab-এ পরের পরীক্ষা যোগ করো।", "No topics yet — add a subject, then add topics under it.": "এখনো কোনো topic নেই — আগে বিষয় যোগ করো, তারপর তার নিচে topic যোগ করো।", "No topics match your search/filter.": "তোমার search/filter-এর সঙ্গে কোনো topic মিলছে না।", "Weak": "দুর্বল", "Delete": "মুছে ফেলো", "Edit": "সম্পাদনা", "Notes...": "Note...", "Reward claimed": "পুরস্কার নেওয়া হয়েছে", "Claim +30 XP": "+30 XP নাও", "— claimed": "— নেওয়া হয়েছে", "First step": "প্রথম ধাপ", "Topic finisher": "Topic শেষকারী", "Exam planner": "পরীক্ষা পরিকল্পনাকারী", "Consistency matters more than temporary motivation.": "সাময়িক motivation-এর চেয়ে ধারাবাহিকতাই বেশি গুরুত্বপূর্ণ।", "Small steps every day beat one big panic before the exam.": "প্রতিদিনের ছোট ছোট ধাপ পরীক্ষার আগের একটা বড় আতঙ্কের চেয়ে ভালো।", "You do not have to be perfect today. Just do not break the chain.": "আজ নিখুঁত হতে হবে না। শুধু ধারাটা ভেঙো না।", "Future you is watching. Make them proud.": "ভবিষ্যতের তুমি দেখছে। তাকে গর্বিত করো।", "One topic now = one less worry tonight.": "এখন একটা topic = আজ রাতে একটা দুশ্চিন্তা কম।", "Nothing due. Finish the Revise stage and we will schedule 1, 3 and 7 day revisions.": "কিছু বাকি নেই। Revise ধাপ শেষ করলে ১, ৩ আর ৭ দিনের revision ঠিক করে দেব।", "Done": "শেষ", "Guest mode": "Guest mode", "Guest Student": "Guest শিক্ষার্থী", "Guest": "Guest", "Free plan — AI 5/day, MCQ 5/day. Plus/Pro unlock after the creator verifies your subscription.": "Free plan — AI দিনে ৫টা, MCQ দিনে ৫টা। Creator subscription যাচাই করলে Plus/Pro চালু হবে।", "Pro feature": "Pro feature", "See Plus / Pro plans": "Plus / Pro plan দেখো", "Free: AI 5/day, MCQ 5/day. Plus (Tk 49/month): AI 30/day, MCQ 50/day.": "Free: AI দিনে ৫টা, MCQ দিনে ৫টা। Plus (মাসে ৳৪৯): AI দিনে ৩০টা, MCQ দিনে ৫০টা।", "Get Pro to unlock this — from Tk 99/month, AI 100/day, MCQ 200/day.": "এটা খুলতে Pro নাও — মাসে ৳৯৯ থেকে, AI দিনে ১০০টা, MCQ দিনে ২০০টা।", "Select your level and group to see subjects.": "বিষয় দেখতে তোমার level আর group বেছে নাও।", "Compulsory (for everyone):": "আবশ্যিক (সবার জন্য):", "Choose your 3 main subjects": "তোমার ৩টা মূল বিষয় বেছে নাও", "⭐ Choose your 4th subject": "⭐ তোমার ৪র্থ বিষয় বেছে নাও", "(separate, optional)": "(আলাদা, ঐচ্ছিক)", "Saved — your coach will use this.": "Save হয়েছে — তোমার coach এটা ব্যবহার করবে।", "Reminders on We will nudge you when you open the app.": "Reminder চালু হয়েছে। App খুললে মনে করিয়ে দেব।", "Notifications are not supported in this browser.": "এই browser-এ notification চলবে না।", "Enter your bKash Transaction ID.": "তোমার bKash Transaction ID দাও।", "The AI is busy right now. These questions were NOT counted — try again in a little while.": "AI এখন ব্যস্ত। এই প্রশ্নগুলো গণনা হয়নি — একটু পরে আবার চেষ্টা করো।", "The AI is busy right now. Your question was NOT counted — try again in a little while.": "AI এখন ব্যস্ত। তোমার প্রশ্ন গণনা হয়নি — একটু পরে আবার চেষ্টা করো।", "Something went wrong — your question was NOT counted. Try again.": "কিছু একটা সমস্যা হয়েছে — তোমার প্রশ্ন গণনা হয়নি। আবার চেষ্টা করো।", "Enter a valid email address (e.g. you@example.com).": "সঠিক email address দাও (যেমন you@example.com)।", "Choose a password of at least 6 characters.": "অন্তত ৬ অক্ষরের পাসওয়ার্ড বেছে নাও।", "Enter your phone number (at least 11 digits, e.g. 01XXXXXXXXX).": "তোমার ফোন নম্বর দাও (অন্তত ১১ সংখ্যা, যেমন 01XXXXXXXXX)।", "Enter your password.": "তোমার পাসওয়ার্ড দাও।", "Account already exists — log in instead.": "অ্যাকাউন্ট আগে থেকেই আছে — login করো।",  "Copied Paste it somewhere safe.": "Copy হয়েছে। নিরাপদ জায়গায় paste করে রাখো।", "Copy failed — write the key down instead.": "Copy হয়নি — key-টা লিখে রাখো।", "Your account has been deleted You can create a new account now with the same Gmail.": "তোমার অ্যাকাউন্ট মুছে ফেলা হয়েছে। এখন একই Gmail দিয়ে নতুন অ্যাকাউন্ট খুলতে পারবে।", "Type DELETE exactly to confirm, or press Cancel.": "নিশ্চিত করতে ঠিক DELETE লেখো, অথবা বাতিল চাপ দাও।", "Password reset Now log in with your new password.": "পাসওয়ার্ড reset হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে login করো।", "Show password": "পাসওয়ার্ড দেখাও", "Hide password": "পাসওয়ার্ড লুকাও", "1 month": "১ মাস", "3 months": "৩ মাস", "6 months": "৬ মাস", "12 months": "১২ মাস", "Your dashboard: next exam countdown, streak, XP, daily quest, AI coach, relaxation and focus timer.": "তোমার dashboard: পরের পরীক্ষার countdown, streak, XP, প্রতিদিনের quest, AI coach, মন শান্ত করা আর focus timer।", "Add chapters/topics by subject and tick the Understand → Memorize → Practice → Revise stages. Mark weak topics separately.": "বিষয় অনুযায়ী অধ্যায়/topic যোগ করে বোঝা → মনে রাখা → অনুশীলন → revision ধাপে tick দাও। দুর্বল topic আলাদা করে চিহ্নিত করো।", "Enter your exam date and the countdown shows which exam comes first.": "পরীক্ষার তারিখ দাও, countdown দেখাবে কোন পরীক্ষা আগে।", "Chapter templates, MCQ practice, AI notes, revision reminders, past papers, leaderboard (every logged-in student, ranked by points), streak freeze, report card.": "অধ্যায়ের তালিকা, MCQ practice, AI note, revision reminder, বিগত বছরের প্রশ্ন, leaderboard (login করা প্রত্যেক শিক্ষার্থী, পয়েন্ট অনুযায়ী), streak freeze, report card।", "Your info, photo, subject selection by group (3 main + 1 fourth), plan and data backup.": "তোমার তথ্য, ছবি, group অনুযায়ী বিষয় বাছাই (৩টা মূল + ১টা ৪র্থ), plan আর data backup।", "Study a little every day and your streak grows. Miss a day? Save it with a streak freeze.": "প্রতিদিন অন্তত একটু পড়লেই streak বাড়বে। একদিন বাদ গেলে streak freeze দিয়ে বাঁচাও।", "The coach tells you what to study today; Ask AI explains any topic. Free plan: 5 AI questions a day.": "Coach বলে আজ কী পড়বে; Ask AI দিয়ে যেকোনো topic বুঝে নাও। Free plan-এ দিনে ৫টা AI প্রশ্ন।", "Here you get the countdown, streak, quest and AI coach.": "এখানে countdown, streak, quest আর AI coach পাবে।", "Add chapters by subject and tick the study stages.": "বিষয় অনুযায়ী অধ্যায় যোগ করে পড়ার ধাপে tick দাও।", "Enter your exam date and see the countdown.": "পরীক্ষার তারিখ দাও, countdown দেখো।", "MCQ, AI notes, revision, leaderboard and every tool.": "MCQ, AI note, revision, leaderboardসহ সব tool।", "Your info, photo and subject selection are here.": "তোমার তথ্য, ছবি আর বিষয় বাছাই এখানে।", "Sorry, I can only answer study questions.": "দুঃখিত, আমি শুধু পড়াশোনার প্রশ্নের উত্তর দিতে পারি।", "Breathe in…": "শ্বাস নাও…", "Hold…": "ধরে রাখো…", "Breathe out…": "শ্বাস ছাড়ো…", "Link copied Send it to a friend.": "Link copy হয়েছে। বন্ধুকে পাঠাও।", "Photo saved": "ছবি save হয়েছে", "Backup imported": "Backup import হয়েছে","Gmail or phone number": "Gmail অথবা ফোন নম্বর","Enter your Gmail or phone number.": "তোমার Gmail অথবা ফোন নম্বর দাও।","No account with this phone number — log in with Gmail or create an account.": "এই ফোন নম্বরে কোনো অ্যাকাউন্ট নেই — Gmail দিয়ে login করো অথবা অ্যাকাউন্ট খোলো।","Could not check this phone number — check your internet, or log in with Gmail.": "ফোন নম্বরটা যাচাই করা যায়নি — internet দেখো, অথবা Gmail দিয়ে login করো।","Wrong Gmail/phone or password.": "Gmail/ফোন নম্বর বা পাসওয়ার্ড ভুল।","All time": "সব সময়","Days": "দিন","Hours": "ঘণ্টা","Minutes": "মিনিট","Seconds": "সেকেন্ড","Physiological sigh": "শারীরবৃত্তীয় দীর্ঘশ্বাস"," — two short inhales through the nose, one long exhale. Stanford research found 5 min/day of cyclic sighing improved mood more than mindfulness meditation.": " — নাক দিয়ে দুইবার ছোট শ্বাস নাও, তারপর একবার লম্বা শ্বাস ছাড়ো। Stanford-এর গবেষণায় দেখা গেছে, প্রতিদিন ৫ মিনিট এভাবে শ্বাস নিলে mindfulness meditation-এর চেয়েও মন ভালো হয়।","Box breathing": "Box breathing"," — used by athletes and the military to lower heart rate and stress before performance.": " — খেলোয়াড় আর সেনারা performance-এর আগে হৃদস্পন্দন আর চাপ কমাতে এটা ব্যবহার করে।","Progressive muscle relaxation": "ধাপে ধাপে পেশি শিথিল করা"," — tense each muscle group 5s, release. Shown to reduce anxiety and improve sleep.": " — প্রতিটি পেশির দল ৫ সেকেন্ড টান করে ধরে ছেড়ে দাও। এতে উদ্বেগ কমে আর ঘুম ভালো হয় বলে দেখা গেছে।","NSDR / Yoga Nidra": "NSDR / Yoga Nidra"," — 10-20 min guided deep rest can restore dopamine and focus after poor sleep.": " — ১০-২০ মিনিটের গভীর বিশ্রাম খারাপ ঘুমের পর dopamine আর focus ফিরিয়ে আনতে পারে।","Sunlight + short walk": "রোদ + ছোট হাঁটা"," — morning light sets your body clock; even a 5-10 min walk boosts alertness and memory.": " — সকালের আলো শরীরের ঘড়ি ঠিক করে; মাত্র ৫-১০ মিনিট হাঁটলেও সতেজ ভাব আর স্মৃতি বাড়ে।","Cold water on face": "মুখে ঠান্ডা পানি"," — triggers the dive reflex, quickly calming your nervous system.": " — এতে dive reflex চালু হয়, স্নায়ুতন্ত্র দ্রুত শান্ত হয়।","Creator Panel — Plus/Pro control ⭐": "Creator Panel — Plus/Pro নিয়ন্ত্রণ ⭐","Enable Plus or Pro for any user, with a duration in days, or disable. Expiry auto-disables Pro. Token stays only in this browser.": "যেকোনো user-এর জন্য দিনের মেয়াদসহ Plus বা Pro চালু করো, অথবা বন্ধ করো। মেয়াদ শেষ হলে নিজে নিজে বন্ধ হয়ে যাবে। Token শুধু এই browser-এই থাকে।","Admin token": "Admin token","Save token": "Token save করো","Search name / Gmail / phone": "নাম / Gmail / ফোন খোঁজো","Load users": "User load করো","Enable": "চালু করো","Disable": "বন্ধ করো","No users found. Press Load users.": "কোনো user পাওয়া যায়নি। User load করো চাপ দাও।","Enter your admin token first, then Load users.": "আগে admin token দাও, তারপর User load করো।","Enter your admin token first.": "আগে admin token দাও।","Loading users…": "User load হচ্ছে…","Could not load users — check the token.": "User load হয়নি — token-টা দেখো।","Failed — check the token.": "হয়নি — token-টা দেখো।","Network problem — try again.": "Network-এর সমস্যা — আবার চেষ্টা করো।","Token saved Now Load users.": "Token save হয়েছে। এখন User load করো।","Token cleared.": "Token মুছে ফেলা হয়েছে।","Status:": "অবস্থা:","no phone": "ফোন নেই","· expiry": "· মেয়াদ শেষ","· last login": "· শেষ login","Could not save — storage is full. Try a smaller photo or export a backup and reset.": "Save করা যায়নি — storage ভরে গেছে। ছোট ছবি দাও, অথবা backup export করে reset করো।","Guest data from a previous session exists on this device.\n\nOK = continue that guest data\nCancel = start fresh as a new guest": "এই device-এ আগের guest data আছে।\n\nOK = ওই guest data দিয়েই চালিয়ে যাও\nCancel = নতুন guest হিসেবে শুরু করো","Enter a valid exam name and date/time.": "সঠিক পরীক্ষার নাম আর তারিখ/সময় দাও।","Topic name cannot be empty.": "Topic-এর নাম খালি রাখা যাবে না।","Enter an exam name and date/time.": "পরীক্ষার নাম আর তারিখ/সময় দাও।","Type a subject name first.": "আগে বিষয়ের নাম লেখো।","Add a subject first.": "আগে একটা বিষয় যোগ করো।","Type a topic name first.": "আগে topic-এর নাম লেখো।","Import this backup? It will replace your current tracker data on this device.": "এই backup import করবে? এতে এই device-এর বর্তমান tracker data বদলে যাবে।","Not a valid backup file.": "এটা সঠিক backup file নয়।","Delete all your exams, subjects, topics and streak?": "তোমার সব পরীক্ষা, বিষয়, topic আর streak মুছে ফেলবে?","Focus session complete! +50 XP": "Focus session শেষ! +50 XP","That image could not be loaded. Try another photo.": "ওই ছবিটা load হয়নি। অন্য ছবি চেষ্টা করো।","You already chose 3 main subjects. Remove one first — your extra subject goes in the 4th subject slot.": "তুমি আগেই ৩টা মূল বিষয় বেছেছ। আগে একটা বাদ দাও — বাড়তি বিষয়টা ৪র্থ বিষয়ের জায়গায় যাবে।","Yesterday is already counted — no freeze needed. Save it for a missed day": "গতকাল আগেই গণনা হয়েছে — freeze লাগবে না। বাদ যাওয়া দিনের জন্য রেখে দাও।","No streak freezes left. Pro members get a new freeze every week ⭐": "আর কোনো streak freeze বাকি নেই। Pro সদস্যরা প্রতি সপ্তাহে নতুন freeze পায় ⭐","Streak freeze used — yesterday is covered. Study today to keep it going!": "Streak freeze ব্যবহার হয়েছে — গতকাল ঢাকা পড়েছে। ধারা রাখতে আজ পড়ো!","Permission denied — enable notifications in browser settings.": "অনুমতি দেওয়া হয়নি — browser settings থেকে notification চালু করো।","Thanks for sharing": "Share করার জন্য ধন্যবাদ","Humanities G subjects saved\n\nAdd ready-made chapters for Bangla, English, ICT, Economics, Logic, Geography and Civics?": "Humanities G-এর বিষয় save হয়েছে\n\nবাংলা, English, ICT, অর্থনীতি, যুক্তিবিদ্যা, ভূগোল আর পৌরনীতির তৈরি অধ্যায় যোগ করবে?","My Study Week": "আমার পড়ার সপ্তাহ","Exam Preparation Tracker by Ahnaf Shahriar": "Exam Preparation Tracker — আহনাফ শাহরিয়ার","Leaderboard": "লিডারবোর্ড","Back to Home": "হোমে ফিরে যাও","Enter your name.": "তোমার নাম দাও।","Personal info": "ব্যক্তিগত তথ্য","Academic info": "একাডেমিক তথ্য","Subscription": "সাবস্ক্রিপশন","Password": "পাসওয়ার্ড","More": "আরও","Confirm": "নিশ্চিত করো","Date of birth (optional)": "জন্ম তারিখ (ঐচ্ছিক)","Address / district (optional)": "ঠিকানা / জেলা (ঐচ্ছিক)","Change password": "পাসওয়ার্ড পরিবর্তন","Current password": "বর্তমান পাসওয়ার্ড","New password": "নতুন পাসওয়ার্ড","Current password is wrong.": "বর্তমান পাসওয়ার্ড ভুল।","Password changed. Use the new password next time you log in.": "পাসওয়ার্ড পরিবর্তন হয়েছে। পরেরবার login-এ নতুন পাসওয়ার্ড ব্যবহার করো।"};
+const I18N={"Ready for": "পরীক্ষার দিনের জন্য", "Exam": "প্রস্তুত তো?", "Day?": "আমরা", "We are!": "প্রস্তুত!", "Streak, MCQ, AI coach and chapter tracking — all in one place. Consistency matters more than temporary motivation.": "Streak, MCQ, AI coach আর chapter tracking — সব এক জায়গায়। সাময়িক motivation-এর চেয়ে ধারাবাহিকতাই বেশি গুরুত্বপূর্ণ।", "Exam Preparation Tracker": "পরীক্ষা প্রস্তুতি ট্র্যাকার", "Your exams, subjects, topics and study streak — in one student-friendly place.": "তোমার পরীক্ষা, বিষয়, topic আর study streak — সব এক জায়গায়, শিক্ষার্থীদের জন্য সহজ করে।", "Study streak": "Study streak", "AI Coach": "AI Coach", "Daily quests": "প্রতিদিনের quest", "Focus mode": "Focus mode", "Log in": "লগ ইন", "Create account": "অ্যাকাউন্ট খোলো", "Your name": "তোমার নাম", "Phone number (e.g. 01XXXXXXXXX)": "ফোন নম্বর (যেমন 01XXXXXXXXX)", "Gmail / email": "Gmail / ইমেইল", "Password": "পাসওয়ার্ড", "Forgot password?": "পাসওয়ার্ড ভুলে গেছ?", "Forgot your password?": "পাসওয়ার্ড ভুলে গেছ?", "Get a 6-digit code (OTP) on your Gmail, or use your recovery key. Forgot password works with Gmail OTP only — phone number is for signing in. The code is valid for 10 minutes — use only the newest email's code (older codes stop working when a new one is sent), and check your Spam folder too. You can resend after 30 seconds.": "Gmail-এ ৬ সংখ্যার code (OTP) নাও, অথবা recovery key ব্যবহার করো। পাসওয়ার্ড ভুলে গেলে শুধু Gmail OTP দিয়েই reset হবে — ফোন নম্বর শুধু login-এর জন্য। Code-টা ১০ মিনিট পর্যন্ত কাজ করবে — শুধু সবচেয়ে নতুন email-এর code ব্যবহার করো (নতুন code পাঠালে পুরোনোগুলো কাজ করবে না), Spam folder-ও দেখো। ৩০ সেকেন্ড পর আবার পাঠাতে পারবে।", "Gmail OTP": "Gmail OTP", "Recovery key": "Recovery key", "Your Gmail / account email": "তোমার Gmail / অ্যাকাউন্টের ইমেইল", "Send OTP to my Gmail": "আমার Gmail-এ OTP পাঠাও", "6-digit OTP code": "৬ সংখ্যার OTP code", "Recovery key (shown when you created the account)": "Recovery key (অ্যাকাউন্ট খোলার সময় দেখানো হয়েছিল)", "New password": "নতুন পাসওয়ার্ড", "Reset password": "পাসওয়ার্ড reset করো", "Cancel": "বাতিল", "Resend OTP": "আবার OTP পাঠাও", "Continue as guest": "Guest হিসেবে চালিয়ে যাও", "Your study data is saved in your cloud account, so logging in on any phone or device brings it back. Your name, phone number and Gmail are sent to the creator's registry sheet (for account & subscription records), your Gmail is used for password-reset OTP codes, and your profile photo (if you add one) is shown on the leaderboard.": "তোমার পড়াশোনার data তোমার cloud অ্যাকাউন্টে save থাকে, তাই যেকোনো phone বা device-এ login করলেই ফিরে পাবে। তোমার নাম, ফোন নম্বর আর Gmail creator-এর registry sheet-এ পাঠানো হয় (অ্যাকাউন্ট ও subscription-এর record-এর জন্য), Gmail ব্যবহার হয় password-reset OTP code-এর জন্য, আর profile ছবি দিলে তা leaderboard-এ দেখাবে।","Cloud sync":"Cloud sync","Sync now":"এখনই sync করো", "Exam Tracker": "পরীক্ষা ট্র্যাকার", "Log out": "লগ আউট", "Student": "শিক্ষার্থী", "Add your details in Profile": "Profile-এ তোমার তথ্য যোগ করো", "Change photo": "ছবি বদলাও", "Next exam": "পরের পরীক্ষা", "No exam added yet": "এখনো কোনো পরীক্ষা যোগ করা হয়নি", "Add your first exam in the Exams tab.": "Exams tab-এ তোমার প্রথম পরীক্ষা যোগ করো।", "Day streak": "দিনের streak", "Best streak": "সেরা streak", "Overall progress": "সার্বিক অগ্রগতি", "This week": "এই সপ্তাহ", "I studied today": "আজ পড়েছি", "Progress": "অগ্রগতি", "Focus timer": "Focus timer", "Start": "শুরু করো", "Reset": "Reset", "Focus Mode": "Focus Mode", "Duration:": "সময়:", "Your AI Study Coach": "তোমার AI Study Coach", "Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.": "নিচে চাপ দাও, coach তোমার streak, দুর্বল topic আর পরের পরীক্ষা দেখে ঠিক কী করতে হবে বলে দেবে।", "✨ Coach, what should I study now?": "✨ Coach, এখন কী পড়ব?", "Pre-Study Relaxation": "পড়ার আগে মন শান্ত করা", "2 minutes of calm before studying = better focus and memory. Try box breathing:": "পড়ার আগে ২ মিনিট শান্ত থাকা = ভালো focus আর মনে রাখা। Box breathing চেষ্টা করো:", "Ready?": "প্রস্তুত?", "Start breathing (4-4-4-4)": "শ্বাসের ব্যায়াম শুরু করো (4-4-4-4)", "Stop": "থামাও", "Science-backed ways to reset your brain:": "মস্তিষ্ক সতেজ করার বিজ্ঞানসম্মত উপায়:", "Ask AI about any topic": "যেকোনো topic নিয়ে AI-কে জিজ্ঞেস করো", "Stuck on a topic? Ask here and get a simple explanation with an example.": "কোনো topic-এ আটকে গেছ? এখানে জিজ্ঞেস করো, উদাহরণসহ সহজ ব্যাখ্যা পাবে।", "e.g. Explain photosynthesis simply": "যেমন: সালোকসংশ্লেষণ সহজ করে বোঝাও", "Ask AI": "AI-কে জিজ্ঞেস করো", "Today's quest": "আজকের quest", "Claim quest reward": "Quest-এর পুরস্কার নাও", "Your badges": "তোমার badge", "Subjects & Topics": "বিষয় ও Topic", "New subject (e.g. Biology)": "নতুন বিষয় (যেমন জীববিজ্ঞান)", "+ Subject": "+ বিষয়", "New topic (e.g. Chapter 3)": "নতুন topic (যেমন অধ্যায় ৩)", "+ Topic": "+ Topic", "Search topics": "Topic খোঁজো", "All subjects": "সব বিষয়", "Weak only": "শুধু দুর্বলগুলো", "Study stages:": "পড়ার ধাপ:", "New stage (e.g. Mock Test)": "নতুন ধাপ (যেমন Mock Test)", "+ Stage": "+ ধাপ", "My Exams": "আমার পরীক্ষা", "Exam name (e.g. Physics Final)": "পরীক্ষার নাম (যেমন পদার্থবিজ্ঞান ফাইনাল)", "+ Add exam": "+ পরীক্ষা যোগ করো", "Profile & Data": "Profile ও Data", "Profile photo": "Profile ছবি", "Make it yours": "নিজের মতো সাজাও", "Your goal (e.g. Dhaka University)": "তোমার লক্ষ্য (যেমন ঢাকা বিশ্ববিদ্যালয়)", "Subject you find hardest": "যে বিষয়টা সবচেয়ে কঠিন লাগে", "Study minutes per day": "প্রতিদিন পড়ার মিনিট", "Save my profile": "আমার profile save করো", "Student details": "শিক্ষার্থীর তথ্য", "School / College / University name": "স্কুল / কলেজ / বিশ্ববিদ্যালয়ের নাম", "Class (e.g. HSC 2028 / Class 10)": "শ্রেণি (যেমন HSC 2028 / Class 10)", "Roll": "রোল", "Section": "শাখা", "Details save automatically as you type.": "লিখলেই তথ্য নিজে নিজে save হয়ে যাবে।", "Select your subjects": "তোমার বিষয় বেছে নাও", "Pick your level and group first — then choose only": "আগে তোমার level আর group বেছে নাও — তারপর শুধু", "your": "তোমার", "subjects. Not everyone has every subject!": "বিষয়গুলো বেছে নাও। সবার সব বিষয় থাকে না!", "Select level": "Level বেছে নাও", "Select group": "Group বেছে নাও", "Save my subjects": "আমার বিষয় save করো", "Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.": "আবশ্যিক বিষয় সবার জন্য যোগ হবে। ৩টা মূল বিষয় + আলাদা ১টা ৪র্থ বিষয় বেছে নাও।", "Plans": "Plan", "Free": "Free", "All subjects & topics tracking": "সব বিষয় ও topic tracking", "Streak, XP, badges, quests": "Streak, XP, badge, quest", "AI Coach + Ask AI:": "AI Coach + Ask AI:", "MCQ Practice:": "MCQ Practice:", "Focus timer & relaxation": "Focus timer ও মন শান্ত করা", "Leaderboard with every student": "সব শিক্ষার্থীর সঙ্গে leaderboard", "Free forever": "চিরদিন free", "Everything in Free": "Free-র সবকিছু", "Advanced stats, AI Note Maker & weekly report unlocked": "Advanced stats, AI Note Maker ও weekly report খোলা", "Advanced stats & weak-topic analysis": "Advanced stats ও দুর্বল topic বিশ্লেষণ", "AI Note Maker & weekly report card": "AI Note Maker ও weekly report card", "Priority feature requests": "আগে feature request-এর সুযোগ", "Get Plus": "Plus নাও", "Get Pro": "Pro নাও", "About the Creator": "Creator সম্পর্কে", "Made by": "তৈরি করেছেন", "for students everywhere.": "সব শিক্ষার্থীর জন্য।", "Meet Ahnaf Shahriar": "আহনাফ শাহরিয়ারের সঙ্গে পরিচিত হও", "Export backup (JSON)": "Backup export করো (JSON)", "Import backup": "Backup import করো", "Reset my data": "আমার data reset করো", "Share this tracker with a friend": "বন্ধুর সঙ্গে এই tracker share করো", "Delete account": "অ্যাকাউন্ট মুছে ফেলো", "This removes your account and all your study data on this device. You can create a new account afterwards with the same Gmail.": "এতে এই device থেকে তোমার অ্যাকাউন্ট আর সব পড়াশোনার data মুছে যাবে। পরে একই Gmail দিয়ে নতুন অ্যাকাউন্ট খুলতে পারবে।", "Delete my account": "আমার অ্যাকাউন্ট মুছে ফেলো", "Are you sure? This cannot be undone. Type": "তুমি কি নিশ্চিত? এটা আর ফেরানো যাবে না। নিচে", "below to confirm.": "লিখে নিশ্চিত করো।", "Type DELETE": "DELETE লেখো", "Yes, delete my account": "হ্যাঁ, আমার অ্যাকাউন্ট মুছে ফেলো", "AI Teacher": "AI শিক্ষক", "Select a subject and ask": "বিষয় বেছে নিয়ে জিজ্ঞেস করো", "Study questions only. The AI will not answer off-topic questions.": "শুধু পড়াশোনার প্রশ্ন। বিষয়ের বাইরের প্রশ্নের উত্তর AI দেবে না।", "Write your question…": "তোমার প্রশ্ন লেখো…", "Study Hub": "Study Hub", "Guide — what is each part for?": "Guide — কোন অংশ কী কাজের?", "Home": "Home", "Topics": "Topic", "Exams": "পরীক্ষা", "Profile": "Profile", "Streak": "Streak", "Start quick tour": "ছোট tour শুরু করো", "Your Week in Numbers": "সংখ্যায় তোমার সপ্তাহ", "Chapter Templates": "অধ্যায়ের তালিকা", "Add ready-made chapters for your subjects in one tap.": "এক চাপে তোমার বিষয়ের তৈরি অধ্যায় যোগ করো।", "Add chapters": "অধ্যায় যোগ করো", "MCQ Practice": "MCQ Practice", "AI makes 5 board-style MCQs from any topic, with the correct answer + explanation after you answer.": "AI যেকোনো topic থেকে board-ধাঁচের ৫টা MCQ বানায়, উত্তর দেওয়ার পর সঠিক উত্তর + ব্যাখ্যা দেখায়।", "Topic (e.g. Economics: Demand)": "Topic (যেমন অর্থনীতি: চাহিদা)", "Start MCQ": "MCQ শুরু করো", "AI Note Maker": "AI Note Maker", "Short note + keyword chain for any topic.": "যেকোনো topic-এর ছোট note + keyword chain।", "Topic (e.g. Flow Chart rules)": "Topic (যেমন Flow Chart-এর নিয়ম)", "Make note": "Note বানাও", "Revision Due": "Revision বাকি", "Past Paper Tracker": "বিগত বছরের প্রশ্ন", "Leaderboard": "Leaderboard", "Refresh leaderboard": "Leaderboard refresh করো", "Streak Freeze": "Streak Freeze", "Use streak freeze": "Streak freeze ব্যবহার করো", "Weekly Report Card": "সাপ্তাহিক Report Card", "Make a shareable card of your week.": "তোমার সপ্তাহের share করার মতো card বানাও।", "Create report card": "Report card বানাও", "Reminders": "Reminder", "Get a reminder before your streak breaks and before exams.": "Streak ভাঙার আগে আর পরীক্ষার আগে reminder পাও।", "Turn on reminders": "Reminder চালু করো", "Upgrade to Plus / Pro (bKash)": "Plus / Pro-তে upgrade করো (bKash)", "bKash Transaction ID": "bKash Transaction ID", "Submit": "জমা দাও", "Creator's Portfolio": "Creator-এর Portfolio", "Save your recovery key": "তোমার recovery key save করো", "Account created This is your": "অ্যাকাউন্ট তৈরি হয়েছে। এটা তোমার", "recovery key": "recovery key", "You will need it if you forget your password. Save it somewhere safe — it will not be shown again.": "পাসওয়ার্ড ভুলে গেলে এটা লাগবে। নিরাপদ জায়গায় রাখো — আর দেখানো হবে না।", "Copy key": "Key copy করো", "I saved it — continue": "Save করেছি — চালিয়ে যাও", "Start / Pause": "শুরু / থামাও", "Rotate screen": "Screen ঘোরাও", "Exit focus": "Focus থেকে বের হও", "Student at": "শিক্ষার্থী,", "Interested in technology, AI, design and building useful tools for students.": "প্রযুক্তি, AI, design আর শিক্ষার্থীদের জন্য কাজের tool বানাতে আগ্রহী।", "Motto:": "মূলমন্ত্র:", "This tracker is free for every student — if it helps you, share it with a friend.": "এই tracker সব শিক্ষার্থীর জন্য free — কাজে লাগলে বন্ধুর সঙ্গে share করো।", "My Portfolio": "আমার Portfolio", "GitHub profile": "GitHub profile", "Close": "বন্ধ করো", "Please wait…": "একটু অপেক্ষা করো…", "Thinking…": "ভাবছি…", "Your coach is thinking…": "তোমার coach ভাবছে…", "Making your MCQs…": "তোমার MCQ বানানো হচ্ছে…", "Making your note…": "তোমার note বানানো হচ্ছে…", "Type a topic first": "আগে একটা topic লেখো", "Type your question first": "আগে তোমার প্রশ্ন লেখো", "Write your question first": "আগে তোমার প্রশ্ন লেখো", "Next set": "পরের set", "Correct!": "সঠিক!", "Wrong.": "ভুল।", "Correct answer:": "সঠিক উত্তর:", "Login to join the leaderboard — your name and points will appear here with every other student.": "Leaderboard-এ যোগ দিতে login করো — তোমার নাম আর পয়েন্ট অন্য সব শিক্ষার্থীর সঙ্গে এখানে দেখাবে।", "Login to join the leaderboard.": "Leaderboard-এ যোগ দিতে login করো।", "Loading leaderboard…": "Leaderboard load হচ্ছে…", "No students on the leaderboard yet — study something and be the first.": "Leaderboard-এ এখনো কোনো শিক্ষার্থী নেই — কিছু পড়ে প্রথম হও।", "Leaderboard could not load — check your internet and press Refresh.": "Leaderboard load হয়নি — internet দেখে Refresh চাপ দাও।", "Every logged-in student, ranked by points. Earn points by studying: topic stage +10, daily check-in +20, focus session +50, MCQ correct answer +10 each, revision done +15, past paper +20, daily quest +30, streak day by day.": "Login করা প্রত্যেক শিক্ষার্থী, পয়েন্ট অনুযায়ী সাজানো। পড়ে পয়েন্ট পাও: topic-এর ধাপ +10, প্রতিদিনের check-in +20, focus session +50, MCQ-র প্রতিটি সঠিক উত্তর +10, revision শেষ +15, বিগত বছরের প্রশ্ন +20, প্রতিদিনের quest +30, প্রতিদিনের streak।", "Request sent. Creator will verify bKash and enable.": "Request পাঠানো হয়েছে। Creator bKash যাচাই করে চালু করে দেবেন।", "Today counted — streak safe!": "আজ গণনা হয়েছে — streak নিরাপদ!", "Study a topic or tap the button to keep your streak.": "Streak রাখতে একটা topic পড়ো বা button চাপ দাও।", "All exams done": "সব পরীক্ষা শেষ", "No exams yet.": "এখনো কোনো পরীক্ষা নেই।", "Add your next exam in the Exams tab.": "Exams tab-এ পরের পরীক্ষা যোগ করো।", "No topics yet — add a subject, then add topics under it.": "এখনো কোনো topic নেই — আগে বিষয় যোগ করো, তারপর তার নিচে topic যোগ করো।", "No topics match your search/filter.": "তোমার search/filter-এর সঙ্গে কোনো topic মিলছে না।", "Weak": "দুর্বল", "Delete": "মুছে ফেলো", "Edit": "সম্পাদনা", "Notes...": "Note...", "Reward claimed": "পুরস্কার নেওয়া হয়েছে", "Claim +30 XP": "+30 XP নাও", "— claimed": "— নেওয়া হয়েছে", "First step": "প্রথম ধাপ", "Topic finisher": "Topic শেষকারী", "Exam planner": "পরীক্ষা পরিকল্পনাকারী", "Consistency matters more than temporary motivation.": "সাময়িক motivation-এর চেয়ে ধারাবাহিকতাই বেশি গুরুত্বপূর্ণ।", "Small steps every day beat one big panic before the exam.": "প্রতিদিনের ছোট ছোট ধাপ পরীক্ষার আগের একটা বড় আতঙ্কের চেয়ে ভালো।", "You do not have to be perfect today. Just do not break the chain.": "আজ নিখুঁত হতে হবে না। শুধু ধারাটা ভেঙো না।", "Future you is watching. Make them proud.": "ভবিষ্যতের তুমি দেখছে। তাকে গর্বিত করো।", "One topic now = one less worry tonight.": "এখন একটা topic = আজ রাতে একটা দুশ্চিন্তা কম।", "Nothing due. Finish the Revise stage and we will schedule 1, 3 and 7 day revisions.": "কিছু বাকি নেই। Revise ধাপ শেষ করলে ১, ৩ আর ৭ দিনের revision ঠিক করে দেব।", "Done": "শেষ", "Guest mode": "Guest mode", "Guest Student": "Guest শিক্ষার্থী", "Guest": "Guest", "Free plan — AI 5/day, MCQ 5/day. Plus/Pro unlock after the creator verifies your subscription.": "Free plan — AI দিনে ৫টা, MCQ দিনে ৫টা। Creator subscription যাচাই করলে Plus/Pro চালু হবে।", "Plus / Pro feature": "Plus / Pro feature", "See Plus / Pro plans": "Plus / Pro plan দেখো", "Free: AI 5/day, MCQ 5/day. Plus (Tk 49/month): AI 30/day, MCQ 50/day.": "Free: AI দিনে ৫টা, MCQ দিনে ৫টা। Plus (মাসে ৳৪৯): AI দিনে ৩০টা, MCQ দিনে ৫০টা।", "Get Plus or Pro to unlock this. Pro from Tk 99/month: AI 100/day, MCQ 200/day.": "এটা খুলতে Pro নাও — মাসে ৳৯৯ থেকে, AI দিনে ১০০টা, MCQ দিনে ২০০টা।", "Select your level and group to see subjects.": "বিষয় দেখতে তোমার level আর group বেছে নাও।", "Compulsory (for everyone):": "আবশ্যিক (সবার জন্য):", "Choose your 3 main subjects": "তোমার ৩টা মূল বিষয় বেছে নাও", "⭐ Choose your 4th subject": "⭐ তোমার ৪র্থ বিষয় বেছে নাও", "(separate, optional)": "(আলাদা, ঐচ্ছিক)", "Saved — your coach will use this.": "Save হয়েছে — তোমার coach এটা ব্যবহার করবে।", "Reminders on We will nudge you when you open the app.": "Reminder চালু হয়েছে। App খুললে মনে করিয়ে দেব।", "Notifications are not supported in this browser.": "এই browser-এ notification চলবে না।", "Enter your bKash Transaction ID.": "তোমার bKash Transaction ID দাও।", "The AI is busy right now. These questions were NOT counted — try again in a little while.": "AI এখন ব্যস্ত। এই প্রশ্নগুলো গণনা হয়নি — একটু পরে আবার চেষ্টা করো।", "The AI is busy right now. Your question was NOT counted — try again in a little while.": "AI এখন ব্যস্ত। তোমার প্রশ্ন গণনা হয়নি — একটু পরে আবার চেষ্টা করো।", "Something went wrong — your question was NOT counted. Try again.": "কিছু একটা সমস্যা হয়েছে — তোমার প্রশ্ন গণনা হয়নি। আবার চেষ্টা করো।", "Enter a valid email address (e.g. you@example.com).": "সঠিক email address দাও (যেমন you@example.com)।", "Choose a password of at least 6 characters.": "অন্তত ৬ অক্ষরের পাসওয়ার্ড বেছে নাও।", "Enter your phone number (at least 11 digits, e.g. 01XXXXXXXXX).": "তোমার ফোন নম্বর দাও (অন্তত ১১ সংখ্যা, যেমন 01XXXXXXXXX)।", "Enter your password.": "তোমার পাসওয়ার্ড দাও।", "Account already exists — log in instead.": "অ্যাকাউন্ট আগে থেকেই আছে — login করো।",  "Copied Paste it somewhere safe.": "Copy হয়েছে। নিরাপদ জায়গায় paste করে রাখো।", "Copy failed — write the key down instead.": "Copy হয়নি — key-টা লিখে রাখো।", "Your account has been deleted You can create a new account now with the same Gmail.": "তোমার অ্যাকাউন্ট মুছে ফেলা হয়েছে। এখন একই Gmail দিয়ে নতুন অ্যাকাউন্ট খুলতে পারবে।", "Type DELETE exactly to confirm, or press Cancel.": "নিশ্চিত করতে ঠিক DELETE লেখো, অথবা বাতিল চাপ দাও।", "Password reset Now log in with your new password.": "পাসওয়ার্ড reset হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে login করো।", "Show password": "পাসওয়ার্ড দেখাও", "Hide password": "পাসওয়ার্ড লুকাও", "1 month": "১ মাস", "3 months": "৩ মাস", "6 months": "৬ মাস", "12 months": "১২ মাস", "Your dashboard: next exam countdown, streak, XP, daily quest, AI coach, relaxation and focus timer.": "তোমার dashboard: পরের পরীক্ষার countdown, streak, XP, প্রতিদিনের quest, AI coach, মন শান্ত করা আর focus timer।", "Add chapters/topics by subject and tick the Understand → Memorize → Practice → Revise stages. Mark weak topics separately.": "বিষয় অনুযায়ী অধ্যায়/topic যোগ করে বোঝা → মনে রাখা → অনুশীলন → revision ধাপে tick দাও। দুর্বল topic আলাদা করে চিহ্নিত করো।", "Enter your exam date and the countdown shows which exam comes first.": "পরীক্ষার তারিখ দাও, countdown দেখাবে কোন পরীক্ষা আগে।", "Chapter templates, MCQ practice, AI notes, revision reminders, past papers, leaderboard (every logged-in student, ranked by points), streak freeze, report card.": "অধ্যায়ের তালিকা, MCQ practice, AI note, revision reminder, বিগত বছরের প্রশ্ন, leaderboard (login করা প্রত্যেক শিক্ষার্থী, পয়েন্ট অনুযায়ী), streak freeze, report card।", "Your info, photo, subject selection by group (3 main + 1 fourth), plan and data backup.": "তোমার তথ্য, ছবি, group অনুযায়ী বিষয় বাছাই (৩টা মূল + ১টা ৪র্থ), plan আর data backup।", "Study a little every day and your streak grows. Miss a day? Save it with a streak freeze.": "প্রতিদিন অন্তত একটু পড়লেই streak বাড়বে। একদিন বাদ গেলে streak freeze দিয়ে বাঁচাও।", "The coach tells you what to study today; Ask AI explains any topic. Free plan: 5 AI questions a day.": "Coach বলে আজ কী পড়বে; Ask AI দিয়ে যেকোনো topic বুঝে নাও। Free plan-এ দিনে ৫টা AI প্রশ্ন।", "Here you get the countdown, streak, quest and AI coach.": "এখানে countdown, streak, quest আর AI coach পাবে।", "Add chapters by subject and tick the study stages.": "বিষয় অনুযায়ী অধ্যায় যোগ করে পড়ার ধাপে tick দাও।", "Enter your exam date and see the countdown.": "পরীক্ষার তারিখ দাও, countdown দেখো।", "MCQ, AI notes, revision, leaderboard and every tool.": "MCQ, AI note, revision, leaderboardসহ সব tool।", "Your info, photo and subject selection are here.": "তোমার তথ্য, ছবি আর বিষয় বাছাই এখানে।", "Sorry, I can only answer study questions.": "দুঃখিত, আমি শুধু পড়াশোনার প্রশ্নের উত্তর দিতে পারি।", "Breathe in…": "শ্বাস নাও…", "Hold…": "ধরে রাখো…", "Breathe out…": "শ্বাস ছাড়ো…", "Link copied Send it to a friend.": "Link copy হয়েছে। বন্ধুকে পাঠাও।", "Photo saved": "ছবি save হয়েছে", "Backup imported": "Backup import হয়েছে","Gmail or phone number": "Gmail অথবা ফোন নম্বর","Enter your Gmail or phone number.": "তোমার Gmail অথবা ফোন নম্বর দাও।","No account with this phone number — log in with Gmail or create an account.": "এই ফোন নম্বরে কোনো অ্যাকাউন্ট নেই — Gmail দিয়ে login করো অথবা অ্যাকাউন্ট খোলো।","Could not check this phone number — check your internet, or log in with Gmail.": "ফোন নম্বরটা যাচাই করা যায়নি — internet দেখো, অথবা Gmail দিয়ে login করো।","Wrong Gmail/phone or password.": "Gmail/ফোন নম্বর বা পাসওয়ার্ড ভুল।","All time": "সব সময়","Days": "দিন","Hours": "ঘণ্টা","Minutes": "মিনিট","Seconds": "সেকেন্ড","Physiological sigh": "শারীরবৃত্তীয় দীর্ঘশ্বাস"," — two short inhales through the nose, one long exhale. Stanford research found 5 min/day of cyclic sighing improved mood more than mindfulness meditation.": " — নাক দিয়ে দুইবার ছোট শ্বাস নাও, তারপর একবার লম্বা শ্বাস ছাড়ো। Stanford-এর গবেষণায় দেখা গেছে, প্রতিদিন ৫ মিনিট এভাবে শ্বাস নিলে mindfulness meditation-এর চেয়েও মন ভালো হয়।","Box breathing": "Box breathing"," — used by athletes and the military to lower heart rate and stress before performance.": " — খেলোয়াড় আর সেনারা performance-এর আগে হৃদস্পন্দন আর চাপ কমাতে এটা ব্যবহার করে।","Progressive muscle relaxation": "ধাপে ধাপে পেশি শিথিল করা"," — tense each muscle group 5s, release. Shown to reduce anxiety and improve sleep.": " — প্রতিটি পেশির দল ৫ সেকেন্ড টান করে ধরে ছেড়ে দাও। এতে উদ্বেগ কমে আর ঘুম ভালো হয় বলে দেখা গেছে।","NSDR / Yoga Nidra": "NSDR / Yoga Nidra"," — 10-20 min guided deep rest can restore dopamine and focus after poor sleep.": " — ১০-২০ মিনিটের গভীর বিশ্রাম খারাপ ঘুমের পর dopamine আর focus ফিরিয়ে আনতে পারে।","Sunlight + short walk": "রোদ + ছোট হাঁটা"," — morning light sets your body clock; even a 5-10 min walk boosts alertness and memory.": " — সকালের আলো শরীরের ঘড়ি ঠিক করে; মাত্র ৫-১০ মিনিট হাঁটলেও সতেজ ভাব আর স্মৃতি বাড়ে।","Cold water on face": "মুখে ঠান্ডা পানি"," — triggers the dive reflex, quickly calming your nervous system.": " — এতে dive reflex চালু হয়, স্নায়ুতন্ত্র দ্রুত শান্ত হয়।","Creator Panel — Plus/Pro control ⭐": "Creator Panel — Plus/Pro নিয়ন্ত্রণ ⭐","Enable Plus or Pro for any user, with a duration in days, or disable. Expiry auto-disables Pro. Token stays only in this browser.": "যেকোনো user-এর জন্য দিনের মেয়াদসহ Plus বা Pro চালু করো, অথবা বন্ধ করো। মেয়াদ শেষ হলে নিজে নিজে বন্ধ হয়ে যাবে। Token শুধু এই browser-এই থাকে।","Admin token": "Admin token","Save token": "Token save করো","Search name / Gmail / phone": "নাম / Gmail / ফোন খোঁজো","Load users": "User load করো","Enable": "চালু করো","Disable": "বন্ধ করো","No users found. Press Load users.": "কোনো user পাওয়া যায়নি। User load করো চাপ দাও।","Enter your admin token first, then Load users.": "আগে admin token দাও, তারপর User load করো।","Enter your admin token first.": "আগে admin token দাও।","Loading users…": "User load হচ্ছে…","Could not load users — check the token.": "User load হয়নি — token-টা দেখো।","Failed — check the token.": "হয়নি — token-টা দেখো।","Network problem — try again.": "Network-এর সমস্যা — আবার চেষ্টা করো।","Token saved Now Load users.": "Token save হয়েছে। এখন User load করো।","Token cleared.": "Token মুছে ফেলা হয়েছে।","Status:": "অবস্থা:","no phone": "ফোন নেই","· expiry": "· মেয়াদ শেষ","· last login": "· শেষ login","Could not save — storage is full. Try a smaller photo or export a backup and reset.": "Save করা যায়নি — storage ভরে গেছে। ছোট ছবি দাও, অথবা backup export করে reset করো।","Guest data from a previous session exists on this device.\n\nOK = continue that guest data\nCancel = start fresh as a new guest": "এই device-এ আগের guest data আছে।\n\nOK = ওই guest data দিয়েই চালিয়ে যাও\nCancel = নতুন guest হিসেবে শুরু করো","Enter a valid exam name and date/time.": "সঠিক পরীক্ষার নাম আর তারিখ/সময় দাও।","Topic name cannot be empty.": "Topic-এর নাম খালি রাখা যাবে না।","Enter an exam name and date/time.": "পরীক্ষার নাম আর তারিখ/সময় দাও।","Type a subject name first.": "আগে বিষয়ের নাম লেখো।","Add a subject first.": "আগে একটা বিষয় যোগ করো।","Type a topic name first.": "আগে topic-এর নাম লেখো।","Import this backup? It will replace your current tracker data on this device.": "এই backup import করবে? এতে এই device-এর বর্তমান tracker data বদলে যাবে।","Not a valid backup file.": "এটা সঠিক backup file নয়।","Delete all your exams, subjects, topics and streak?": "তোমার সব পরীক্ষা, বিষয়, topic আর streak মুছে ফেলবে?","Focus session complete! +50 XP": "Focus session শেষ! +50 XP","That image could not be loaded. Try another photo.": "ওই ছবিটা load হয়নি। অন্য ছবি চেষ্টা করো।","You already chose 3 main subjects. Remove one first — your extra subject goes in the 4th subject slot.": "তুমি আগেই ৩টা মূল বিষয় বেছেছ। আগে একটা বাদ দাও — বাড়তি বিষয়টা ৪র্থ বিষয়ের জায়গায় যাবে।","Yesterday is already counted — no freeze needed. Save it for a missed day": "গতকাল আগেই গণনা হয়েছে — freeze লাগবে না। বাদ যাওয়া দিনের জন্য রেখে দাও।","No streak freezes left. Pro members get a new freeze every week ⭐": "আর কোনো streak freeze বাকি নেই। Pro সদস্যরা প্রতি সপ্তাহে নতুন freeze পায় ⭐","Streak freeze used — yesterday is covered. Study today to keep it going!": "Streak freeze ব্যবহার হয়েছে — গতকাল ঢাকা পড়েছে। ধারা রাখতে আজ পড়ো!","Permission denied — enable notifications in browser settings.": "অনুমতি দেওয়া হয়নি — browser settings থেকে notification চালু করো।","Thanks for sharing": "Share করার জন্য ধন্যবাদ","Humanities G subjects saved\n\nAdd ready-made chapters for Bangla, English, ICT, Economics, Logic, Geography and Civics?": "Humanities G-এর বিষয় save হয়েছে\n\nবাংলা, English, ICT, অর্থনীতি, যুক্তিবিদ্যা, ভূগোল আর পৌরনীতির তৈরি অধ্যায় যোগ করবে?","My Study Week": "আমার পড়ার সপ্তাহ","Exam Preparation Tracker by Ahnaf Shahriar": "Exam Preparation Tracker — আহনাফ শাহরিয়ার","Leaderboard": "লিডারবোর্ড","Start now": "এখনই শুরু করো","Back to Home": "হোমে ফিরে যাও","Enter your name.": "তোমার নাম দাও।","Personal info": "ব্যক্তিগত তথ্য","Academic info": "একাডেমিক তথ্য","Subscription": "সাবস্ক্রিপশন","Password": "পাসওয়ার্ড","More": "আরও","Confirm": "নিশ্চিত করো","Date of birth (optional)": "জন্ম তারিখ (ঐচ্ছিক)","Address / district (optional)": "ঠিকানা / জেলা (ঐচ্ছিক)","Change password": "পাসওয়ার্ড পরিবর্তন","Current password": "বর্তমান পাসওয়ার্ড","New password": "নতুন পাসওয়ার্ড","Current password is wrong.": "বর্তমান পাসওয়ার্ড ভুল।","Password changed. Use the new password next time you log in.": "পাসওয়ার্ড পরিবর্তন হয়েছে। পরেরবার login-এ নতুন পাসওয়ার্ড ব্যবহার করো।"};
 const I18N_REV={};Object.keys(I18N).forEach(k=>{I18N_REV[I18N[k]]=k});
 const I18N_PAT=[
  [/^Level (\d+)$/,"লেভেল $1",/^লেভেল (\d+)$/,"Level $1"],
@@ -638,6 +640,7 @@ function setLang(l){if(l!=="bn"&&l!=="en")return;LANG=l;
  if(typeof db!=="undefined"&&db&&typeof render==="function")render();
  if(typeof updateProLine==="function")updateProLine();
  if(typeof syncSubUI==="function")syncSubUI();
+ if(typeof refreshSyncLine==="function")refreshSyncLine();
  applyLang()}
 window.__i18n={get lang(){return LANG},set:setLang,apply:applyLang,tr:trStr};
 document.querySelectorAll(".langSeg button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
@@ -663,13 +666,26 @@ async function sbAuth(path,body,token,method){
  let data=null;try{data=await r.json()}catch(e){}
  return{ok:r.ok,status:r.status,data}}
 /* Fire-and-forget: never block or fail local signup/login because of the network. */
+let _sbCreds=null;
+function sbStoreSession(email,data){if(!data||!data.access_token)return false;
+ try{localStorage.setItem("etSbSession",JSON.stringify({email,access_token:data.access_token,
+  refresh_token:data.refresh_token||"",expires_at:data.expires_at||(Math.floor(Date.now()/1000)+(data.expires_in||3600))}))}catch(e){}
+ return true}
+async function sbSignIn(email,pass){const si=await sbAuth("/token?grant_type=password",{email,password:pass});
+ if(si.ok&&sbStoreSession(email,si.data))return true;return false}
 function sbEnsureAccount(email,pass,isSignup){
- if(!sbConfigured()||!navigator.onLine)return;
+ _sbCreds={email,pass};
+ if(!sbConfigured()||!navigator.onLine){setSyncStatus("offline");return}
  (async()=>{try{
-   if(isSignup){await sbAuth("/signup",{email,password:pass});return}
-   const si=await sbAuth("/token?grant_type=password",{email,password:pass});
-   if(!si.ok)await sbAuth("/signup",{email,password:pass});
- }catch(e){}})()}
+   let ok=false;
+   if(isSignup){const su=await sbAuth("/signup",{email,password:pass});
+    ok=su.ok&&sbStoreSession(email,su.data);
+    if(!ok)ok=await sbSignIn(email,pass)}
+   else{ok=await sbSignIn(email,pass);
+    if(!ok){const su=await sbAuth("/signup",{email,password:pass});
+     ok=(su.ok&&sbStoreSession(email,su.data))||await sbSignIn(email,pass)}}
+   if(ok)cloudInit();else setSyncStatus("needslogin");
+ }catch(e){setSyncStatus("offline")}})()}
 window.__sbAuth={configured:sbConfigured,call:sbAuth};
 /* Creator registry (Google Sheet via Apps Script webhook): name/phone/Gmail +
    subscription records only — never study data, never passwords.
@@ -723,22 +739,151 @@ function updateProLine(){const el=document.getElementById("proStatusLine");if(!e
   el.textContent=(db.plan==="pro"?"⭐ ":"✨ ")+t+" active"+(db.proExpiry?" until "+fmtDate(db.proExpiry):"")+
   " — AI "+AI_LIMITS[db.plan]+"/day, MCQ "+MCQ_LIMITS[db.plan]+"/day"}
  else el.textContent="Free plan — AI 5/day, MCQ 5/day. Plus/Pro unlock after the creator verifies your subscription."}
+function parseExpiry(v){if(!v)return null;let d=new Date(v);if(!isNaN(d))return d;
+ const m=String(v).trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+ if(m){d=new Date(+m[3],+m[2]-1,+m[1],23,59,59);if(!isNaN(d))return d}return null}
 function applyProStatus(st){
  if(!db||!session||session==="guest")return;
  if(session.toLowerCase()===CREATOR_EMAIL){db.plan="pro";delete db.proExpiry}
- else{const raw=String((st&&(st.status||st.plan))||"").toLowerCase();
+ else{
+  /* Grace: a failed/malformed status reply must NEVER downgrade a paid user.
+     Only an explicit ok:true reply from the registry changes the plan. */
+  if(!st||st.ok!==true)return;
+  const raw=String(st.status||st.plan||"").toLowerCase();
   const tier=/pending|deleted/.test(raw)?"free":/plus/.test(raw)?"plus":/pro/.test(raw)?"pro":"free";
-  if(st&&st.ok&&tier!=="free"&&(!st.expiry||new Date(st.expiry)>new Date())){db.plan=tier;
+  const exp=parseExpiry(st.expiry);
+  if(tier!=="free"&&(!st.expiry||!exp||exp>new Date())){db.plan=tier;
    if(st.expiry)db.proExpiry=st.expiry;else delete db.proExpiry}
   else{db.plan="free";delete db.proExpiry}}
  save();updateProLine()}
-function checkProStatus(){
+let _proCheckAt=0;
+function checkProStatus(force){if(force===undefined)force=true;
  if(!session||session==="guest"||!users[session])return;
  if(session.toLowerCase()===CREATOR_EMAIL){applyProStatus(null);return}
- try{fetch(REGISTRY_URL+"?action=status&email="+encodeURIComponent(session))
+ const now=Date.now();if(now-_proCheckAt<(force?300:15000))return;_proCheckAt=now;
+ /* cache-bust + no-store: a cached old "Free" reply must not keep a
+    newly-granted Plus/Pro user locked. */
+ try{fetch(REGISTRY_URL+"?action=status&email="+encodeURIComponent(session)+"&t="+now,{cache:"no-store"})
   .then(r=>r.json()).then(st=>{if(st&&typeof st==="object")applyProStatus(st)})
   .catch(()=>{})}catch(e){}}
 window.__proStatus={check:checkProStatus,apply:applyProStatus};
+/* Re-check plan when returning to the app / opening key pages, so a grant
+   made while the app was already open unlocks without re-login. */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkProStatus(false)});
+window.addEventListener("focus",()=>checkProStatus(false));
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ if(["home","more","ai","profile"].includes(b.dataset.page))checkProStatus(true)}));
+setInterval(()=>{if(!document.hidden)checkProStatus(false)},60000);
+
+/* ===== Cloud sync: study data in Supabase public.user_data (RLS own-row).
+   Login on any device -> cloud data comes back. Offline-first: local
+   localStorage stays the working copy; cloud is last-write-wins by
+   savedAt/updated_at, with an empty-local guard so a fresh device can
+   never wipe real cloud data. Secrets never leave the device. ===== */
+let _cloudDirty=false,_cloudApplying=false,_cloudTimer=null,_cloudBusy=false,_cloudInitFor="",_syncState="",_syncAt=0;
+function cloudStrip(d){const c=JSON.parse(JSON.stringify(d||{}));
+ ["sb","plan","proExpiry","proRequest","hash","recovery","adminToken","etAdminToken","geminiKey","apiKey"].forEach(k=>delete c[k]);
+ return c}
+function cloudIsEmpty(d){if(!d)return true;
+ return !(d.xp>0)&&!(d.topics&&d.topics.length)&&!(d.exams&&d.exams.length)&&
+  !(d.subjects&&d.subjects.length)&&!(d.days&&d.days.length)}
+function cloudDecide(local,cloudRow){
+ if(!cloudRow||!cloudRow.data)return cloudIsEmpty(local)?"upload":"upload";
+ const cloudAt=Date.parse(cloudRow.updated_at||"")||0,localAt=(local&&local.savedAt)||0;
+ if(cloudIsEmpty(local)&&!cloudIsEmpty(cloudRow.data))return"download";
+ if(cloudAt>localAt)return"download";
+ if(localAt>cloudAt)return"upload";
+ return"none"}
+function syncText(state){
+ const bn=LANG==="bn",t=_syncAt?new Date(_syncAt).toLocaleTimeString(bn?"bn-BD":"en-GB",{hour:"numeric",minute:"2-digit"}):"";
+ if(state==="saved")return bn?"☁️ Cloud-এ save হয়েছে ✓ "+t:"☁️ Cloud saved ✓ "+t;
+ if(state==="syncing")return bn?"☁️ Sync হচ্ছে…":"☁️ Syncing…";
+ if(state==="offline")return bn?"☁️ Offline — internet এলে sync হবে":"☁️ Offline — will sync when online";
+ if(state==="needslogin")return bn?"☁️ Cloud sync-এর জন্য আবার login করো":"☁️ Log in again to sync to cloud";
+ if(state==="guest")return bn?"☁️ Login করলে data cloud-এ save হবে, যেকোনো device-এ পাবে":"☁️ Login to save your data in the cloud for any device";
+ return ""}
+function setSyncStatus(state){_syncState=state;refreshSyncLine()}
+function refreshSyncLine(){const txt=syncText(_syncState);
+ ["syncLine","syncStatusMore"].forEach(id=>{const el=document.getElementById(id);
+  if(el)el.textContent=txt})}
+async function sbToken(){
+ let sess=safeParse(localStorage.getItem("etSbSession"),null);
+ if(sess&&sess.email===session&&sess.access_token&&
+    sess.expires_at>Math.floor(Date.now()/1000)+30)return sess.access_token;
+ if(sess&&sess.email===session&&sess.refresh_token&&navigator.onLine){
+  try{const r=await sbAuth("/token?grant_type=refresh_token",{refresh_token:sess.refresh_token});
+   if(r.ok&&sbStoreSession(session,r.data))
+    return safeParse(localStorage.getItem("etSbSession"),{}).access_token}catch(e){}}
+ if(_sbCreds&&_sbCreds.email===session&&navigator.onLine){
+  try{if(await sbSignIn(_sbCreds.email,_sbCreds.pass))
+   return safeParse(localStorage.getItem("etSbSession"),{}).access_token}catch(e){}}
+ return null}
+async function cloudFetch(path,opts){const tok=await sbToken();if(!tok)return null;
+ const r=await fetch(SB_AUTH_URL+"/rest/v1"+path,{...(opts||{}),
+  headers:{"apikey":SB_AUTH_KEY,"Authorization":"Bearer "+tok,
+   "Content-Type":"application/json",...((opts&&opts.headers)||{})}});
+ return r}
+async function cloudUpload(keepalive){
+ if(!session||session==="guest"||!users[session]||!db)return false;
+ if(!navigator.onLine){setSyncStatus("offline");return false}
+ setSyncStatus("syncing");
+ try{const r=await cloudFetch("/user_data?on_conflict=email",{method:"POST",keepalive:!!keepalive,
+   headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+   body:JSON.stringify({email:session,data:cloudStrip(db),
+    updated_at:new Date(db.savedAt||Date.now()).toISOString()})});
+  if(r&&r.ok){_cloudDirty=false;_syncAt=Date.now();setSyncStatus("saved");return true}
+  setSyncStatus(r?"needslogin":"needslogin");return false}
+ catch(e){setSyncStatus("offline");return false}}
+function cloudApply(row){
+ const plan=db?db.plan:"free",exp=db?db.proExpiry:null;
+ _cloudApplying=true;
+ db=normalize(row.data);db.plan=plan||"free";if(exp)db.proExpiry=exp;
+ db.savedAt=Date.parse(row.updated_at||"")||Date.now();
+ try{localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){}
+ _lastFp=dbFingerprint();_cloudDirty=false;_cloudApplying=false;
+ const pf=db.profile||{};
+ if(users[session]&&(pf.name||pf.phone)){if(pf.name)users[session].name=pf.name;
+  if(pf.phone)users[session].phone=pf.phone;
+  try{localStorage.setItem("etUsers",JSON.stringify(users))}catch(e){}}
+ hello.textContent="Hi, "+displayName()+" Consistency matters more than temporary motivation.";
+ profileCard.innerHTML="<b>"+esc(displayName())+"</b>"+tierBadgeHtml()+"<br><span class='sub'>"+esc(session)+"</span>";
+ render();updateProLine();checkProStatus();pointsSync(true);
+ _syncAt=Date.now();setSyncStatus("saved")}
+async function cloudInit(){
+ if(!session||!db)return;
+ if(session==="guest"||!users[session]){setSyncStatus("guest");return}
+ if(_cloudBusy||_cloudInitFor===session)return;
+ if(!sbConfigured())return;
+ if(!navigator.onLine){setSyncStatus("offline");return}
+ _cloudBusy=true;setSyncStatus("syncing");
+ try{const r=await cloudFetch("/user_data?email=eq."+encodeURIComponent(session)+"&select=email,data,updated_at",{method:"GET"});
+  if(!r){setSyncStatus("needslogin");return}
+  if(!r.ok){setSyncStatus("offline");return}
+  const rows=await r.json().catch(()=>[]);
+  const row=Array.isArray(rows)&&rows.length?rows[0]:null;
+  _cloudInitFor=session;
+  const action=cloudDecide(db,row);
+  if(action==="download")cloudApply(row);
+  else if(action==="upload"){if(!db.savedAt)db.savedAt=Date.now();await cloudUpload()}
+  else{_syncAt=Date.parse(row.updated_at)||Date.now();setSyncStatus("saved")}}
+ catch(e){setSyncStatus("offline")}
+ finally{_cloudBusy=false}}
+function scheduleCloudSync(){
+ if(!session||session==="guest"||!users[session])return;
+ if(_cloudTimer)clearTimeout(_cloudTimer);
+ _cloudTimer=setTimeout(()=>{_cloudTimer=null;if(_cloudDirty)cloudUpload()},2000)}
+async function cloudSyncNow(){
+ if(!session||session==="guest"||!users[session]){setSyncStatus("guest");return}
+ _cloudInitFor="";await cloudInit();
+ if(_cloudDirty)await cloudUpload()}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&_cloudDirty)cloudUpload(true)});
+window.addEventListener("beforeunload",()=>{if(_cloudDirty)cloudUpload(true)});
+window.addEventListener("online",()=>{if(_cloudDirty)cloudUpload();else cloudInit()});
+window.__cloud={decide:cloudDecide,strip:cloudStrip,isEmpty:cloudIsEmpty,
+ init:cloudInit,upload:cloudUpload,syncNow:cloudSyncNow,text:syncText,
+ get state(){return _syncState}};
+
 function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0,profile:{},questClaimed:""}}
 function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
  ["exams","subjects","topics","days"].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
@@ -750,8 +895,12 @@ function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
  d.days=d.days.filter(x=>typeof x==="string");if(typeof d.xp!=="number"||isNaN(d.xp))d.xp=0;
  if(!["free","plus","pro"].includes(d.plan))d.plan="free";
  if(!d.profile||typeof d.profile!=="object")d.profile={};return d}
-function load(){db=normalize(safeParse(localStorage.getItem("etData:"+session),null))}
-function save(){try{localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){alert(trStr("Could not save — storage is full. Try a smaller photo or export a backup and reset."))}render();pointsSync()}
+function load(){db=normalize(safeParse(localStorage.getItem("etData:"+session),null));_lastFp=dbFingerprint()}
+let _lastFp="";
+function dbFingerprint(){try{const c=cloudStrip(db);delete c.savedAt;return JSON.stringify(c)}catch(e){return""}}
+function save(){if(db&&!_cloudApplying){const fp=dbFingerprint();
+  if(fp!==_lastFp){_lastFp=fp;db.savedAt=Date.now();_cloudDirty=true;scheduleCloudSync()}}
+ try{localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){alert(trStr("Could not save — storage is full. Try a smaller photo or export a backup and reset."))}render();pointsSync()}
 function studyToday(xp){const t=today();if(!db.days.includes(t))db.days.push(t);db.xp+=xp}
 function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
  if(!set.has(today()))d.setDate(d.getDate()-1);
@@ -763,7 +912,7 @@ function showApp(goHome){auth.classList.add("hidden");app.classList.remove("hidd
  profileCard.innerHTML="<b>"+esc(displayName())+"</b>"+tierBadgeHtml()+"<br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
  deleteCard.classList.toggle("hidden",session==="guest"||!users[session]);
  if(window.__leaderboard)window.__leaderboard.reset();
- deleteConfirmBox.classList.add("hidden");deleteConfirmInput.value="";deleteMsg.textContent="";render();updateProLine();checkProStatus()}
+ deleteConfirmBox.classList.add("hidden");deleteConfirmInput.value="";deleteMsg.textContent="";render();updateProLine();checkProStatus();refreshSyncLine();cloudInit()}
 /* Login mascot: covers its eyes while a password is typed, peeks when revealed. */
 function updateMascot(){const revealed=authPass.type==="text"||fpNew.type==="text";
  const typing=document.activeElement===authPass||document.activeElement===fpNew;
@@ -806,7 +955,16 @@ authBtn.onclick=async()=>{const rawId=authEmail.value.trim(),pass=authPass.value
   registrySend({event:"signup",name:users[email].name,phone,email,plan:planLabel(email),points:0});
   session=email;localStorage.setItem("etSession",session);
   recoveryKeyText.textContent=rk;recoveryMsg.textContent="";recoveryModal.classList.remove("hidden");return}
- else if(!users[email]||users[email].hash!==h){authMsg.textContent="Wrong Gmail/phone or password.";return}
+ else if(!users[email]||users[email].hash!==h){
+  /* New device (no local account) or password reset on another device:
+     verify against the cloud account; success creates/updates the local
+     record and cloud sync then brings back all study data. */
+  let cloudOk=false;
+  if(sbConfigured()&&navigator.onLine){try{cloudOk=await sbSignIn(email,pass)}catch(e){}}
+  if(!cloudOk){authMsg.textContent="Wrong Gmail/phone or password.";return}
+  users[email]={...(users[email]||{}),name:(users[email]&&users[email].name)||email.split("@")[0],
+   phone:(users[email]&&users[email].phone)||"",hash:h};
+  localStorage.setItem("etUsers",JSON.stringify(users))}
  session=email;localStorage.setItem("etSession",session);sbEnsureAccount(email,pass,false);
  registrySend({event:"login",name:users[email].name||"",phone:users[email].phone||"",email,plan:planLabel(email),points:(safeParse(localStorage.getItem("etData:"+email),null)||{}).xp||0});showApp(true);
  }finally{const wait=350-(Date.now()-authT0);if(wait>0)await new Promise(r=>setTimeout(r,wait));setAuthLoading(false)}};
@@ -889,7 +1047,8 @@ guestBtn.onclick=()=>{const g=safeParse(localStorage.getItem("etData:guest"),nul
   if(!confirm(trStr("Guest data from a previous session exists on this device.\n\nOK = continue that guest data\nCancel = start fresh as a new guest"))){
    localStorage.removeItem("etData:guest")}}
  session="guest";localStorage.setItem("etSession",session);showApp(true)};
-logoutBtn.onclick=()=>{localStorage.removeItem("etSession");location.reload()};
+logoutBtn.onclick=()=>{localStorage.removeItem("etSession");localStorage.removeItem("etSbSession");location.reload()};
+const _syncNowBtn=document.getElementById("syncNowBtn");if(_syncNowBtn)_syncNowBtn.onclick=()=>cloudSyncNow();
 /* Delete account: removes only this user's local record + data on this device,
    tells the creator registry (event=delete), then back to signup so the same
    Gmail can create a fresh account. Other accounts here are untouched. */
@@ -902,6 +1061,8 @@ deleteConfirmBtn.onclick=()=>{const email=session;
  if(deleteConfirmInput.value.trim().toUpperCase()!=="DELETE"){
   deleteMsg.textContent="Type DELETE exactly to confirm, or press Cancel.";return}
  const gone={name:users[email].name||"",phone:users[email].phone||""};
+ cloudFetch("/user_data?email=eq."+encodeURIComponent(email),{method:"DELETE"}).catch(()=>{});
+ localStorage.removeItem("etSbSession");
  registrySend({event:"delete",name:gone.name,phone:gone.phone,email,plan:planLabel(email),
   details:"Account deleted by user"});
  users={...safeParse(localStorage.getItem("etUsers"),{}),...users};
@@ -1053,20 +1214,60 @@ function saveProfile(){const name=pfName.value.trim(),phone=pfPhone.value.trim()
  if(session&&session!=="guest"&&users[session]){users[session].name=name;users[session].phone=phone;
   try{localStorage.setItem("etUsers",JSON.stringify(users))}catch(e){}
   _pointsSent=null;
-  registrySend({event:"profile",name,phone,email:session,plan:planLabel(session),points:db.xp});
+  registrySend({event:"profile",name,phone,email:session,plan:planLabel(session),points:db.xp});sendPhotoToRegistry();
   if(window.__leaderboard&&window.__leaderboard.reset)window.__leaderboard.reset()}
  pfMsg.textContent="Saved — your coach will use this.";const _ma=document.getElementById("pfMsgAcad");if(_ma)_ma.textContent=pfMsg.textContent;save()}
 pfSave.onclick=saveProfile;document.getElementById("pfSaveAcad").onclick=saveProfile;
-coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent=aiLimitMsg();save();return}
+/* AI Study Coach: time-of-day + subjects/progress/weak/exams/streak.
+   Learning science: fresh morning mind for hard new concepts, post-lunch
+   dip for light practice, evening spaced revision, sleep consolidates. */
+function coachBand(h){h=(h===undefined?new Date().getHours():h);
+ if(h>=5&&h<10)return{key:"morning",mins:50,en:"Morning mind is fresh — best for hard new concepts and memorization.",bn:"সকালের মন সতেজ — কঠিন নতুন ধারণা আর মুখস্থের জন্য সেরা সময়।"};
+ if(h>=10&&h<13)return{key:"latemorning",mins:50,en:"Late morning focus is still strong — good for understanding plus practice.",bn:"সকালের শেষ দিকেও মনোযোগ ভালো থাকে — বোঝা আর অনুশীলনের জন্য ভালো।"};
+ if(h>=13&&h<16)return{key:"dip",mins:25,en:"Post-lunch dip: keep it light — MCQ practice and active recall beat heavy new load now.",bn:"দুপুরের পর মন ঝিমায় — হালকা রাখো: MCQ practice আর active recall এখন ভারী নতুন পড়ার চেয়ে ভালো।"};
+ if(h>=16&&h<19)return{key:"afternoon",mins:50,en:"Afternoon suits problem solving and written practice.",bn:"বিকেল সমস্যা সমাধান আর লিখে অনুশীলনের জন্য ভালো।"};
+ if(h>=19&&h<22)return{key:"evening",mins:40,en:"Evening is for revision: spaced repetition now, sleep will consolidate it tonight.",bn:"সন্ধ্যা revision-এর সময়: এখন spaced repetition করো, রাতের ঘুম সেটা মনে গেঁথে দেবে।"};
+ return{key:"latenight",mins:15,en:"Late night: light recap only, plan tomorrow, protect sleep — sleep consolidates memory.",bn:"গভীর রাত: শুধু হালকা recap, কালকের plan, ঘুম রক্ষা করো — ঘুমই স্মৃতি গাঁথে।"}}
+function coachContext(){const st=streaks(),now=new Date();
+ const prog=db.subjects.map(sub=>{const ts=db.topics.filter(t=>t.subject===sub);
+  const done=ts.reduce((a,t)=>a+db.stages.filter(x=>t.done[x]).length,0),tot=ts.length*db.stages.length;
+  return sub+" "+(tot?Math.round(done/tot*100):0)+"% ("+ts.length+" topics)"});
+ const weak=db.topics.filter(t=>t.weak).map(t=>t.subject+": "+t.title);
+ const pending=db.topics.filter(t=>!db.stages.every(x=>t.done[x]))
+  .map(t=>t.subject+": "+t.title+" ["+db.stages.filter(x=>!t.done[x]).join(", ")+" left]");
+ const nx=db.exams.filter(e=>new Date(e.at)>now).sort((a,b)=>new Date(a.at)-new Date(b.at))[0];
+ return{time:now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),band:coachBand(),
+  subjects:db.subjects,prog,weak:weak.slice(0,5),pending:pending.slice(0,6),
+  nextExam:nx?{name:nx.name,days:Math.max(0,Math.ceil((new Date(nx.at)-now)/864e5))}:null,
+  streak:st.cur,checkedIn:db.days.includes(today()),xp:db.xp,profile:db.profile||{}}}
+function coachPick(c){const weakFirst=["morning","evening"].includes(c.band.key);
+ const pool=weakFirst&&c.weak.length?c.weak:(c.pending.length?c.pending:c.weak);
+ return pool[0]||(c.subjects[0]?c.subjects[0]+": add your next chapter topic":null)}
+function coachFallback(c){c=c||coachContext();const bn=LANG==="bn",pick=coachPick(c),b=c.band;
+ const alt1=c.pending[1]||c.weak[1],exam=c.nextExam?(bn?` পরের পরীক্ষা: ${c.nextExam.name} (${c.nextExam.days} দিন বাকি)।`:` Next exam: ${c.nextExam.name} (${c.nextExam.days} days left).`):"";
+ if(!pick)return bn?"আগে Profile/Topics থেকে subject আর topic যোগ করো, তারপর coach ঠিক বলে দেবে এখন কী পড়বে।":"Add your subjects and topics first (Topics tab), then the coach can tell you exactly what to study now.";
+ const main=bn?`এখন পড়ো: ${pick} — ${b.mins} মিনিট focus, তারপর ৫-১০ মিনিট বিরতি। শুধু আবার পড়ো না, বই বন্ধ করে মনে করে লেখো (active recall)।`
+  :`Study now: ${pick} — ${b.mins} minutes focused, then a 5-10 minute break. Do not just re-read: close the book and recall it (active recall).`;
+ const why=bn?` কেন এখন: ${b.bn}`:` Why now: ${b.en}`;
+ const alt=alt1?(bn?` বিকল্প: ${alt1} (২৫ মিনিট), অথবা MCQ practice করে নিজেকে যাচাই করো।`:` Alternatives: ${alt1} (25 min), or test yourself with MCQ practice.`):(bn?" বিকল্প: MCQ practice, অথবা আজকের পড়া revision।":" Alternatives: MCQ practice, or revise today's study.");
+ const streak=c.checkedIn?"":(bn?" আজকের check-in বাকি — এই session-ই streak বাঁচাবে।":" You have not checked in today — this session saves your streak.");
+ return main+why+alt+exam+streak}
+window.__coach={band:coachBand,context:coachContext,fallback:coachFallback,pick:coachPick};
+let _coachGoTarget="topics";
+coachGo.onclick=()=>{if(_coachGoTarget==="mcq"){document.querySelector('nav button[data-page="more"]').click();
+  setTimeout(()=>document.getElementById("mcqTopic")?.scrollIntoView({behavior:"smooth"}),300)}
+ else if(_coachGoTarget==="focus"){document.getElementById("timer")?.scrollIntoView({behavior:"smooth"})}
+ else document.querySelector('nav button[data-page="topics"]').click()};
+coachBtn.onclick=async()=>{const c=coachContext();
+ _coachGoTarget=c.band.key==="dip"?"mcq":"topics";
+ coachGo.classList.remove("hidden");
+ if(!aiUse()){coachText.textContent=coachFallback(c)+" "+aiLimitMsg();save();return}
  save();coachBtn.disabled=true;coachText.textContent="Your coach is thinking…";
- const st=streaks(),weak=db.topics.filter(t=>t.weak).map(t=>t.subject+": "+t.title).slice(0,5);
- const left=db.topics.filter(t=>!db.stages.every(s=>t.done[s])).slice(0,5).map(t=>t.subject+": "+t.title);
- const nx=db.exams.filter(e=>new Date(e.at)>new Date()).sort((a,b)=>new Date(a.at)-new Date(b.at))[0];
- const pf=db.profile||{};
- const ctx=`Student: ${users[session]?.name||"a student"}, class/level: ${pf.cls||"unknown"}, goal: ${pf.goal||"do well in exams"}, hardest subject: ${pf.weak||"unknown"}, daily study target: ${pf.mins||30} minutes. Streak: ${st.cur} days. XP: ${db.xp}. Next exam: ${nx?nx.name+" on "+new Date(nx.at).toDateString():"none added"}. Weak topics: ${weak.join("; ")||"none"}. Unfinished topics: ${left.join("; ")||"none"}.`;
- const prompt="You are a warm, encouraging study coach for a school/college student. Based on this data, give a short personal plan for today: 1) one kind sentence using their name/goal, 2) exactly what to study first and for how long, 3) one memory trick, 4) one motivating line about their streak. Max 120 words, no headings. "+langInstr()+" Data: "+ctx;
- try{const t=await aiText(prompt);coachText.textContent=t}
- catch(e){if(e&&e.code==="limit"){aiMarkLimit();coachText.textContent=aiLimitMsg()}else{aiRefund();coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}}
+ const ctx=`Local time ${c.time} (${c.band.key}). Subjects: ${c.subjects.join(", ")||"none"}. Progress: ${c.prog.join("; ")||"none"}. Weak topics: ${c.weak.join("; ")||"none"}. Pending topics: ${c.pending.join("; ")||"none"}. Next exam: ${c.nextExam?c.nextExam.name+" in "+c.nextExam.days+" days":"none added"}. Streak ${c.streak} days, checked in today: ${c.checkedIn}. XP ${c.xp}. Goal: ${c.profile.goal||"do well in exams"}, hardest: ${c.profile.weak||"unknown"}, daily target ${c.profile.mins||30} min.`;
+ const prompt="You are a warm study coach using learning science. From this data recommend what to study RIGHT NOW: 1) one main recommendation (subject + topic + minutes), 2) two short alternatives, 3) why now (time-of-day reason: morning=fresh mind hard/new + memorization, post-lunch dip=light MCQ/active recall, afternoon=problem solving, evening=spaced revision before sleep consolidation, late night=light recap only), 4) one next step. Mention interleaving/active recall briefly. Max 130 words, no headings. "+langInstr()+" Data: "+ctx;
+ try{coachText.textContent=await aiText(prompt)}
+ catch(e){if(e&&e.code==="limit"){aiMarkLimit();coachText.textContent=coachFallback(c)+" "+aiLimitMsg()}
+  else{aiRefund();coachText.textContent=coachFallback(c)}}
  coachBtn.disabled=false};
 const _render=render;render=function(){_render();if(db)renderExtra()};
 
@@ -1075,11 +1276,26 @@ const _render=render;render=function(){_render();if(db)renderExtra()};
 const GROUPS={"Science":["Bangla","English","ICT","Physics","Chemistry","Biology","Higher Mathematics"],
 "Arts / Humanities":["Bangla","English","ICT","Economics","Civics & Good Governance","Logic","Geography","History","Psychology","Social Work"],
 "Commerce":["Bangla","English","ICT","Accounting","Finance, Banking & Insurance","Business Organization & Management","Marketing","Statistics"]};
+/* Leaderboard photo: max 96x96 JPEG, <15KB, sent to registry so every
+   student sees real profile pictures (initial-letter fallback otherwise). */
+function smallPhoto(dataUrl,cb){try{const img=new Image();
+ img.onload=()=>{try{const c=document.createElement("canvas");c.width=96;c.height=96;
+  const m=Math.min(img.width,img.height);
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);
+  let q=0.72,out=c.toDataURL("image/jpeg",q);
+  while(out.length>15000&&q>0.3){q-=0.12;out=c.toDataURL("image/jpeg",q)}
+  cb(out.length<=20000?out:"")}catch(e){cb("")}};
+ img.onerror=()=>cb("");img.src=dataUrl}catch(e){cb("")}}
+function sendPhotoToRegistry(){if(!session||session==="guest"||!users[session]||!db.profile||!db.profile.photo)return;
+ smallPhoto(db.profile.photo,small=>{if(small)registrySend({event:"profile",
+  name:users[session].name||displayName(),phone:users[session].phone||"",email:session,
+  plan:planLabel(session),points:db.xp,photo:small})})}
+window.__photo={small:smallPhoto,send:sendPhotoToRegistry};
 photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
  img.onload=()=>{const c=document.createElement("canvas"),m=256,sc=Math.min(1,m/Math.max(img.width,img.height));
  c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
- db.profile=db.profile||{};db.profile.photo=c.toDataURL("image/jpeg",0.82);save();alert(trStr("Photo saved"))};
+ db.profile=db.profile||{};db.profile.photo=c.toDataURL("image/jpeg",0.82);save();sendPhotoToRegistry();alert(trStr("Photo saved"))};
  img.onerror=()=>alert(trStr("That image could not be loaded. Try another photo."));img.src=url};
 // --- AI rate limit by tier (Free 5/day, Plus 30/day, Pro 100/day)
 function aiQuota(){const q=safeParse(localStorage.getItem("etAiQuota:"+session),{});
@@ -1115,7 +1331,7 @@ askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent
 ["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("input",()=>{
  db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim(),roll:pfRoll.value.trim(),section:pfSection.value.trim()};save()}));
 
-// --- Subject selection (Chorcha-style: level -> group -> your subjects, 4th separate)
+// --- Subject selection (level -> group -> your subjects, 4th separate)
 const COMPULSORY=["Bangla","English","ICT"];
 const GROUP_SUBJECTS={
 "Science":["Physics","Chemistry","Biology","Higher Mathematics","Statistics","Agriculture","Psychology","Geography"],
@@ -1223,9 +1439,10 @@ function fillMore(){const subs=db.subjects.length?db.subjects:Object.keys(TEMPLA
  renderLeaderboard()}
 let _leaderData=null,_leaderLoading=false,_leaderTried=false,_leaderTab="all";
 const AVATAR_COLORS=["#db2777","#7c3aed","#2563eb","#059669","#d97706","#dc2626","#0891b2","#65a30d"];
-function leaderAvatar(name,mine){
- if(mine&&db&&db.profile&&db.profile.photo)
-  return`<span class="leaderAvatar"><img src="${esc(db.profile.photo)}" alt=""></span>`;
+function leaderAvatar(name,mine,photo){
+ const src=(photo&&/^(data:image\/|https:\/\/)/.test(photo))?photo:
+  (mine&&db&&db.profile&&db.profile.photo?db.profile.photo:"");
+ if(src)return`<span class="leaderAvatar"><img src="${esc(src)}" alt=""></span>`;
  const n=String(name||"?").trim()||"?";
  let h=0;for(const c of n)h=(h*31+c.codePointAt(0))>>>0;
  return`<span class="leaderAvatar" style="background:${AVATAR_COLORS[h%AVATAR_COLORS.length]}" aria-hidden="true">${esc([...n][0].toUpperCase())}</span>`}
@@ -1234,7 +1451,7 @@ function leaderRowHtml(u,rank,mine,week){
  const badge=tierBadgeHtml(tier);
  const pts=week?Number(u.weekly)||0:Number(u.points)||0;
  const top=rank>=1&&rank<=3?" top"+rank:"";
- return`<div class="leaderRow${top}${mine?" me":""}">${leaderAvatar(u.name,mine)}<span class="who" data-noi18n>${esc(u.name)}${mine?(LANG==="bn"?" (তুমি)":" (You)"):""}${badge}</span><span class="leaderScore"><span class="rankNum">${rank||"—"}</span><span class="pts">${pts} ${LANG==="bn"?"পয়েন্ট":"pts"}</span></span></div>`}
+ return`<div class="leaderRow${top}${mine?" me":""}">${leaderAvatar(u.name,mine,u.photo)}<span class="who" data-noi18n>${esc(u.name)}${mine?(LANG==="bn"?" (তুমি)":" (You)"):""}${badge}</span><span class="leaderScore"><span class="rankNum">${rank||"—"}</span><span class="pts">${pts} ${LANG==="bn"?"পয়েন্ট":"pts"}</span></span></div>`}
 function realLeaderRows(users,myName){
  /* Registry sheet formula rows can come back as blank-name placeholders
     ("Student", 0 pts) — never show anyone who has no real account. */
@@ -1277,7 +1494,9 @@ function renderLeaderboard(){
  me.textContent=(week?"Your points this week: ":"Your points: ")+myPts+
   (mineIdx>=0?" · Your rank: #"+(mineIdx+1)+" of "+rows.length:"");
  list.innerHTML=rows.map((u,i)=>leaderRowHtml(u,i+1,i===mineIdx,week)).join("");
- showPinned(mineIdx>=0?rows[mineIdx]:{name:myName,points:db.xp,weekly:0,tier:tierLabel(tierOf())},
+ /* No confusing duplicate: pinned own-row only when own row is far down. */
+ if(mineIdx>=0&&mineIdx<10){if(pinned)pinned.classList.add("hidden")}
+ else showPinned(mineIdx>=0?rows[mineIdx]:{name:myName,points:db.xp,weekly:0,tier:tierLabel(tierOf())},
   mineIdx>=0?mineIdx+1:0)}
 async function loadLeaderboard(){
  if(_leaderLoading||!session||session==="guest"||!users[session])return;
@@ -1287,7 +1506,7 @@ async function loadLeaderboard(){
   if(data&&data.ok&&Array.isArray(data.users)){
    const myName=displayName();
    const rows=realLeaderRows(data.users,myName)
-    .map(u=>({name:String(u.name),points:Number(u.points)||0,weekly:Number(u.weekly)||0,tier:String(u.tier||"Free")}))
+    .map(u=>({name:String(u.name),points:Number(u.points)||0,weekly:Number(u.weekly)||0,tier:String(u.tier||"Free"),photo:String(u.photo||"")}))
     .sort((a,b)=>b.points-a.points);
    const idx=rows.findIndex(u=>u.name===myName&&u.points===db.xp);
    _leaderData={users:rows,total:rows.length,rank:idx>=0?idx+1:0};
@@ -1376,7 +1595,7 @@ async function aiText(prompt){
  const topic=(prompt.match(/"([^"]+)"/)||[])[1]||"your topic";
  if(/^\s*(hi|hello|hey|assalamu)/i.test(topic))return LANG==="bn"?"হ্যালো! আমি তোমার AI study coach। যেকোনো topic লেখো — যেমন 'Economics: Demand' — সহজ করে বুঝিয়ে দেব।":"Hi! I am your AI study coach. Write any topic — for example 'Economics: Demand' — and I will explain it simply.";
  const err=new Error("offline-fallback");err.fallback=LANG==="bn"?`${topic} — সহজ করে বোঝো:\n\n1. আগে সংজ্ঞাটা নিজের ভাষায় বলো।\n2. একটা বাস্তব জীবনের উদাহরণ খোঁজো।\n3. বই বন্ধ করে মনে মনে কাউকে বোঝাচ্ছ এমনভাবে বলো।\n4. ৩টা keyword লিখে রাখো, কাল revision-এ কাজে লাগবে।\n\n(Free AI এখন ব্যস্ত, তাই offline guide দিলাম — একটু পরে আবার জিজ্ঞেস করলে পুরো AI উত্তর পাবে।)`:`${topic} — understand it simply:\n\n1. Say the definition in your own words first.\n2. Find one real-life example.\n3. Close the book and explain it in your head as if teaching someone.\n4. Write down 3 keywords; they will help in tomorrow's revision.\n\n(The free AI is busy right now, so here is an offline guide — ask again in a little while for the full AI answer.)`;throw err}
-/* MCQ Practice (Chorcha-style flow, AI-generated board-style questions —
+/* MCQ Practice (AI-generated board-style questions —
    not copied from any question bank): answer -> correct option green with
    check, wrong pick red with cross, correct answer + explanation shown. */
 function validMcqs(qs){return Array.isArray(qs)&&qs.length>=1&&qs.every(q=>q&&
@@ -1542,12 +1761,12 @@ const _re3=renderExtra;renderExtra=function(){_re3();drawWeek()};
 
 
 // --- Free vs Pro locking
-function applyProLocks(){const pro=db.plan==="pro";
+function applyProLocks(){const paid=db.plan==="pro"||db.plan==="plus";
  document.querySelectorAll(".proCard").forEach(card=>{
-  card.querySelector(".lockVeil")?.remove();card.classList.toggle("locked",!pro);
-  if(!pro){const veil=document.createElement("div");veil.className="lockVeil";
-   veil.innerHTML=`<b>Pro feature</b>
-   <span>Free: AI 5/day, MCQ 5/day. Plus (Tk 49/month): AI 30/day, MCQ 50/day.<br>Get Pro to unlock this — from Tk 99/month, AI 100/day, MCQ 200/day.</span>
+  card.querySelector(".lockVeil")?.remove();card.classList.toggle("locked",!paid);
+  if(!paid){const veil=document.createElement("div");veil.className="lockVeil";
+   veil.innerHTML=`<b>Plus / Pro feature</b>
+   <span>Free: AI 5/day, MCQ 5/day. Plus (Tk 49/month): AI 30/day, MCQ 50/day.<br>Get Plus or Pro to unlock this. Pro from Tk 99/month: AI 100/day, MCQ 200/day.</span>
    <button class="primary" onclick="document.querySelector('[data-page=profile]').click();if(window.__pfTabs)window.__pfTabs.show('subscription');setTimeout(()=>document.getElementById('plans').scrollIntoView({behavior:'smooth'}),300)">See Plus / Pro plans</button>`;
    card.appendChild(veil)}})}
 const _re4=renderExtra;renderExtra=function(){_re4();applyProLocks()};
@@ -1698,7 +1917,7 @@ const _load2=load;load=function(){_load2();
  }else if(host)host.remove()};
 window.__admin={load:adminLoadUsers,setPro:adminSetPro,users:()=>adminUsers};
 
-// --- Profile tabs (Chorcha-style sections) + password change
+// --- Profile tabs  + password change
 function pfShowTab(tab){document.querySelectorAll("[data-pftab]").forEach(b=>b.classList.toggle("on",b.dataset.pftab===tab));
  document.querySelectorAll(".pfPanel").forEach(pn=>pn.classList.toggle("hidden",pn.id!=="pfPanel-"+tab));
  if(tab==="subscription"){const bc=document.getElementById("bkashCard"),slot=document.getElementById("subBkashSlot");
