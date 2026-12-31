@@ -157,7 +157,7 @@ body.light{--card:#fffaf3}
 body{font-size:var(--fs-md);background-image:
  radial-gradient(560px 380px at 12% -6%,rgba(255,122,60,.20),transparent 65%),
  radial-gradient(640px 420px at 92% 8%,rgba(230,74,18,.15),transparent 65%),
- radial-gradient(720px 520px at 50% 108%,rgba(245,158,11,.16),transparent 65%)}
+}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 .wrap{padding:var(--sp4)}h1{font-size:var(--fs-xl);margin:var(--sp2) 0}
@@ -394,6 +394,13 @@ footer button{margin:var(--sp1)}
 @media(prefers-reduced-transparency:reduce){.aiComposer{background:var(--card);
  -webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.aiTyping i{animation:none}}
+
+/* No empty bottom band: compact footer, tight nav clearance, AI composer sits low */
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+footer{padding:var(--sp3) var(--sp3) var(--sp2);margin:0}
+#page-ai.active{min-height:calc(100dvh - 240px)}
+#page-ai .aiComposer{margin-top:auto}
+@media(max-width:560px){#page-ai.active{min-height:calc(100dvh - 260px)}}
 </style></head><body>
 
 <div id="wipe"></div>
