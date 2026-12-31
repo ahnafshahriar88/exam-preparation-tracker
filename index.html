@@ -288,10 +288,12 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
 <div id="app" class="hidden"><div class="wrap">
  <div class="row" style="justify-content:space-between"><h1>Exam Tracker</h1>
  <span><span class="langSeg" role="group" aria-label="Language"><button type="button" data-lang="bn">বাংলা</button><button type="button" data-lang="en">English</button></span> <button id="soundBtn" title="Sound on/off">🔊</button> <button id="themeBtn">🌙</button> <button id="logoutBtn">Log out</button></span></div>
- <div class="sub" id="hello"></div>
- <div class="sub" id="syncLine" role="status"></div>
 
  <section class="page active" id="page-home">
+  <div class="card" id="homeProfile" style="margin-top:var(--sp4)"><div class="row" style="margin:0;flex-wrap:nowrap;align-items:center"><img id="avatarImg" class="avatar" alt="Student photo" src="icon.svg" style="width:64px;height:64px;flex:none">
+   <span style="min-width:0"><b id="studentName" data-noi18n style="font-size:20px;overflow-wrap:anywhere">Student</b><br><span class="sub" id="studentInfo" style="overflow-wrap:anywhere">Add your details in Profile</span></span></div>
+   <div class="sub" id="hello" style="margin-top:8px"></div>
+   <div class="sub" id="syncLine" role="status"></div></div>
   <div class="hero" id="hero3d"><canvas id="bg3d" style="position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none"></canvas><div style="position:relative"><div>Next exam</div><div class="big" id="nextName" data-noi18n>No exam added yet</div>
    <div class="cdUnits hidden" id="cdUnits">
     <div class="cdUnit"><b id="cdD">0</b><span>Days</span></div>
@@ -301,9 +303,6 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
    </div>
    <div id="countdown">Add your first exam in the Exams tab.</div></div></div>
   <div class="row"><button id="leaderBtn" class="primary" style="flex:1;padding:14px;font-size:16px">Leaderboard</button></div>
-  <div class="card"><div class="row" style="margin:0"><img id="avatarImg" class="avatar" alt="Student photo" src="icon.svg">
-   <span><b id="studentName" data-noi18n style="font-size:20px">Student</b><br><span class="sub" id="studentInfo">Add your details in Profile</span><br>
-   <label class="sub">📷 Change photo <input id="photoInput" type="file" accept="image/*" hidden></label></span></div></div>
   <div class="grid">
    <div class="card stat"><b id="streak">0 🔥</b><span class="sub">Day streak</span></div>
    <div class="card stat"><b id="bestStreak">0</b><span class="sub">Best streak</span></div>
@@ -369,7 +368,7 @@ footer{padding:var(--sp5) var(--sp3);font-size:var(--fs-sm)}
    <button type="button" data-pftab="more">More</button></div>
   <div class="pfPanel" id="pfPanel-personal">
   <div class="card"><div class="row" style="margin:0"><img id="avatarImg2" class="avatar" alt="Student photo" src="icon.svg">
-   <span><b>Profile photo</b><br><label class="sub" for="photoInput" style="cursor:pointer">📷 Change photo</label></span></div></div>
+   <span><b>Profile photo</b><br><label class="sub" style="cursor:pointer">📷 Change photo <input id="photoInput" type="file" accept="image/*" hidden></label></span></div></div>
   <div class="card"><b>Personal info</b>
    <div class="row"><input id="pfName" placeholder="Your name"><input id="pfPhone" type="tel" placeholder="Phone number (e.g. 01XXXXXXXXX)"></div>
    <div class="row"><input id="pfGmail" placeholder="Gmail / email" readonly aria-readonly="true"></div>
@@ -1381,7 +1380,7 @@ const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
  studentName.innerHTML=esc(displayName()==="Guest"?"Guest Student":displayName())+tierBadgeHtml();
  profileCard.innerHTML="<b>"+esc(displayName())+"</b>"+tierBadgeHtml()+"<br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";
  [["pfName",displayName()==="Guest"?"":displayName()],["pfPhone",(users[session]&&users[session].phone)||pf.phone||""],["pfGmail",session==="guest"?"":session],["pfDob",pf.dob||""],["pfAddress",pf.address||""]].forEach(([id,v])=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v||""});
- studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||"Add your details in Profile";
+ studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||pf.goal||"Add your details in Profile";
  avatarImg.src=pf.photo||"icon.svg";const av2=document.getElementById("avatarImg2");if(av2)av2.src=pf.photo||"icon.svg";
  [["pfInst",pf.inst],["pfClass2",pf.cls],["pfRoll",pf.roll],["pfSection",pf.section]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v||""});
  if(!window._pickerTouched){
