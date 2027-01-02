@@ -614,10 +614,10 @@ body.light .dailyToast{background:#2b1a12}
  .quickTiles{grid-template-columns:repeat(3,1fr)}
 }
 
-/* v42 phone space: header scrolls away, compact auto-hiding bottom nav.
+/* v52 phone space: header scrolls away, compact always-visible bottom nav (no auto-hide).
    Phone only (<=560px); desktop/tablet layout unchanged. */
 @media(max-width:560px){
- body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
  .wrap{padding:12px 12px 4px}
  .appHeader{position:static;margin:0 0 12px;padding:8px 10px;gap:6px}
  .appHeader h1{font-size:16px}
@@ -629,15 +629,13 @@ body.light .dailyToast{background:#2b1a12}
  .langSeg{padding:3px}
  .langSeg button{min-height:34px;padding:6px 10px}
  #logoutBtn{min-height:40px;padding:8px 12px}
- nav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));
-  padding:4px;border-radius:24px;
-  transition:transform .25s ease}
- nav button{min-height:48px;padding:4px 2px;border-radius:20px;font-size:11px;line-height:1.15}
- nav svg{width:18px;height:18px;margin-bottom:2px}
- nav.navHidden{transform:translateY(calc(100% + 16px + env(safe-area-inset-bottom)))}
- #leaderPinned{bottom:calc(72px + env(safe-area-inset-bottom))}
- .aiComposer{bottom:calc(72px + env(safe-area-inset-bottom))}
- .dailyToast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ nav{left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));
+  padding:3px;border-radius:22px;transform:none}
+ nav button{min-height:44px;padding:3px 2px;border-radius:18px;font-size:10.5px;line-height:1.1}
+ nav svg{width:16px;height:16px;margin-bottom:1px}
+ #leaderPinned{bottom:calc(64px + env(safe-area-inset-bottom))}
+ .aiComposer{bottom:calc(64px + env(safe-area-inset-bottom))}
+ .dailyToast{bottom:calc(68px + env(safe-area-inset-bottom))}
 }
 @media(max-width:560px) and (prefers-reduced-motion:reduce){nav{transition:none}}
 
@@ -705,7 +703,7 @@ button{max-height:56px}
 .aiMsgRow{scroll-margin-bottom:calc(var(--aiComposerH) + var(--aiComposerBottom) + 24px)}
 .aiComposer{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(min-width:1024px){:root{--aiComposerBottom:16px}.aiComposer{bottom:16px}}
-@media(max-width:560px){:root{--aiComposerBottom:calc(72px + env(safe-area-inset-bottom))}}
+@media(max-width:560px){:root{--aiComposerBottom:calc(64px + env(safe-area-inset-bottom))}}
 </style>
 
 <style>
@@ -3204,32 +3202,6 @@ applyLang();
 })();
 </script>
 
-<script>
-/* v42: phone bottom nav auto-hide on scroll down, show on scroll up.
-   Transform only (no layout change, no jump). Desktop untouched. */
-(function(){
- var nav=document.querySelector('nav');if(!nav)return;
- var lastY=window.scrollY||0,ticking=false;
- function show(){nav.classList.remove('navHidden')}
- function update(){
-  ticking=false;
-  if(window.innerWidth>560){show();lastY=window.scrollY||0;return}
-  var y=window.scrollY||0,dy=y-lastY;
-  if(y<80)show();
-  else if(dy>8)nav.classList.add('navHidden');
-  else if(dy<-8)show();
-  if(Math.abs(dy)>8)lastY=y;
- }
- window.addEventListener('scroll',function(){
-  if(!ticking){ticking=true;requestAnimationFrame(update)}
- },{passive:true});
- window.addEventListener('resize',show);
- nav.addEventListener('focusin',show);
- nav.addEventListener('click',show);
- window.addEventListener('hashchange',show);
- window.__navAutoHide={update:update,show:show};
-})();
-</script>
 
 <script>
 /* v44: notification inbox + institution website auto-match + college notice poll */
