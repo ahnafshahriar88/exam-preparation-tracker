@@ -616,7 +616,7 @@ body.light .dailyToast{background:#2b1a12}
  .homeQuest{grid-column:1;order:7}
  .homeBadges{grid-column:1;order:8}
  .homeRelax{grid-column:1;order:9}
- #leaderBtn{grid-column:2;grid-row:2/span 3;order:2}
+ #leaderBtn{order:2}
  .homeStats{grid-column:2;order:5;grid-template-columns:1fr 1fr}
  .homeWeek{grid-column:2;order:6}
  section.page.active:not(#page-home){max-width:920px}
@@ -777,24 +777,48 @@ button{max-height:56px}
 }
 </style>
 <style>
-/* v69 desktop Home: no blank middle — explicit rows, tiles under profile */
+/* v75 desktop Home PERMANENT: two independent flex columns (main + rail).
+   No shared grid rows, so a tall leaderboard can never stretch the main
+   column or leave a blank gap. Phone: wrappers display:contents, order kept. */
+.homeMain,.homeRail{display:contents}
+#page-home #homeProfile{order:0}
+#page-home #subBanner{order:1}
+#page-home .quickTiles{order:2}
+#page-home .homeDownload{order:2}
+#page-home #hero3d{order:2}
+#page-home #leaderBtn{order:3}
+#page-home .homeStats{order:4}
+#page-home .homeWeek{order:5}
+#page-home .homeCoach{order:6}
+#page-home .homeFocus{order:7}
+#page-home .homeProgress{order:8}
+#page-home .homeAsk{order:9}
+#page-home .homeQuest{order:10}
+#page-home .homeBadges{order:11}
+#page-home .homeRelax{order:12}
 @media(min-width:1024px){
- #page-home.active{grid-auto-flow:row dense;align-items:start}
- #page-home #homeProfile{grid-column:1/-1;grid-row:1}
- #page-home #subBanner{grid-column:1;grid-row:2}
- #page-home .quickTiles{grid-column:1;grid-row:3}
- #page-home .homeDownload{grid-column:1;grid-row:4}
- #page-home #hero3d{grid-column:1;grid-row:5}
- #page-home .homeCoach{grid-column:1;grid-row:6}
- #page-home .homeProgress{grid-column:1;grid-row:7}
- #page-home .homeFocus{grid-column:1;grid-row:8}
- #page-home .homeAsk{grid-column:1;grid-row:9}
- #page-home .homeQuest{grid-column:1;grid-row:10}
- #page-home .homeBadges{grid-column:1;grid-row:11}
- #page-home .homeRelax{grid-column:1;grid-row:12}
- #page-home #leaderBtn{grid-column:2;grid-row:2/span 3}
- #page-home .homeStats{grid-column:2;grid-row:5}
- #page-home .homeWeek{grid-column:2;grid-row:6}
+ #page-home.active{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+ #page-home #homeProfile{grid-column:1/-1;margin:0!important}
+ .homeMain{display:flex;flex-direction:column;gap:16px;grid-column:1;min-width:0}
+ .homeRail{display:flex;flex-direction:column;gap:16px;grid-column:2;min-width:0}
+ .homeMain>*,.homeRail>*{margin:0!important;grid-column:auto;grid-row:auto}
+ #page-home #subBanner{order:1}
+ #page-home .quickTiles{order:2}
+ #page-home .homeDownload{order:3}
+ #page-home #hero3d{order:4}
+ #page-home .homeCoach{order:5}
+ #page-home .homeProgress{order:6}
+ #page-home .homeFocus{order:7}
+ #page-home .homeAsk{order:8}
+ #page-home .homeQuest{order:9}
+ #page-home .homeBadges{order:10}
+ #page-home .homeRelax{order:11}
+ #page-home #leaderBtn{order:1}
+ #page-home .homeStats{order:2;grid-template-columns:1fr 1fr}
+ #page-home .homeWeek{order:3}
+}
+@media(min-width:1024px) and (max-width:1240px){
+ #page-home.active{grid-template-columns:minmax(0,1fr) 300px}
 }
 #page-home .homeCoach,#page-home .homeProgress,#page-home #hero3d{display:block;min-height:120px}
 /* v71 profile audit: no overflow, full-width fields phone, tidy desktop */
@@ -879,7 +903,8 @@ button{max-height:56px}
    <span style="min-width:0"><b id="studentName" data-noi18n style="font-size:20px;overflow-wrap:anywhere">Student</b><br><span class="sub" id="studentInfo" style="overflow-wrap:anywhere">Add your details in Profile</span></span></div>
    <div class="sub" id="hello" style="margin-top:8px"></div>
    <div class="sub" id="syncLine" role="status"></div></div>
-  <div id="subBanner" class="hidden" role="status" data-noi18n></div>
+  <div class="homeMain">
+<div id="subBanner" class="hidden" role="status" data-noi18n></div>
   <div class="quickTiles" aria-label="Quick actions">
    <button type="button" class="tileBtn" data-go="#rapid-test" data-icon="mcq"><span>Rapid Test</span></button>
    <button type="button" class="tileBtn" data-go="#ai" data-icon="spark"><span>Ask AI</span></button>
@@ -898,18 +923,11 @@ button{max-height:56px}
     <div class="cdUnit"><b id="cdS">0</b><span>Seconds</span></div>
    </div>
    <div id="countdown">Add your first exam in the Exams tab.</div><div class="row" id="heroAddExamRow" style="margin-top:12px"><button type="button" class="primary" onclick="location.hash='#exams'">Add your exam</button><button type="button" onclick="location.hash='#topics'">Add topics</button><button type="button" onclick="location.hash='#rapid-test'">Start Rapid Test</button></div></div></div>
-  <div id="leaderBtn" class="card leaderPreview" role="button" tabindex="0" aria-label="Leaderboard">
-   <div class="leaderPreviewHead"><b>Leaderboard</b><span class="sub">Top 3 students · Tap to see everyone</span></div>
-   <div id="leaderTop3"><p class="sub">Loading leaderboard…</p></div>
-   <div class="sub" id="leaderOwnRank"></div></div>
-  <div class="grid homeStats">
-   <div class="card stat"><b id="streak">0</b><span class="sub">Day streak</span></div>
-   <div class="card stat"><b id="bestStreak">0</b><span class="sub">Best streak</span></div>
-   <div class="card stat"><b id="xp">0 XP</b><span class="sub" id="level">Level 1</span></div>
-   <div class="card stat"><b id="pct">0%</b><span class="sub">Overall progress</span></div>
-  </div>
-  <div class="card homeWeek"><b>This week</b><div class="week" id="week"></div>
-   <div class="row"><button id="checkin" class="primary">I studied today</button><span class="sub" id="streakMsg"></span></div></div>
+  <div class="card homeCoach"><b>Your AI Study Coach</b>
+   <p class="sub" id="coachText">Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.</p>
+   <div class="row"><button id="coachBtn" class="primary">Coach, what should I study now?</button><button id="coachGo" class="hidden">Start now</button></div>
+   <div id="coachThread" style="margin-top:var(--sp3)"></div>
+   <div class="row hidden" id="coachReplyRow" style="margin-top:var(--sp3)"><input id="coachReply" placeholder="Reply to your coach..."><button id="coachReplyBtn" class="primary">Send</button></div></div>
   <div class="card homeProgress"><div class="progressHead"><b>Progress</b><span id="progressPct">0%</span></div>
    <div class="bar"><i id="bar"></i></div>
    <p class="sub progressHow">Overall % is the average of all subjects. Each subject % = finished topic stages ÷ total topic stages. A subject with no topics counts as 0%. Adding a topic alone is 0% — only stages you tick as finished count.</p>
@@ -917,12 +935,14 @@ button{max-height:56px}
   <div class="card homeFocus"><b>Focus timer</b><div class="big" id="timer">25:00</div>
    <div class="row"><button id="timerBtn" class="primary">Start</button><button id="timerReset">Reset</button><button id="focusBtn">Focus Mode</button></div>
    <div class="row"><span class="sub">Duration:</span><button class="durBtn" data-min="15">15 min</button><button class="durBtn" data-min="25">25 min</button><button class="durBtn" data-min="50">50 min</button></div></div>
-  <div class="card homeCoach"><b>Your AI Study Coach</b>
-   <p class="sub" id="coachText">Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.</p>
-   <div class="row"><button id="coachBtn" class="primary">Coach, what should I study now?</button><button id="coachGo" class="hidden">Start now</button></div>
-   <div id="coachThread" style="margin-top:var(--sp3)"></div>
-   <div class="row hidden" id="coachReplyRow" style="margin-top:var(--sp3)"><input id="coachReply" placeholder="Reply to your coach..."><button id="coachReplyBtn" class="primary">Send</button></div></div>
-  <div class="card homeRelax"><b>Pre-Study Relaxation</b>
+  <div class="card homeAsk"><b>Ask AI about any topic</b>
+   <p class="sub">Stuck on a topic? Ask here and get a simple explanation with an example. <span id="aiLeft"></span></p>
+   <div class="row"><input id="askInput" placeholder="e.g. Explain photosynthesis simply"><button id="askBtn" class="primary">Ask AI</button></div>
+   <p class="sub" id="askOut" style="white-space:pre-wrap"></p></div>
+  <div class="card homeQuest"><b>Today's quest</b><p class="sub" id="questText"></p>
+   <div class="row"><button id="questBtn">Claim quest reward</button></div></div>
+  <div class="card homeBadges"><b>Your badges</b><div class="row" id="badges"></div></div>
+ <div class="card homeRelax"><b>Pre-Study Relaxation</b>
    <p class="sub">2 minutes of calm before studying = better focus and memory. Try box breathing:</p>
    <div class="breath" id="breathCircle">Ready?</div>
    <div class="row" style="justify-content:center"><button id="breathBtn" class="primary">Start breathing (4-4-4-4)</button></div>
@@ -935,14 +955,22 @@ button{max-height:56px}
     <li><b>Sunlight + short walk</b> — morning light sets your body clock; even a 5-10 min walk boosts alertness and memory.</li>
     <li><b>Cold water on face</b> — triggers the dive reflex, quickly calming your nervous system.</li>
    </ul></details></div>
-  <div class="card homeAsk"><b>Ask AI about any topic</b>
-   <p class="sub">Stuck on a topic? Ask here and get a simple explanation with an example. <span id="aiLeft"></span></p>
-   <div class="row"><input id="askInput" placeholder="e.g. Explain photosynthesis simply"><button id="askBtn" class="primary">Ask AI</button></div>
-   <p class="sub" id="askOut" style="white-space:pre-wrap"></p></div>
-  <div class="card homeQuest"><b>Today's quest</b><p class="sub" id="questText"></p>
-   <div class="row"><button id="questBtn">Claim quest reward</button></div></div>
-  <div class="card homeBadges"><b>Your badges</b><div class="row" id="badges"></div></div>
- </section>
+  </div>
+<div class="homeRail">
+<div id="leaderBtn" class="card leaderPreview" role="button" tabindex="0" aria-label="Leaderboard">
+   <div class="leaderPreviewHead"><b>Leaderboard</b><span class="sub">Top 3 students · Tap to see everyone</span></div>
+   <div id="leaderTop3"><p class="sub">Loading leaderboard…</p></div>
+   <div class="sub" id="leaderOwnRank"></div></div>
+  <div class="grid homeStats">
+   <div class="card stat"><b id="streak">0</b><span class="sub">Day streak</span></div>
+   <div class="card stat"><b id="bestStreak">0</b><span class="sub">Best streak</span></div>
+   <div class="card stat"><b id="xp">0 XP</b><span class="sub" id="level">Level 1</span></div>
+   <div class="card stat"><b id="pct">0%</b><span class="sub">Overall progress</span></div>
+  </div>
+  <div class="card homeWeek"><b>This week</b><div class="week" id="week"></div>
+   <div class="row"><button id="checkin" class="primary">I studied today</button><span class="sub" id="streakMsg"></span></div></div>
+  </div>
+</section>
 
  <section class="page" id="page-topics">
   <h2>Subjects &amp; Topics</h2>
