@@ -681,6 +681,17 @@ button{max-height:56px}
 @media(min-width:1024px){.siteFooter{margin-left:264px;max-width:920px}}
 @media(max-width:560px){.siteFooter{padding:12px 0 4px}.footerCard{padding:16px;border-radius:20px}.footerAvatar{width:50px;height:50px;border-radius:16px}.footerAbout{width:100%;justify-content:center}.footerDownload{align-items:stretch}.footerDownload .downloadAppLink{width:100%}.footerDownloadBtn{width:100%;justify-content:center;flex-wrap:wrap}}
 </style>
+
+<style>
+/* v46 AI chat overlap fix: sticky composer must never cover messages.
+   Reserve composer height below the chat and keep scroll targets clear. */
+:root{--aiComposerH:168px;--aiComposerBottom:92px}
+#aiChat{padding-bottom:calc(var(--aiComposerH) + 24px)}
+.aiMsgRow{scroll-margin-bottom:calc(var(--aiComposerH) + var(--aiComposerBottom) + 24px)}
+.aiComposer{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(min-width:1024px){:root{--aiComposerBottom:16px}.aiComposer{bottom:16px}}
+@media(max-width:560px){:root{--aiComposerBottom:calc(72px + env(safe-area-inset-bottom))}}
+</style>
 </head><body>
 
 <div id="wipe"></div>
@@ -2758,7 +2769,16 @@ function aiBubble(role,text){const row=document.createElement("div");
  row.className="aiMsgRow "+role;row.dataset.noi18n="";
  const b=document.createElement("div");b.className="aiBubble";b.textContent=text;
  row.appendChild(b);aiChat.appendChild(row);return row}
-function aiScrollEnd(){try{aiChat.lastElementChild&&aiChat.lastElementChild.scrollIntoView({block:"end"})}catch(e){}}
+function aiComposerSpace(){try{const c=document.querySelector(".aiComposer");if(c&&c.offsetHeight)document.documentElement.style.setProperty("--aiComposerH",c.offsetHeight+"px")}catch(e){}}
+function aiScrollEnd(){try{aiComposerSpace();const last=aiChat.lastElementChild;if(!last)return;
+ last.scrollIntoView({block:"end"});
+ requestAnimationFrame(()=>{try{const c=document.querySelector(".aiComposer");if(!c)return;
+  const overlap=last.getBoundingClientRect().bottom-(c.getBoundingClientRect().top-16);
+  if(overlap>0)window.scrollBy(0,overlap)}catch(e){}})}catch(e){}}
+window.__aiComposerSpace={update:aiComposerSpace,scrollEnd:aiScrollEnd};
+window.addEventListener("resize",aiComposerSpace);
+try{if(window.ResizeObserver){const _aiRO=new ResizeObserver(aiComposerSpace);
+ const _aiComp=document.querySelector(".aiComposer");if(_aiComp)_aiRO.observe(_aiComp)}}catch(e){}
 function aiRenderChat(){aiChat.innerHTML="";const list=aiChatLoad();
  list.forEach(m=>aiBubble(m.role,m.text));
  aiGreeting.classList.toggle("hidden",list.length>0);_aiChatFor=session}
@@ -2793,7 +2813,7 @@ function fillAiPage(){const keepAi=aiSubject.value;
   b.textContent=c.label;b.dataset.noi18n="";
   b.onclick=()=>sendAiChat(c.label,c.prompt);aiSuggest.appendChild(b)});
  if(_aiChatFor!==session)aiRenderChat();
- else aiGreeting.classList.toggle("hidden",aiChatLoad().length>0)}
+ else aiGreeting.classList.toggle("hidden",aiChatLoad().length>0);aiComposerSpace()}
 aiSubject.onchange=fillAiPage;
 aiNewChat.onclick=()=>{try{localStorage.removeItem(aiChatKey())}catch(e){}
  aiRenderChat();aiQ.focus()};
