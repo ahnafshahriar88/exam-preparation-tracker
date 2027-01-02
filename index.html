@@ -405,6 +405,17 @@ nav{border-radius:var(--r-card)}nav button,.langSeg button,.segBtns button,.pfTa
 .langSeg,.segBtns{border-radius:var(--r-card);padding:2px}
 .chip,.pointsChip,.dailyToast{border-radius:999px}
 .mcqSetup{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp3);margin-top:var(--sp3)}
+.rapidCard{padding:24px}.rapidProgress{height:10px;border-radius:999px;background:var(--surface2,#3a2a22);overflow:hidden}.rapidProgress i{display:block;height:100%;background:#22c55e;border-radius:999px;transition:width .3s}
+.rapidChips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.rapidChips span,.rapidChips button{border:1px solid var(--border,#555);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;background:transparent;color:inherit}
+.rapidQ{font-size:22px;line-height:1.55;font-weight:800;margin:14px 0 18px}.rapidSource{opacity:.75;font-size:13px;margin:-8px 0 14px}
+#rapidOpts{display:grid;gap:10px}#rapidOpts .mcqOpt{margin:0;padding:16px 18px;font-size:17px;line-height:1.5;border-radius:16px;text-align:left}
+.rapidBanner{padding:14px 16px;border-radius:16px;color:#fff;font-weight:800;font-size:17px;margin-top:16px}.rapidBanner.ok{background:#15803d}.rapidBanner.bad{background:#b91c1c}
+.rapidWhy{margin-top:10px;line-height:1.6}.rapidNextRow{margin-top:18px}.rapidNextRow button{min-width:180px;padding:14px 22px;font-size:16px}
+.rapidResult{text-align:center;padding:28px 24px}.rapidResult h3{font-size:28px;margin:0 0 6px}.rapidScore{font-size:52px;font-weight:900;line-height:1.1}.rapidAcc{font-size:20px;font-weight:800;opacity:.9}
+.rapidStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:22px 0;text-align:center}
+.rapidStat{border:1px solid var(--border,#555);border-radius:16px;padding:16px 10px}.rapidStat b{display:block;font-size:24px}.rapidIco{width:22px;height:22px;vertical-align:-5px;margin-right:6px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rapidStat .rapidIco{width:26px;height:26px;display:block;margin:0 auto 6px}.rapidChips .rapidIco{width:16px;height:16px;vertical-align:-3px}.rapidStat span{opacity:.8;font-size:13px}
+.rapidRank{font-size:19px;font-weight:800;margin:14px 0}.rapidBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}.rapidBtns button{padding:14px 22px}
+@media(max-width:560px){.rapidCard,.rapidResult{padding:18px 14px}.rapidQ{font-size:19px}#rapidOpts .mcqOpt{font-size:16px;padding:14px}.rapidScore{font-size:42px}}
 .rapidSkeleton{height:18px;border-radius:8px;background:var(--surface2,#3a2a22);opacity:.55;margin:10px 0;animation:rapidPulse 1s ease-in-out infinite alternate}@keyframes rapidPulse{from{opacity:.35}to{opacity:.7}}
 .rapidFlowCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:8px;padding:14px 16px;border-radius:16px}
 .rapidFlowCard .grow{flex:1}.rapidFlowIcon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent,#b63a0e);color:#fff;font-weight:900;flex:none}
@@ -3131,39 +3142,63 @@ async function rapidTopicsData(k){const ckey=rapidTopicsCacheKey(k);
  try{localStorage.setItem(ckey,JSON.stringify({t:Date.now(),topics}))}catch(e){}
  return topics}
 function rapidTopicsPrefetch(k){rapidTopicsData(k)}
+function rapidIco(n){const d={target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',star:'<path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8L6.6 19.6l1-6L3.3 9.4l6-.9z"/>',flame:'<path d="M12 3c1 4-4 6-4 10a4 4 0 0 0 8 0c0-2-1-3-2-4 3 1 5 4 5 7a7 7 0 0 1-14 0c0-6 6-8 7-13z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5H4a4 4 0 0 0 4 4M16 5h4a4 4 0 0 1-4 4M12 13v4M8 21h8M12 17v4"/>',check:'<path d="m4 12 5 5L20 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',again:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/>'};return '<svg class="rapidIco" viewBox="0 0 24 24" aria-hidden="true">'+(d[n]||d.star)+'</svg>'}
 function rapidRender(){const r=window._rapid,box=document.getElementById("rapidBox");if(!r||!box)return;
  const _rs=document.getElementById("rapidSetup");if(_rs)_rs.classList.add("hidden");
  const bn=LANG==="bn",q=r.qs[r.i];
  if(!q&&r.pipeline&&r.i<(r.total||r.qs.length)){box.innerHTML='<div class="card"><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><p class="sub">'+(bn?"পরের প্রশ্ন তৈরি হচ্ছে…":"Preparing the next question…")+'</p></div>';return}
- if(!q){ // finished -> result + wrong review
+ if(!q){ // finished -> beautiful result + wrong review
   const wrong=r.review?[]:r.qs.filter(x=>x.picked!==x.answer);
   const total=r.total||r.qs.length,acc=total?Math.round(r.correct/total*100):0;
-  const avgT=r.times.length?Math.round(r.times.reduce((a,b)=>a+b,0)/r.times.length/100)/10:0;
-  box.innerHTML='<div class="card"><b>'+(bn?"দ্রুত পরীক্ষা শেষ":"Rapid Test finished")+'</b><p class="sub">'+
-   (bn?"সঠিক ":"Correct ")+r.correct+"/"+total+" ("+acc+"%) · "+(bn?"পয়েন্ট ":"Points ")+
-   (r.pts>0?"+":"")+r.pts.toFixed(2)+" · Combo x"+r.bestCombo+" · "+(bn?"গড় সময় ":"Avg time ")+avgT+"s</p>"+
+  const totalMs=r.times.reduce((a,b)=>a+b,0),avgT=r.times.length?Math.round(totalMs/r.times.length/100)/10:0;
+  const totalS=Math.round(totalMs/100)/10,mm=Math.floor(totalS/60),ss=Math.round(totalS%60);
+  const timeTxt=mm?mm+(bn?" মিনিট ":" min ")+ss+(bn?" সেকেন্ড":" sec"):totalS+(bn?" সেকেন্ড":" sec");
+  const ptsTxt=(r.pts>0?"+":"")+r.pts.toFixed(2);
+  const stat=(v,l,ic)=>'<div class="rapidStat">'+rapidIco(ic)+'<b>'+v+'</b><span>'+l+'</span></div>';
+  box.innerHTML='<div class="card rapidResult"><h3>'+(bn?"দ্রুত পরীক্ষা শেষ":"Rapid Test finished")+'</h3>'+
+   '<div class="rapidScore">'+fmtNum(r.correct)+"/"+fmtNum(total)+'</div>'+
+   '<div class="rapidAcc">'+(bn?"সঠিক উত্তর":"Correct answers")+" · "+fmtNum(acc)+'% '+(bn?"নির্ভুলতা":"accuracy")+'</div>'+
+   '<div class="rapidStats">'+
+   stat(fmtNum(acc)+"%",bn?"নির্ভুলতা":"Accuracy","target")+
+   stat(timeTxt,bn?"মোট সময়":"Total time","clock")+
+   stat(fmtNum(avgT)+(bn?" সেকেন্ড":" sec"),bn?"প্রতি প্রশ্নে গড়":"Average / question","bolt")+
+   stat(ptsTxt,bn?"পয়েন্ট পেয়েছ":"Points earned","star")+
+   stat("x"+fmtNum(r.bestCombo),bn?"সেরা কম্বো":"Best combo","flame")+
+   stat(fmtNum(db.xp),bn?"মোট পয়েন্ট":"Total points","trophy")+'</div>'+
+   '<div class="rapidRank" id="rapidRank">'+rapidIco("trophy")+(bn?"লিডারবোর্ডে তোমার অবস্থান দেখছি…":"Checking your leaderboard rank…")+'</div>'+
    (r.review?'<p class="sub">'+(bn?"আবার দেখা শেষ — সব ভুল এখন সঠিক করেছ।":"Review done — every wrong answer is now correct.")+"</p>":"")+
-   (wrong.length?'<b>'+(bn?"ভুলগুলো আবার দেখো":"Review your wrong answers")+'</b>'+wrong.map((x,k)=>
+   (wrong.length?'<div style="text-align:left"><b>'+(bn?"ভুলগুলো আবার দেখো":"Review your wrong answers")+'</b>'+wrong.map(x=>
      '<div class="card"><b>'+esc(x.q)+'</b><div class="sub">'+(bn?"তোমার উত্তর: ":"Your answer: ")+
      esc(x.options[x.picked]||"")+"<br>"+(bn?"সঠিক উত্তর: ":"Correct answer: ")+"<b>"+esc(x.options[x.answer])+"</b>"+
-     (x.why?"<br>"+esc(x.why):"")+(x.source?"<br>"+esc(x.source):"")+"</div></div>").join("")
+     (x.why?"<br>"+esc(x.why):"")+(x.source?"<br>"+esc(x.source):"")+"</div></div>").join("")+"</div>"
     :'<p class="sub">'+(bn?"সব সঠিক!":"All correct!")+"</p>")+
-   (wrong.length?'<div class="row"><button type="button" class="primary" onclick="reviewRapid()">'+(bn?"ভুলগুলো আবার practice করো":"Practice wrong ones again")+"</button></div>":"")+
-   '<div class="row"><button type="button" class="primary" onclick="rapidReady()">'+
-   (bn?"আরেকটা দ্রুত পরীক্ষা":"Another Rapid Test")+"</button></div></div>";
+   '<div class="rapidBtns">'+
+   (wrong.length?'<button type="button" class="primary" onclick="reviewRapid()">'+rapidIco("again")+(bn?"ভুলগুলো আবার practice করো":"Practice wrong ones again")+"</button>":"")+
+   '<button type="button" class="primary" onclick="rapidReady()">'+rapidIco("bolt")+(bn?"আরেকটা দ্রুত পরীক্ষা":"Another Rapid Test")+"</button>"+
+   '<button type="button" onclick="location.hash=\'#home\'">'+(bn?"মূল পাতা":"Home")+"</button>"+
+   '<button type="button" onclick="location.hash=\'#leaderboard\'">'+(bn?"লিডারবোর্ড":"Leaderboard")+"</button></div></div>";
   if(r.mode==="daily"&&!r.saved){r.saved=true;db.dailyChallenge={date:today(),correct:r.correct,total,pts:r.pts};save()}
-  rapidLeftText();if(typeof renderStudyHub==="function")renderStudyHub();return}
+  rapidLeftText();if(typeof renderStudyHub==="function")renderStudyHub();
+  (async()=>{try{try{pointsSync(true)}catch(e){}
+    if(typeof loadLeaderboard==="function")await loadLeaderboard(true);
+    const rows=typeof leaderRowsCurrent==="function"?leaderRowsCurrent():[];
+    const idx=typeof leaderMineIndex==="function"?leaderMineIndex(rows,displayName()):-1;
+    const el=document.getElementById("rapidRank");if(!el)return;
+    el.textContent=idx>=0?(bn?"এই পয়েন্ট যোগ হয়ে লিডারবোর্ডে তুমি এখন #":"With these points added, you are now #")+fmtNum(idx+1)+(bn?" / ":" of ")+fmtNum(rows.length)
+      :(bn?"লিডারবোর্ডে অবস্থান এখনো আসেনি — একটু পরে আবার দেখো।":"Your leaderboard rank has not appeared yet — check again shortly.");
+   }catch(e){const el=document.getElementById("rapidRank");if(el)el.textContent=bn?"লিডারবোর্ডে অবস্থান দেখা যায়নি।":"Could not load your leaderboard rank."}})();
+  return}
  const avg=r.times.length?Math.round(r.times.reduce((a,b)=>a+b,0)/r.times.length/100)/10:0;
- box.innerHTML='<div class="card"><div class="bar"><i style="width:'+Math.round(r.i/(r.total||r.qs.length)*100)+'%"></i></div><div class="mcqTestMeta"><span>'+(r.review?(bn?"আবার দেখা ":"Review "):"")+(r.i+1)+"/"+(r.total||r.qs.length)+
-  '</span><span>Combo x'+r.combo+'</span><span>'+(bn?"পয়েন্ট ":"Points ")+(r.pts>0?"+":"")+r.pts.toFixed(2)+'</span>'+(avg?'<span>'+(bn?"গড় ":"Avg ")+avg+'s</span>':"")+
-  '<button type="button" id="rapidMark" onclick="markRapid()">'+(q.marked?(bn?"চিহ্নিত":"Marked"):(bn?"চিহ্ন দাও":"Mark"))+'</button></div>'+
-  '<b style="font-size:var(--fs-md)">'+esc(q.q)+"</b>"+
-  (q.source?'<div class="sub">'+esc(q.source)+(q.chapter?" · "+esc(q.chapter):"")+"</div>":"")+
+ box.innerHTML='<div class="card rapidCard"><div class="rapidProgress"><i style="width:'+Math.round(r.i/(r.total||r.qs.length)*100)+'%"></i></div><div class="rapidChips"><span>'+(r.review?(bn?"আবার দেখা ":"Review "):"")+fmtNum(r.i+1)+"/"+fmtNum(r.total||r.qs.length)+
+  '</span><span>'+rapidIco("flame")+'Combo x'+fmtNum(r.combo)+'</span><span>'+rapidIco("star")+(bn?"পয়েন্ট ":"Points ")+(r.pts>0?"+":"")+r.pts.toFixed(2)+'</span>'+(avg?'<span>'+rapidIco("clock")+(bn?"গড় ":"Avg ")+fmtNum(avg)+'s</span>':"")+
+  '<button type="button" id="rapidMark" onclick="markRapid()">'+rapidIco("flag")+(q.marked?(bn?"চিহ্নিত":"Marked"):(bn?"চিহ্ন দাও":"Mark"))+'</button></div>'+
+  '<div class="rapidQ">'+esc(q.q)+"</div>"+
+  (q.source?'<div class="rapidSource">'+esc(q.source)+(q.chapter?" · "+esc(q.chapter):"")+"</div>":"")+
   '<div id="rapidOpts">'+q.options.map((o,j)=>
-   '<button type="button" class="mcqOpt" onclick="answerRapid(this,'+j+')">'+"ABCD"[j]+". "+esc(o)+"</button>").join("")+"</div>"+
-  '<div class="mcqWhy hidden" id="rapidWhy"></div>'+
-  '<div class="row" style="margin-top:var(--sp3)"><button type="button" class="primary" id="rapidNext" disabled onclick="nextRapid()">'+
-  (r.i+1>=(r.total||r.qs.length)?(bn?"Result দেখো":"See result"):(bn?"পরের প্রশ্ন":"Next question"))+"</button></div></div>"}
+   '<button type="button" class="mcqOpt" onclick="answerRapid(this,'+j+')"><b>'+"ABCD"[j]+".</b> "+esc(o)+"</button>").join("")+"</div>"+
+  '<div class="hidden" id="rapidWhy"></div>'+
+  '<div class="row rapidNextRow"><button type="button" class="primary" id="rapidNext" disabled onclick="nextRapid()">'+
+  (r.i+1>=(r.total||r.qs.length)?(bn?"ফলাফল দেখো":"See result"):(bn?"পরের প্রশ্ন":"Next question"))+"</button></div></div>"}
 function answerRapid(btn,j){const r=window._rapid;if(!r)return;const q=r.qs[r.i];
  if(!q||q.picked!==undefined)return;q.picked=j;
  const opts=[...document.querySelectorAll("#rapidOpts .mcqOpt")];
@@ -3180,9 +3215,9 @@ function answerRapid(btn,j){const r=window._rapid;if(!r)return;const q=r.qs[r.i]
  save();
  const why=document.getElementById("rapidWhy");
  if(why){why.classList.remove("hidden");
-  why.innerHTML='<div style="padding:10px;border-radius:12px;background:'+(ok?"#14532d":"#7f1d1d")+';color:#fff;font-weight:800">'+
+  why.innerHTML='<div class="rapidBanner '+(ok?"ok":"bad")+'">'+
    (ok?"✓ "+(bn?"সঠিক!":"Correct!")+(r.noPoints||r.review?"":" +1.00"):"✗ "+(bn?"ভুল।":"Wrong.")+(r.noPoints||r.review?"":" -0.50")+(bn?" · সঠিক: ":" · Correct: ")+esc(q.options[q.answer]))+"</div>"+
-   (q.why?'<details style="margin-top:8px"><summary>'+(bn?"ব্যাখ্যা":"Explanation")+'</summary><span class="sub">'+esc(q.why)+"</span></details>":"")}
+   (q.why?'<details class="rapidWhy"><summary>'+(bn?"ব্যাখ্যা":"Explanation")+'</summary><span class="sub">'+esc(q.why)+"</span></details>":"")}
  const nx=document.getElementById("rapidNext");if(nx)nx.disabled=false}
 function markRapid(){const r=window._rapid;if(!r)return;const q=r.qs[r.i];q.marked=!q.marked;
  const b=document.getElementById("rapidMark");if(b)b.textContent=q.marked?(LANG==="bn"?"চিহ্নিত":"Marked"):(LANG==="bn"?"চিহ্ন দাও":"Mark")}
@@ -3236,7 +3271,7 @@ async function startRapid(){const bn=LANG==="bn",box=document.getElementById("ra
   box.innerHTML='<div class="card"><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><p class="sub">'+(bn?"প্রশ্ন তৈরি হচ্ছে…":"Preparing questions…")+'</p></div>';
   const fc=typeof flowChapters==="function"?flowChapters(subject,paper)[Number(sel.chapter)-1]:null;
   const first=await rapidAiOne(subject,paper,fc?fc[0]:"",sel.topic,new Set());
-  if(!first){box.innerHTML='<div class="card"><p class="sub">'+(bn?"প্রশ্ন আনতে সমস্যা হয়েছে — AI ক্রেডিট শেষ বা AI ব্যস্ত। আবার চেষ্টা করো।":"Could not load questions — AI credits finished or AI busy. Try again.")+'</p><div class="row"><button type="button" class="primary" onclick="rapidReady()">'+(bn?"আবার চেষ্টা করো":"Try again")+'</button><button type="button" onclick="rapidBackToSetup()">'+(bn?"অধ্যায় বদলাও":"Change chapter")+'</button></div></div>';return}
+  if(!first){box.innerHTML='<div class="card"><p class="sub">'+(bn?"প্রশ্ন আনতে সমস্যা হয়েছে — AI ক্রেডিট শেষ বা AI ব্যস্ত। আবার চেষ্টা করো।":"Could not load questions — AI credits finished or AI busy. Try again.")+'</p><div class="row"><button type="button" class="primary" onclick="rapidReady()">'+rapidIco("bolt")+(bn?"আবার চেষ্টা করো":"Try again")+'</button><button type="button" onclick="rapidBackToSetup()">'+(bn?"অধ্যায় বদলাও":"Change chapter")+'</button></div></div>';return}
   qs=[first]}
  qs=qs.slice(0,n).map(shuffleOpts);
  const quota=rapidQuota();quota.count+=qs.length;
