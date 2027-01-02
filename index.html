@@ -785,6 +785,7 @@ button{max-height:56px}
  #page-home .homeStats{grid-column:2;grid-row:5}
  #page-home .homeWeek{grid-column:2;grid-row:6}
 }
+#page-home .homeCoach,#page-home .homeProgress,#page-home #hero3d{display:block;min-height:120px}
 </style>
 </head><body>
 
@@ -876,7 +877,7 @@ button{max-height:56px}
     <div class="cdUnit"><b id="cdM">0</b><span>Minutes</span></div>
     <div class="cdUnit"><b id="cdS">0</b><span>Seconds</span></div>
    </div>
-   <div id="countdown">Add your first exam in the Exams tab.</div></div></div>
+   <div id="countdown">Add your first exam in the Exams tab.</div><div class="row" id="heroAddExamRow" style="margin-top:12px"><button type="button" class="primary" onclick="location.hash='#exams'">Add your exam</button><button type="button" onclick="location.hash='#topics'">Add topics</button><button type="button" onclick="location.hash='#rapid-test'">Start Rapid Test</button></div></div></div>
   <div id="leaderBtn" class="card leaderPreview" role="button" tabindex="0" aria-label="Leaderboard">
    <div class="leaderPreviewHead"><b>Leaderboard</b><span class="sub">Top 3 students · Tap to see everyone</span></div>
    <div id="leaderTop3"><p class="sub">Loading leaderboard…</p></div>
@@ -892,7 +893,7 @@ button{max-height:56px}
   <div class="card homeProgress"><div class="progressHead"><b>Progress</b><span id="progressPct">0%</span></div>
    <div class="bar"><i id="bar"></i></div>
    <p class="sub progressHow">Overall % is the average of all subjects. Each subject % = finished topic stages ÷ total topic stages. A subject with no topics counts as 0%. Adding a topic alone is 0% — only stages you tick as finished count.</p>
-   <div id="subjectProgress"></div></div>
+   <div id="subjectProgress"><p class="sub">Add subjects and topics to see your progress here.</p></div></div>
   <div class="card homeFocus"><b>Focus timer</b><div class="big" id="timer">25:00</div>
    <div class="row"><button id="timerBtn" class="primary">Start</button><button id="timerReset">Reset</button><button id="focusBtn">Focus Mode</button></div>
    <div class="row"><span class="sub">Duration:</span><button class="durBtn" data-min="15">15 min</button><button class="durBtn" data-min="25">25 min</button><button class="durBtn" data-min="50">50 min</button></div></div>
