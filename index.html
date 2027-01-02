@@ -2743,6 +2743,28 @@ async function fetchMcqs(topic,n){
    lastErr=new Error("invalid MCQ JSON");
   }catch(e){if(e&&e.code==="limit")throw e;lastErr=e}}
  throw lastErr||new Error("MCQ failed")}
+
+// --- MCQ question bank (HSC MCQ Bank sheet via registry server) ---
+const MCQ_BANK_CACHE_KEY="etMcqBankCache";
+async function fetchBankMcqs(subject,topic,n){
+ const key=subject+"|"+topic+"|"+n;
+ try{const c=safeParse(localStorage.getItem(MCQ_BANK_CACHE_KEY),{});
+  if(c.key===key&&Date.now()-c.t<6*3600*1000&&Array.isArray(c.qs))return c.qs}catch(e){}
+ const url=REGISTRY_URL+"?action=mcq&subject="+encodeURIComponent(subject||"")+
+  "&topic="+encodeURIComponent(topic||"")+"&count="+n;
+ const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);
+ try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(timer);
+  const d=await r.json();
+  if(d&&d.ok&&Array.isArray(d.questions)){
+   const qs=d.questions.filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length===4&&
+    Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4)
+    .map(q=>({q:q.q,options:q.options,answer:q.answer,why:q.why||"",
+     source:[q.board,q.year].filter(Boolean).join(" "),
+     chapter:q.chapter||"",bankTopic:q.topic||""}));
+   try{localStorage.setItem(MCQ_BANK_CACHE_KEY,JSON.stringify({key,t:Date.now(),qs}))}catch(e){}
+   return qs}
+ }catch(e){clearTimeout(timer)}
+ return []}
 function renderMcqChips(){fillSubjectSelect(document.getElementById("mcqSubject"),allSubjects())}
 function mcqCreditLeft(){return Math.max(0,mcqLimit()-mcqQuota().count)}
 function finishMcq(timeUp){const m=window._mcq;if(!m||m.finished)return;m.finished=true;
@@ -2772,13 +2794,13 @@ mcqBtn.onclick=async()=>{
  if(!mcqUse(n)){mcqLeftText();save();return}
  save();mcqBtn.disabled=true;
  mcqBox.innerHTML='<p class="sub">'+(bn?"তোমার প্রশ্ন বানানো হচ্ছে…":"Making your questions…")+'</p>';mcqLeftText();
- try{const qs=await fetchMcqs(topic,n);
+ try{let qs=await fetchBankMcqs(subject,topicInput,n);if(qs.length<n){const ai=await fetchMcqs(topic,n-qs.length);qs=qs.concat(ai)}
   window._mcq={score:0,answered:0,total:qs.length,qs,finished:false};
   const head=`<div class="mcqTestHead"><b>${esc(topic)}</b><div class="mcqTestMeta">
    <span>${qs.length} ${bn?"প্রশ্ন":"questions"}</span>
    <span id="mcqProgressMeta">0/${qs.length} ${bn?"উত্তর দিয়েছ":"answered"}</span>
    <span id="mcqTimerMeta">${mins?(""+mins+":00"):(bn?"সময়সীমা নেই":"No time limit")}</span></div></div>`;
-  mcqBox.innerHTML=head+qs.map((q,i)=>`<div class="card"><b>${i+1}. ${esc(q.q)}</b><div data-mcqopts="${i}">${
+  mcqBox.innerHTML=head+qs.map((q,i)=>`<div class="card"><b>${i+1}. ${esc(q.q)}</b>${q.source?`<div class="sub">${esc(q.source)}${q.chapter?" · "+esc(q.chapter):""}</div>`:""}<div data-mcqopts="${i}">${
    q.options.map((o,j)=>`<button type="button" class="mcqOpt" onclick="answerMcq(this,${i},${j})">${"ABCD"[j]}. ${esc(o)}</button>`).join("")}</div>
    <div class="mcqWhy hidden" id="mcqWhy${i}"></div></div>`).join("")+
    '<p class="sub" id="mcqScore" style="font-size:var(--fs-md);font-weight:800;margin-top:var(--sp3)"></p><div class="row hidden" id="mcqNextRow"><button class="primary" id="mcqNextBtn">'+(bn?"আরেকটা test":"Next set")+'</button></div>';
@@ -3402,13 +3424,28 @@ function matchInstitution(name){var n=" "+normInst(name)+" ";if(n.trim().length<
 function bn(){return typeof LANG!=="undefined"&&LANG==="bn"}
 function escN(x){return String(x||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function ensure(){if(!db)return false;if(!Array.isArray(db.notifications))db.notifications=[];return true}
+
+function showPopup(title,body,link){
+ if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
+ var opts={body:body||"",icon:"./icon.svg",badge:"./icon.svg",tag:"exam-tracker",data:{url:link||"#home"}};
+ try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+   navigator.serviceWorker.ready.then(function(reg){reg.showNotification(title,opts)}).catch(function(){new Notification(title,opts)});
+  }else new Notification(title,opts)}catch(e){}
+}
+function askNotifPermission(){
+ if(typeof Notification==="undefined")return;
+ if(Notification.permission==="default")Notification.requestPermission().then(function(p){
+  if(p==="granted")showPopup(bn()?"Notification চালু হয়েছে":"Notifications on",
+   bn()?"পরীক্ষা, revision আর college notice এখানে পাবে।":"Exam, revision and college notices will appear here.","#home");
+  renderNotifs()});
+}
 function addNotif(id,title,body,link){if(!ensure())return false;
  if(db.notifications.some(function(n){return n.id===id}))return false;
  var todayStr=new Date().toISOString().slice(0,10);
  var genToday=db.notifications.filter(function(n){return n.generated&&String(n.at||"").slice(0,10)===todayStr}).length;
  if(id.indexOf("notice|")!==0&&genToday>=4)return false;
  db.notifications.unshift({id:id,title:title,body:body||"",link:link||"",at:new Date().toISOString(),read:false,generated:id.indexOf("notice|")!==0});
- db.notifications=db.notifications.slice(0,100);persist();renderNotifs();return true}
+ db.notifications=db.notifications.slice(0,100);persist();renderNotifs();if(id.indexOf("welcome|")!==0)showPopup(title,body,link);return true}
 function persist(){try{if(session&&db)localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){}
  try{if(typeof scheduleCloudSync==="function"){db.savedAt=Date.now();scheduleCloudSync()}}catch(e){}}
 function generate(){
@@ -3438,13 +3475,14 @@ function renderNotifs(){
  var t=document.getElementById("notifTitle");if(t)t.textContent=bn()?"Notification":"Notifications";
  var ma=document.getElementById("notifMarkAll");if(ma)ma.textContent=bn()?"সব পড়া হয়েছে":"Mark all read";
  var cl=document.getElementById("notifClose");if(cl)cl.textContent=bn()?"বন্ধ করো":"Close";
- list.innerHTML=items.length?items.map(function(n){
+ var permBtn=(typeof Notification!=="undefined"&&Notification.permission==="default")?"<div class='notifItem'><b>"+(bn()?"Popup notification চালু করো":"Turn on popup notifications")+"</b><p class='sub'>"+(bn()?"পরীক্ষা আগামীকাল, revision due আর college notice popup-এ পাবে।":"Get exam, revision and college notice popups.")+"</p><button type='button' class='primary' onclick='window.__notifications.askPermission()'>"+(bn()?"Allow করো":"Allow")+"</button></div>":"";
+ list.innerHTML=permBtn+(items.length?items.map(function(n){
   var when=new Date(n.at).toLocaleString(bn()?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"});
   var title=escN(n.title),body=escN(n.body);
   var inner="<b>"+title+"</b><br><span class='sub'>"+escN(when)+"</span>"+(body?"<p>"+body+"</p>":"");
   if(n.link&&/^https?:\/\//.test(n.link))inner="<a href='"+escN(n.link)+"' target='_blank' rel='noopener'>"+inner+"</a>";
   return "<div class='notifItem"+(n.read?"":" unread")+"'>"+inner+"</div>"}).join("")
-  :"<p class='sub'>"+(bn()?"এখনো কোনো notification নেই।":"No notifications yet.")+"</p>";
+  :"<p class='sub'>"+(bn()?"এখনো কোনো notification নেই।":"No notifications yet.")+"</p>");
 }
 function autoInstitution(send){
  if(!db)return null;db.profile=db.profile||{};
@@ -3508,9 +3546,9 @@ if(instEl)instEl.addEventListener("input",function(){
 var webEl2=document.getElementById("pfInstWebsite");
 if(webEl2)webEl2.addEventListener("input",function(){if(db){db.profile=db.profile||{};var v=webEl2.value.trim();
  db.profile.instWebsite=(v&&!/\s/.test(v)&&/\.[a-z]{2,}/i.test(v))?(/^https?:\/\//.test(v)?v:"https://"+v):"";persist()}});
-setTimeout(boot,1200);setInterval(boot,6*60*60*1000);
+setTimeout(boot,1200);setInterval(boot,6*60*60*1000);setInterval(function(){generate();pollNotices()},15*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(boot,500)});
-window.__notifications={match:matchInstitution,add:addNotif,generate:generate,render:renderNotifs,autoInstitution:autoInstitution,poll:pollNotices,colleges:COLLEGES};
+window.__notifications={match:matchInstitution,add:addNotif,generate:generate,render:renderNotifs,autoInstitution:autoInstitution,poll:pollNotices,colleges:COLLEGES,askPermission:askNotifPermission,showPopup:showPopup};
 })();
 </script>
 <script>

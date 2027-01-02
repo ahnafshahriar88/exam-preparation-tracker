@@ -1,6 +1,6 @@
 // Exam Preparation Tracker — offline support
 // Network-first for the page (always fresh when online), cache fallback offline.
-const CACHE = "exam-tracker-v58";
+const CACHE = "exam-tracker-v59";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -27,4 +27,18 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(() => caches.match(e.request).then((hit) => hit || caches.match("./index.html")))
   );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "#home";
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then((list) => {
+    for (const c of list) { if ("focus" in c) { c.navigate(url.startsWith("http") ? url : "./" + url); return c.focus(); } }
+    return clients.openWindow(url.startsWith("http") ? url : "./" + url);
+  }));
+});
+self.addEventListener("push", (e) => {
+  let d = {title:"Exam Tracker", body:"", url:"#home"};
+  try { if (e.data) d = Object.assign(d, e.data.json()); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title, {body:d.body, icon:"./icon.svg", data:{url:d.url}}));
 });
