@@ -941,7 +941,6 @@ button{max-height:56px}
    <p class="sub">Pick your level and group first — then choose only <b>your</b> subjects. Not everyone has every subject!</p>
    <div class="row"><select id="pfLevel"><option value="">Select level</option><option>School (Class 8-10)</option><option>SSC</option><option>HSC</option><option>University Admission</option><option>BCS / Job</option></select>
    <select id="pfGroup"><option value="">Select group</option><option>Science</option><option>Arts / Humanities</option><option>Commerce</option></select></div>
-   <div class="row"><button id="presetGBtn" type="button">Humanities G preset — Economics · Logic · Geography + Civics (4th)</button></div>
    <div id="subjectPicker"></div>
    <div class="row"><button id="pfGroupBtn" class="primary">Save my subjects</button></div>
    <p class="sub" id="pfGroupMsg">Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.</p></div>
@@ -1236,7 +1235,6 @@ const I18N_PAT=[
  [/^No template for (.+) yet — add topics manually in Topics\.$/,"$1-এর জন্য এখনো template নেই — Topics-এ নিজে topic যোগ করো।",/^(.+)-এর জন্য এখনো template নেই — Topics-এ নিজে topic যোগ করো।$/,"No template for $1 yet — add topics manually in Topics."],
  [/^Added (\d+) chapters for (.+)$/,"$2-এর জন্য $1টা অধ্যায় যোগ হয়েছে",/^(.+)-এর জন্য (\d+)টা অধ্যায় যোগ হয়েছে$/,"Added $2 chapters for $1"],
  [/^All chapters already added$/,"সব অধ্যায় আগেই যোগ করা আছে",/^সব অধ্যায় আগেই যোগ করা আছে$/,"All chapters already added"],
- [/^Humanities G preset ready Added (\d+) chapters\. Subjects: (.+)$/,"Humanities G preset তৈরি। $1টা অধ্যায় যোগ হয়েছে। বিষয়: $2",/^Humanities G preset তৈরি। (\d+)টা অধ্যায় যোগ হয়েছে। বিষয়: (.+)$/,"Humanities G preset ready Added $1 chapters. Subjects: $2"],
  [/^(\d+) day streak$/,"$1 দিনের streak",/^(\d+) দিনের streak$/,"$1 day streak"],
  [/^(\d+) XP · Level (\d+)$/,"$1 XP · লেভেল $2",/^(\d+) XP · লেভেল (\d+)$/,"$1 XP · Level $2"],
  [/^(\d+) topics finished$/,"$1টা topic শেষ",/^(\d+)টা topic শেষ$/,"$1 topics finished"],
@@ -3519,15 +3517,7 @@ document.getElementById("pfPassBtn").onclick=async()=>{const msg=document.getEle
  if(sbConfigured()&&navigator.onLine){(async()=>{try{const si=await sbAuth("/token?grant_type=password",{email:session,password:cur});
   if(si.ok&&si.data&&si.data.access_token)await sbAuth("/user",{password:np},si.data.access_token,"PUT")}catch(e){}})()}};
 
-// --- Humanities G preset + share + offline
-presetGBtn.onclick=()=>{window._pickerTouched=true;pfLevel.value="HSC";pfGroup.value="Arts / Humanities";
- pickMain=new Set(["Economics","Logic","Geography"]);pickFourth="Civics & Good Governance";renderPicker();
- pfGroupBtn.click();
- if(confirm(trStr("Humanities G subjects saved\n\nAdd ready-made chapters for Bangla, English, ICT, Economics, Logic, Geography and Civics?"))){
-  let added=0;db.subjects.forEach(sub=>{(TEMPLATES[sub]||[]).forEach(c=>{
-   if(!db.topics.some(t=>t.subject===sub&&t.title===c)){db.topics.push({subject:sub,title:c,done:{},weak:false,note:""});added++}})});
-  pfGroupMsg.textContent=trStr("Humanities G preset ready Added "+added+" chapters. Subjects: "+db.subjects.join(", ")+" ( 4th: Civics & Good Governance)");
-  confetti();save()}};
+// --- share + offline
 shareBtn.onclick=async()=>{const url=session&&users[session]?referralLink(session):"https://examtracker.runs-on.dev/#home";
  const data={title:"Exam Preparation Tracker",text:"Free exam tracker for students — streaks, countdowns, topics and an AI coach. Built by Ahnaf Shahriar.",url};
  try{if(navigator.share){await navigator.share(data);shareMsg.textContent=trStr("Thanks for sharing")}
