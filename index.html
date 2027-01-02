@@ -765,6 +765,27 @@ button{max-height:56px}
  .quickTiles{grid-template-columns:repeat(4,1fr)}
 }
 </style>
+<style>
+/* v69 desktop Home: no blank middle — explicit rows, tiles under profile */
+@media(min-width:1024px){
+ #page-home.active{grid-auto-flow:row dense;align-items:start}
+ #page-home #homeProfile{grid-column:1/-1;grid-row:1}
+ #page-home #subBanner{grid-column:1;grid-row:2}
+ #page-home .quickTiles{grid-column:1;grid-row:3}
+ #page-home .homeDownload{grid-column:1;grid-row:4}
+ #page-home #hero3d{grid-column:1;grid-row:5}
+ #page-home .homeCoach{grid-column:1;grid-row:6}
+ #page-home .homeProgress{grid-column:1;grid-row:7}
+ #page-home .homeFocus{grid-column:1;grid-row:8}
+ #page-home .homeAsk{grid-column:1;grid-row:9}
+ #page-home .homeQuest{grid-column:1;grid-row:10}
+ #page-home .homeBadges{grid-column:1;grid-row:11}
+ #page-home .homeRelax{grid-column:1;grid-row:12}
+ #page-home #leaderBtn{grid-column:2;grid-row:2/span 3}
+ #page-home .homeStats{grid-column:2;grid-row:5}
+ #page-home .homeWeek{grid-column:2;grid-row:6}
+}
+</style>
 </head><body>
 
 <div id="wipe"></div>
@@ -951,7 +972,7 @@ button{max-height:56px}
    <div class="row"><button id="pfSaveAcad" class="primary">Save my profile</button><span class="sub" id="pfMsgAcad"></span></div></div>
   <div class="card"><b>Student details</b>
    <div class="row"><input id="pfInst" placeholder="School / College / University name"></div>
-   <div class="row"><input id="pfInstWebsite" placeholder="Institution website (auto-filled if found)"></div><p class="sub" id="pfInstWebsiteMsg"></p>
+   <input id="pfInstWebsite" type="hidden"><p class="sub" id="pfInstWebsiteMsg"></p><div class="row"><button type="button" id="pfInstRetry" class="hidden">Retry website search</button></div>
    <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div>
    <p class="sub">Details save automatically as you type.</p></div>
   <div class="card"><b>Select your subjects</b>
@@ -4002,34 +4023,45 @@ function renderNotifs(){
   return "<div class='notifItem"+(n.read?"":" unread")+"'>"+inner+"</div>"}).join("")
   :"<p class='sub'>"+(bn()?"এখনো কোনো বিজ্ঞপ্তি নেই।":"No notifications yet.")+"</p>");
 }
-function autoInstitution(send){
+function instArea(){var pf=(db&&db.profile)||{};function v(id){var e=document.getElementById(id);return e?e.value.trim():""}
+ return{division:v("pfDivision")||pf.division||"",district:v("pfDistrict")||pf.district||"",
+  upazila:v("pfUpazilaManual")||v("pfUpazila")||pf.upazila||"",address:pf.address||""}}
+function instStatus(state,url){var msg=document.getElementById("pfInstWebsiteMsg"),retry=document.getElementById("pfInstRetry");
+ if(retry){retry.textContent=bn()?"আবার খুঁজো":"Retry website search";retry.classList.toggle("hidden",state!=="notfound")}
+ if(!msg)return;
+ if(state==="detecting")msg.textContent=bn()?"কলেজের নাম ও এলাকা দিয়ে website খুঁজছি…":"Finding your college website from its name and area…";
+ else if(state==="found")msg.innerHTML=(bn()?"Website automatically যোগ হয়েছে: ":"Website added automatically: ")+"<a href='"+escN(url)+"' target='_blank' rel='noopener'>"+escN(url)+"</a>";
+ else if(state==="notfound")msg.textContent=bn()?"এখনো website খুঁজে পাওয়া যায়নি — কলেজের নাম ও এলাকা ঠিক আছে কিনা দেখে আবার খুঁজো।":"Website not found yet — check the college name and area, then retry.";
+ else msg.textContent=""}
+function autoInstitution(send,force){
  if(!db)return null;db.profile=db.profile||{};
- var instEl=document.getElementById("pfInst"),webEl=document.getElementById("pfInstWebsite"),msg=document.getElementById("pfInstWebsiteMsg");
+ var instEl=document.getElementById("pfInst"),webEl=document.getElementById("pfInstWebsite");
  var name=(instEl&&instEl.value.trim())||db.profile.inst||"";
+ if(!name){instStatus("idle");return null}
+ var area=instArea(),key=(name+"|"+area.district+"|"+area.upazila+"|"+area.division).toLowerCase();
  var match=matchInstitution(name);
- if(match){db.profile.instWebsite=match.url;
-  if(webEl&&document.activeElement!==webEl)webEl.value=match.url;
-  if(msg)msg.textContent=(bn()?"Website পাওয়া গেছে: ":"Website found: ")+match.name+" — "+match.url;
- }else{
-  if(name&&name.length>3&&db.profile._aiInstFor!==name&&typeof aiText==="function"){
-   db.profile._aiInstFor=name;
-   if(msg)msg.textContent=bn()?"AI দিয়ে college website খুঁজছি...":"Finding your college website with AI...";
-   aiText("What is the official website domain of this Bangladesh educational institution: "+name+"? Reply with ONLY the domain like example.edu.bd or example.college.gov.bd or example.ac.bd. If unsure reply NONE.").then(function(t){
-    var m=String(t||"").toLowerCase().match(/[a-z0-9-]+(\.[a-z0-9-]+)*\.(edu\.bd|gov\.bd|ac\.bd)/);
-    if(m){var url="https://"+m[0];db.profile.instWebsite=url;if(webEl)webEl.value=url;
-     if(msg)msg.textContent=(bn()?"AI website পেয়েছে: ":"AI found website: ")+url;
-     if(typeof sendProfileToRegistry==="function")sendProfileToRegistry();}
-    else if(msg)msg.textContent=bn()?"website খুঁজে পাওয়া যায়নি, link দাও":"Website not found - please add the link";
-   }).catch(function(){if(msg)msg.textContent=bn()?"website খুঁজে পাওয়া যায়নি, link দাও":"Website not found - please add the link"});
-  }
-  var manual=webEl?webEl.value.trim():"";
-  if(manual&&!/\s/.test(manual)&&/\.[a-z]{2,}/i.test(manual)){if(!/^https?:\/\//.test(manual))manual="https://"+manual;db.profile.instWebsite=manual}
-  else if(manual){db.profile.instWebsite="";if(msg)msg.textContent=bn()?"Website link ঠিক নয় — সঠিক link দাও, যেমন college.edu.bd":"That website link looks wrong — add a valid link like college.edu.bd"}
-  if(msg&&name)msg.textContent=bn()?"website খুঁজে পাওয়া যায়নি, link দাও":"Website not found — please add the link";
-  else if(msg)msg.textContent="";
- }
- if(send&&typeof sendProfileToRegistry==="function")sendProfileToRegistry();
- return match;
+ if(match){db.profile.instWebsite=match.url;db.profile._instKey=key;
+  if(webEl)webEl.value=match.url;instStatus("found",match.url);persist();
+  if(send&&typeof sendProfileToRegistry==="function")sendProfileToRegistry();return match}
+ if(!force&&db.profile._instKey===key&&db.profile.instWebsite){instStatus("found",db.profile.instWebsite);return null}
+ if(db.profile._instBusy===key)return null;
+ db.profile._instBusy=key;instStatus("detecting");
+ var done=function(url){delete db.profile._instBusy;
+  if(url){db.profile.instWebsite=url;db.profile._instKey=key;if(webEl)webEl.value=url;
+   instStatus("found",url);persist();if(typeof sendProfileToRegistry==="function")sendProfileToRegistry()}
+  else instStatus("notfound")};
+ /* Server resolve: name + area -> known map / Gemini browse -> verified URL, saved to sheet AD */
+ fetch(REGISTRY_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify({event:"resolvecollege",email:session||"",institution:name,
+   district:area.district,upazila:area.upazila,division:area.division,address:area.address})})
+ .then(function(r){return r.json()}).then(function(d){done(d&&d.ok&&d.url?d.url:"")})
+ .catch(function(){
+  /* fallback: AI with name + area, student adds nothing */
+  if(typeof aiText!=="function"){done("");return}
+  aiText("Browse/search your knowledge for the official website of this Bangladesh educational institution. Name: "+name+". Area: "+[area.upazila,area.district,area.division].filter(Boolean).join(", ")+". Reply with ONLY the official domain like example.edu.bd or example.college.gov.bd or example.ac.bd. If unsure reply NONE.")
+  .then(function(t){var m=String(t||"").toLowerCase().match(/[a-z0-9-]+(\.[a-z0-9-]+)*\.(edu\.bd|gov\.bd|ac\.bd)/);done(m?"https://"+m[0]:"")})
+  .catch(function(){done("")})});
+ return null;
 }
 function pollNotices(){
  if(!session||!users[session]||typeof REGISTRY_URL==="undefined"||typeof fetch!=="function")return;
@@ -4061,9 +4093,11 @@ if(instEl)instEl.addEventListener("input",function(){
  if(m){autoInstitution(true)} /* instant known-college fill, no save wait */
  else{clearTimeout(window.__instAiTimer);window.__instAiTimer=setTimeout(function(){autoInstitution(true)},700)}
 });
-var webEl2=document.getElementById("pfInstWebsite");
-if(webEl2)webEl2.addEventListener("input",function(){if(db){db.profile=db.profile||{};var v=webEl2.value.trim();
- db.profile.instWebsite=(v&&!/\s/.test(v)&&/\.[a-z]{2,}/i.test(v))?(/^https?:\/\//.test(v)?v:"https://"+v):"";persist()}});
+var retryBtn=document.getElementById("pfInstRetry");
+if(retryBtn)retryBtn.addEventListener("click",function(){autoInstitution(true,true)});
+["pfDivision","pfDistrict","pfUpazila","pfUpazilaManual"].forEach(function(id){var el=document.getElementById(id);
+ if(el)el.addEventListener("change",function(){clearTimeout(window.__instAiTimer);
+  window.__instAiTimer=setTimeout(function(){autoInstitution(true)},600)})});
 setTimeout(boot,1200);setInterval(boot,6*60*60*1000);setInterval(function(){generate();pollNotices()},15*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(boot,500)});
 window.__notifications={match:matchInstitution,add:addNotif,generate:generate,render:renderNotifs,autoInstitution:autoInstitution,poll:pollNotices,colleges:COLLEGES,askPermission:askNotifPermission,showPopup:showPopup};
