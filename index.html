@@ -2816,14 +2816,18 @@ async function fetchBankMcqs(subject,topic,n,paper,noCache,chapter){
   if(!noCache&&c.key===key&&Date.now()-c.t<6*3600*1000&&Array.isArray(c.qs))return c.qs}catch(e){}
  const url=REGISTRY_URL+"?action=mcq&subject="+encodeURIComponent(bankSubject(subject))+
   "&topic="+encodeURIComponent(topic||"")+"&paper="+encodeURIComponent(paper||"")+"&chapter="+encodeURIComponent(chapter||"")+"&count="+n+(noCache?"&random="+Date.now():"");
- const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);
+ const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),25000);
  try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(timer);
   const d=await r.json();
   if(d&&d.ok&&Array.isArray(d.questions)){
    const qs=d.questions.map(q=>{if(!q)return null;
      const opts=Array.isArray(q.options)?q.options:(Array.isArray(q.options_list)?q.options_list:
        (q.options&&typeof q.options==="object"?[q.options.a,q.options.b,q.options.c,q.options.d]:[]));
-     let ans=Number.isInteger(q.answer)?q.answer:"abcd".indexOf(String(q.correct||q.correct_option||"").trim().toLowerCase());
+     let ans=Number.isInteger(q.answer)?q.answer:-1;
+     if(ans<0){const c=String(q.correct||q.correct_option||"").trim();
+      ans="কখগঘ".indexOf(c[0]);if(ans<0)ans="abcd".indexOf(c[0].toLowerCase());
+      if(ans<0&&/^[1-4]$/.test(c))ans=Number(c)-1;
+      if(ans<0)ans=opts.findIndex(o=>String(o).trim()===c)}
      return{q:q.q||q.question||"",options:opts,answer:ans,why:q.why||q.explanation||"",
       source:[q.board,q.year].filter(Boolean).join(" "),board:q.board||"",year:q.year||"",
       chapter:q.chapter||q.chapter_name||"",chapterNo:q.chapter_no||"",bankTopic:q.topic||""}})
@@ -3093,6 +3097,7 @@ function rapidTopicsPrefetch(k){rapidTopicsData(k)}
 function rapidRender(){const r=window._rapid,box=document.getElementById("rapidBox");if(!r||!box)return;
  const _rs=document.getElementById("rapidSetup");if(_rs)_rs.classList.add("hidden");
  const bn=LANG==="bn",q=r.qs[r.i];
+ if(!q&&r.pipeline&&r.i<(r.total||r.qs.length)){box.innerHTML='<div class="card"><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><p class="sub">'+(bn?"পরের প্রশ্ন তৈরি হচ্ছে…":"Preparing the next question…")+'</p></div>';return}
  if(!q){ // finished -> result + wrong review
   const wrong=r.review?[]:r.qs.filter(x=>x.picked!==x.answer);
   const total=r.total||r.qs.length,acc=total?Math.round(r.correct/total*100):0;
@@ -3112,7 +3117,7 @@ function rapidRender(){const r=window._rapid,box=document.getElementById("rapidB
   if(r.mode==="daily"&&!r.saved){r.saved=true;db.dailyChallenge={date:today(),correct:r.correct,total,pts:r.pts};save()}
   rapidLeftText();if(typeof renderStudyHub==="function")renderStudyHub();return}
  const avg=r.times.length?Math.round(r.times.reduce((a,b)=>a+b,0)/r.times.length/100)/10:0;
- box.innerHTML='<div class="card"><div class="bar"><i style="width:'+Math.round(r.i/r.qs.length*100)+'%"></i></div><div class="mcqTestMeta"><span>'+(r.review?(bn?"আবার দেখা ":"Review "):"")+(r.i+1)+"/"+r.qs.length+
+ box.innerHTML='<div class="card"><div class="bar"><i style="width:'+Math.round(r.i/(r.total||r.qs.length)*100)+'%"></i></div><div class="mcqTestMeta"><span>'+(r.review?(bn?"আবার দেখা ":"Review "):"")+(r.i+1)+"/"+(r.total||r.qs.length)+
   '</span><span>Combo x'+r.combo+'</span><span>'+(bn?"পয়েন্ট ":"Points ")+(r.pts>0?"+":"")+r.pts.toFixed(2)+'</span>'+(avg?'<span>'+(bn?"গড় ":"Avg ")+avg+'s</span>':"")+
   '<button type="button" id="rapidMark" onclick="markRapid()">'+(q.marked?(bn?"চিহ্নিত":"Marked"):(bn?"চিহ্ন দাও":"Mark"))+'</button></div>'+
   '<b style="font-size:var(--fs-md)">'+esc(q.q)+"</b>"+
@@ -3121,7 +3126,7 @@ function rapidRender(){const r=window._rapid,box=document.getElementById("rapidB
    '<button type="button" class="mcqOpt" onclick="answerRapid(this,'+j+')">'+"ABCD"[j]+". "+esc(o)+"</button>").join("")+"</div>"+
   '<div class="mcqWhy hidden" id="rapidWhy"></div>'+
   '<div class="row" style="margin-top:var(--sp3)"><button type="button" class="primary" id="rapidNext" disabled onclick="nextRapid()">'+
-  (r.i+1>=r.qs.length?(bn?"Result দেখো":"See result"):(bn?"পরের প্রশ্ন":"Next question"))+"</button></div></div>"}
+  (r.i+1>=(r.total||r.qs.length)?(bn?"Result দেখো":"See result"):(bn?"পরের প্রশ্ন":"Next question"))+"</button></div></div>"}
 function answerRapid(btn,j){const r=window._rapid;if(!r)return;const q=r.qs[r.i];
  if(!q||q.picked!==undefined)return;q.picked=j;
  const opts=[...document.querySelectorAll("#rapidOpts .mcqOpt")];
@@ -3152,6 +3157,32 @@ function reviewRapid(){const r=window._rapid;if(!r)return;
  if(!wrong.length)return;
  window._rapid={qs:wrong,i:0,correct:r.correct,pts:r.pts,combo:0,bestCombo:r.bestCombo,times:r.times,qStart:Date.now(),review:true,total:r.qs.length,subject:r.subject||"",paper:r.paper||"",mode:"review"};
  rapidRender()}
+async function rapidAiOne(subject,paper,chapterName,topic,seen){
+ if(typeof aiUse==="function"&&!aiUse())return null;
+ const where=[subject,paper==="1"?"1st Paper":paper==="2"?"2nd Paper":"",chapterName,topic].filter(Boolean).join(", ");
+ const prompt='Make ONE board-style MCQ about "'+where+'" for a Bangladeshi HSC student. Reply ONLY JSON object: {"q":"question","options":["a","b","c","d"],"answer":0,"why":"one short sentence"} answer=index 0-3. Exactly 4 options. Avoid these questions: '+[...seen].slice(-15).join(" | ")+'. Write in '+(LANG==="bn"?"Bengali (Bangla script)":"English")+".";
+ try{const t=await aiText(prompt);const q=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+  if(validMcqs([q])&&!seen.has(q.q))return{...q,source:LANG==="bn"?"AI তৈরি":"AI generated",chapter:chapterName||"",bankTopic:topic||""};
+  throw new Error("invalid")}catch(e){if(typeof aiRefund==="function")aiRefund();return null}}
+async function rapidPipeline(r,subject,paper,sel,n){
+ const seen=new Set(r.qs.map(q=>q.q));let fails=0;
+ const fc=typeof flowChapters==="function"?flowChapters(subject,paper)[Number(sel.chapter)-1]:null;
+ const chapterName=fc?fc[0]:"";
+ while(r.qs.length<n&&fails<4){
+  let added=false;
+  // broader bank retry first (drop topic, then chapter)
+  for(const [ch,tp] of [[sel.chapter,""],["",""]]){
+   if(r.qs.length>=n)break;
+   try{const more=await fetchBankMcqs(subject,tp,n-r.qs.length+5,paper,true,ch);
+    for(const q of more){if(r.qs.length>=n)break;if(!seen.has(q.q)){seen.add(q.q);r.qs.push(shuffleOpts(q));added=true}}}catch(e){}
+   if(added)break}
+  if(r.qs.length>=n)break;
+  const q=await rapidAiOne(subject,paper,chapterName,sel.topic,seen);
+  if(q){seen.add(q.q);r.qs.push(shuffleOpts(q));added=true}
+  if(!added)fails++;else fails=0;
+  if(window._rapid===r&&!r.qs[r.i])rapidRender()}
+ r.pipeline=false;if(r.qs.length<(r.total||n))r.total=r.qs.length;
+ if(window._rapid===r&&!r.qs[r.i])rapidRender()}
 async function startRapid(){const bn=LANG==="bn",box=document.getElementById("rapidBox");
  const{subject,paper}=rapidSelVals(),sel=window._rapidSel;
  const left=rapidLeft();
@@ -3163,15 +3194,19 @@ async function startRapid(){const bn=LANG==="bn",box=document.getElementById("ra
  if(!qs){box.innerHTML='<div class="card"><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><p class="sub">'+(bn?"প্রশ্ন আনা হচ্ছে…":"Loading questions…")+'</p></div>';
   qs=await rapidPrefetch(sel.chapter,sel.topic)}
  delete window._rapidPrefetch[key];
- if(!qs||!qs.length){
-  if(window._rapidChapterCount>0){box.innerHTML='<div class="card"><p class="sub">'+(bn?"প্রশ্ন আনতে সমস্যা হয়েছে — আবার চেষ্টা করো।":"Could not load questions — please try again.")+'</p><div class="row"><button type="button" class="primary" onclick="rapidReady()">'+(bn?"আবার চেষ্টা করো":"Try again")+'</button><button type="button" onclick="rapidBackToSetup()">'+(bn?"অধ্যায় বদলাও":"Change chapter")+'</button></div></div>'}
-  else box.innerHTML='<div class="card"><p class="sub">'+(bn?"এই বিষয়/পত্রে এখনো প্রশ্নভান্ডারে প্রশ্ন যোগ হয়নি। অন্য বিষয় বেছে নাও — তালিকা হালনাগাদ হলেই এখানে নিজে নিজে আসবে।":"No questions in the bank for this subject/paper yet. Choose another subject — new questions appear here automatically when the sheet updates.")+'</p><div class="row"><button type="button" onclick="rapidBackToSetup()">'+(bn?"ফিরে যাও":"Back")+'</button></div></div>';
-  return}
+ qs=(qs||[]).filter((q,i,a)=>a.findIndex(x=>x.q===q.q)===i);
+ if(!qs.length){ // bank empty/fail -> AI first question, rest pipeline
+  box.innerHTML='<div class="card"><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><p class="sub">'+(bn?"প্রশ্ন তৈরি হচ্ছে…":"Preparing questions…")+'</p></div>';
+  const fc=typeof flowChapters==="function"?flowChapters(subject,paper)[Number(sel.chapter)-1]:null;
+  const first=await rapidAiOne(subject,paper,fc?fc[0]:"",sel.topic,new Set());
+  if(!first){box.innerHTML='<div class="card"><p class="sub">'+(bn?"প্রশ্ন আনতে সমস্যা হয়েছে — AI ক্রেডিট শেষ বা AI ব্যস্ত। আবার চেষ্টা করো।":"Could not load questions — AI credits finished or AI busy. Try again.")+'</p><div class="row"><button type="button" class="primary" onclick="rapidReady()">'+(bn?"আবার চেষ্টা করো":"Try again")+'</button><button type="button" onclick="rapidBackToSetup()">'+(bn?"অধ্যায় বদলাও":"Change chapter")+'</button></div></div>';return}
+  qs=[first]}
  qs=qs.slice(0,n).map(shuffleOpts);
  const quota=rapidQuota();quota.count+=qs.length;
  localStorage.setItem("etRapidQuota:"+session,JSON.stringify(quota));
- window._rapid={qs,i:0,correct:0,pts:0,combo:0,bestCombo:0,times:[],qStart:Date.now(),review:false,subject,paper,mode:"rapid"};
+ window._rapid={qs,i:0,correct:0,pts:0,combo:0,bestCombo:0,times:[],qStart:Date.now(),review:false,subject,paper,mode:"rapid",total:n,pipeline:qs.length<n};
  rapidLeftText();rapidRender();
+ if(window._rapid.pipeline)rapidPipeline(window._rapid,subject,paper,sel,n);
  rapidIdlePrefetch();
  if(box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"start"})}
 
