@@ -909,7 +909,9 @@ button{max-height:56px}
   <div class="card"><b>Personal info</b>
    <div class="row"><input id="pfName" placeholder="Your name"><input id="pfPhone" type="tel" placeholder="Phone number (e.g. 01XXXXXXXXX)"></div>
    <div class="row"><input id="pfGmail" placeholder="Gmail / email" readonly aria-readonly="true"></div>
-   <div class="row"><label class="sub">Date of birth (optional)<br><input id="pfDob" type="date"></label><input id="pfAddress" placeholder="Address / district (optional)"></div>
+   <div class="row"><select id="pfGender" aria-label="Gender"><option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option></select><select id="pfBlood" aria-label="Blood group (optional)"><option value="">Blood group (optional)</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+   <div class="row"><label class="sub">Date of birth<br><input id="pfDob" type="date"></label><span class="sub" id="pfAge"></span><input id="pfAddress" placeholder="Address / district"></div>
+   <div class="row"><input id="pfGuardian" type="tel" placeholder="Guardian phone (optional)"></div>
    <div class="row"><button id="pfSave" class="primary">Confirm</button><span class="sub" id="pfMsg"></span></div></div>
   </div>
   <div class="pfPanel hidden" id="pfPanel-academic">
@@ -1436,7 +1438,7 @@ function profileRegistryFields(email){
  const pf=data.profile||{};
  return{name:(users[email]&&users[email].name)||pf.name||"",
   phone:(users[email]&&users[email].phone)||pf.phone||"",email,
-  dob:pf.dob||"",age:profileAge(pf.dob),address:pf.address||"",
+  dob:pf.dob||"",age:profileAge(pf.dob),gender:pf.gender||"",bloodGroup:pf.bloodGroup||"",guardianPhone:pf.guardianPhone||"",address:pf.address||"",
   institution:pf.inst||"",institutionWebsite:pf.instWebsite||"",className:pf.cls||"",section:pf.section||"",
   roll:pf.roll||"",level:pf.level||"",group:pf.group||"",
   subjects:Array.isArray(data.subjects)?data.subjects.join(", "):"",
@@ -2102,7 +2104,7 @@ questBtn.onclick=()=>{if(db.questClaimed===today()||!quest().ok)return;db.questC
 function saveProfile(){const name=pfName.value.trim(),phone=pfPhone.value.trim();
  if(!name){pfMsg.textContent="Enter your name.";pfName.focus();return}
  if(phone&&phone.replace(/\D/g,"").length<11){pfMsg.textContent="Enter your phone number (at least 11 digits, e.g. 01XXXXXXXXX).";pfPhone.focus();return}
- db.profile={...(db.profile||{}),name,phone,dob:pfDob.value,address:pfAddress.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
+ db.profile={...(db.profile||{}),name,phone,gender:document.getElementById("pfGender").value,bloodGroup:document.getElementById("pfBlood").value,guardianPhone:document.getElementById("pfGuardian").value.trim(),dob:pfDob.value,address:pfAddress.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
  if(session&&session!=="guest"&&users[session]){users[session].name=name;users[session].phone=phone;
   try{localStorage.setItem("etUsers",JSON.stringify(users))}catch(e){}
   _pointsSent=null;
@@ -2376,7 +2378,7 @@ setInterval(()=>{focusTimer.textContent=timer.textContent},500);
 const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
  studentName.innerHTML=esc(displayName())+tierBadgeHtml();
  profileCard.innerHTML="<b>"+esc(displayName())+"</b>"+tierBadgeHtml()+"<br><span class='sub'>"+esc(session)+"</span>";
- [["pfName",displayName()],["pfPhone",(users[session]&&users[session].phone)||pf.phone||""],["pfGmail",session],["pfDob",pf.dob||""],["pfAddress",pf.address||""]].forEach(([id,v])=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v||""});
+ [["pfName",displayName()],["pfPhone",(users[session]&&users[session].phone)||pf.phone||""],["pfGmail",session],["pfDob",pf.dob||""],["pfAddress",pf.address||""],["pfGender",pf.gender||""],["pfBlood",pf.bloodGroup||""],["pfGuardian",pf.guardianPhone||""]].forEach(([id,v])=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v||""});
  studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||pf.goal||"Add your details in Profile";
  avatarImg.src=pf.photo||"icon.svg";const av2=document.getElementById("avatarImg2");if(av2)av2.src=pf.photo||"icon.svg";
  [["pfInst",pf.inst],["pfClass2",pf.cls],["pfRoll",pf.roll],["pfSection",pf.section]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v||""});
@@ -3286,22 +3288,52 @@ applyLang();
 /* v44: notification inbox + institution website auto-match + college notice poll */
 (function(){
 var COLLEGES=[
-{name:"Notre Dame College, Dhaka",keys:["notre dame college","ndc","নটর ডেম কলেজ"],url:"https://ndc.edu.bd"},
-{name:"Dhaka College",keys:["dhaka college","ঢাকা কলেজ"],url:"https://dhakacollege.edu.bd"},
+{name:"Notre Dame College, Dhaka",keys:["notre dame college", "ndc", "নটর ডেম কলেজ"],url:"https://ndc.edu.bd"},
+{name:"Dhaka College",keys:["dhaka college", "ঢাকা কলেজ"],url:"https://dhakacollege.edu.bd"},
 {name:"Dhaka City College",keys:["dhaka city college"],url:"https://www.dhakacitycollege.edu.bd"},
-{name:"Viqarunnisa Noon School and College",keys:["viqarunnisa","ভিকারুননিসা"],url:"https://www.vnsc.edu.bd"},
-{name:"Adamjee Cantonment College",keys:["adamjee cantonment college","আদমজী ক্যান্টনমেন্ট"],url:"https://acc.edu.bd"},
-{name:"Rajuk Uttara Model College",keys:["rajuk uttara","rajuk college"],url:"https://rajukcollege.edu.bd"},
-{name:"Dhaka Commerce College",keys:["dhaka commerce college"],url:"https://www.dcc.edu.bd"},
-{name:"Ideal School and College",keys:["ideal school and college","ideal college"],url:"https://www.idealschoolandcollege.edu.bd"},
-{name:"Bir Shreshtha Noor Mohammad Public College",keys:["noor mohammad public college","bir shreshtha noor"],url:"https://www.noormohammadcollege.ac.bd"},
-{name:"Government Bangla College",keys:["government bangla college","govt bangla college","সরকারি বাঙলা কলেজ"],url:"https://www.sarkaribanglacollege.gov.bd"}
+{name:"Viqarunnisa Noon School and College",keys:["viqarunnisa noon", "viqarunnisa", "vnsc", "ভিকারুননিসা"],url:"https://www.vnsc.edu.bd"},
+{name:"Adamjee Cantonment College",keys:["adamjee cantonment college", "acc dhaka", "আদমজী ক্যান্টনমেন্ট"],url:"https://acc.edu.bd"},
+{name:"Rajuk Uttara Model College",keys:["rajuk uttara model college", "rajuk college", "rumc"],url:"https://rajukcollege.edu.bd"},
+{name:"Dhaka Commerce College",keys:["dhaka commerce college", "dcc dhaka"],url:"https://www.dcc.edu.bd"},
+{name:"Ideal School and College",keys:["ideal school and college", "ideal college motijheel"],url:"https://www.idealschoolandcollege.edu.bd"},
+{name:"Bir Shreshtha Noor Mohammad Public College",keys:["noor mohammad public college", "bir shreshtha noor"],url:"https://www.noormohammadcollege.ac.bd"},
+{name:"Government Bangla College",keys:["government bangla college", "govt bangla college", "সরকারি বাঙলা কলেজ"],url:"https://www.sarkaribanglacollege.gov.bd"},
+{name:"Holy Cross College, Dhaka",keys:["holy cross college", "hcc dhaka", "হলি ক্রস কলেজ"],url:"https://hcc.edu.bd"},
+{name:"St. Joseph Higher Secondary School",keys:["st joseph higher secondary", "saint joseph higher secondary", "sjhss", "সেন্ট যোসেফ"],url:"https://sjs.edu.bd"},
+{name:"Eden Mohila College",keys:["eden mohila college", "eden college", "ইডেন মহিলা কলেজ"],url:"https://www.emc.edu.bd"},
+{name:"Begum Badrunnesa Government Girls College",keys:["begum badrunnesa", "badrunnesa government girls", "bbggc", "বেগম বদরুন্নেসা"],url:"https://www.bbggc.gov.bd"},
+{name:"BAF Shaheen College Dhaka",keys:["baf shaheen college dhaka", "bafsd", "dhaka shaheen", "বিএএফ শাহীন কলেজ ঢাকা"],url:"https://www.bafsd.edu.bd"},
+{name:"Dhaka Residential Model College",keys:["dhaka residential model college", "drmc", "ঢাকা রেসিডেনসিয়াল মডেল কলেজ"],url:"https://drmc.edu.bd"},
+{name:"Government Titumir College",keys:["government titumir college", "titumir college", "সরকারি তিতুমীর কলেজ"],url:"https://titumircollege.gov.bd"},
+{name:"Kabi Nazrul Government College",keys:["kabi nazrul government college", "kabi nazrul college", "kngc", "কবি নজরুল সরকারি কলেজ"],url:"https://www.kabinazrulcollege.gov.bd"},
+{name:"Government Science College, Dhaka",keys:["government science college dhaka", "govt science college tejgaon", "সরকারি বিজ্ঞান কলেজ"],url:"https://www.gsctd.edu.bd"},
+{name:"Chittagong College",keys:["chittagong college", "chattogram college", "চট্টগ্রাম কলেজ"],url:"https://ctgcollege.gov.bd"},
+{name:"Government City College, Chattogram",keys:["government city college chattogram", "govt city college chittagong", "gccc", "সরকারি সিটি কলেজ চট্টগ্রাম"],url:"https://gccc.edu.bd"},
+{name:"Government Hazi Mohammad Mohsin College",keys:["hazi mohammad mohsin college", "mohsin college chittagong", "মহসিন কলেজ"],url:"https://mohsincollege.edu.bd"},
+{name:"Government College of Commerce, Chattogram",keys:["government college of commerce chattogram", "govt commerce college chittagong", "gcom"],url:"https://gcom.edu.bd"},
+{name:"Rajshahi College",keys:["rajshahi college", "রাজশাহী কলেজ"],url:"https://rc.gov.bd"},
+{name:"Carmichael College, Rangpur",keys:["carmichael college", "কারমাইকেল কলেজ"],url:"https://carmichael.college.gov.bd"},
+{name:"Murari Chand College, Sylhet",keys:["murari chand college", "mc college sylhet", "মুরারিচাঁদ কলেজ"],url:"https://mccollege.edu.bd"},
+{name:"Government Brajalal College, Khulna",keys:["brajalal college", "bl college khulna", "ব্রজলাল কলেজ"],url:"https://blcollege.edu.bd"},
+{name:"Comilla Victoria Government College",keys:["comilla victoria college", "cumilla victoria college", "cvgc", "কুমিল্লা ভিক্টোরিয়া কলেজ"],url:"https://www.cvgc.edu.bd"},
+{name:"Ananda Mohan College, Mymensingh",keys:["ananda mohan college", "আনন্দ মোহন কলেজ"],url:"https://anandamohangovtcollege.edu.bd"},
+{name:"Government Brojomohun College, Barishal",keys:["brojomohun college", "bm college barishal", "bm college barisal", "ব্রজমোহন কলেজ"],url:"https://bmcollege.gov.bd"},
+{name:"Government Syed Hatem Ali College, Barishal",keys:["syed hatem ali college", "hatem ali college", "সৈয়দ হাতেম আলি কলেজ"],url:"https://gshac.gov.bd"},
+{name:"Government Azizul Haque College, Bogura",keys:["azizul haque college", "azizul huq college", "ah college bogura", "আজিজুল হক কলেজ"],url:"https://www.ahcollege.gov.bd"},
+{name:"Government Edward College, Pabna",keys:["edward college pabna", "এডওয়ার্ড কলেজ"],url:"https://gecp.edu.bd"},
+{name:"Dinajpur Government College",keys:["dinajpur government college", "dinajpur govt college", "দিনাজপুর সরকারি কলেজ"],url:"https://dgc.edu.bd"},
+{name:"Cantonment Public School and College, Rangpur",keys:["cantonment public school and college rangpur", "cpscr", "ক্যান্টনমেন্ট পাবলিক স্কুল অ্যান্ড কলেজ রংপুর"],url:"https://cpscr.edu.bd"},
+{name:"Khulna Public College",keys:["khulna public college", "kpc khulna", "খুলনা পাবলিক কলেজ"],url:"https://www.kpcbd.edu.bd"},
+{name:"Government Majid Memorial City College, Khulna",keys:["majid memorial city college", "mm city college khulna"],url:"https://www.mmcitycollege.edu.bd"},
+{name:"Government Michael Madhusudan College, Jashore",keys:["michael madhusudan college", "mm college jashore", "mm college jessore", "মাইকেল মধুসূদন কলেজ"],url:"https://mmcollege.edu.bd"},
+{name:"Khulna Government Girls College",keys:["khulna government girls college", "khulna govt girls college", "khulna government mohila college", "kgmc", "খুলনা সরকারি মহিলা কলেজ"],url:"https://kgmc.ac.bd"},
+{name:"Government Maulana Mohammad Ali College",keys:["maulana mohammad ali college", "mm ali college", "m m ali college", "মওলানা মোহাম্মদ আলী কলেজ"],url:"https://mmac.college.gov.bd"}
 ];
-function matchInstitution(name){var n=String(name||"").toLowerCase().trim();if(!n)return null;
- for(var i=0;i<COLLEGES.length;i++){var c=COLLEGES[i];
-  if(n===c.name.toLowerCase())return c;
-  for(var j=0;j<c.keys.length;j++)if(n.indexOf(c.keys[j])>=0)return c}
- return null}
+function normInst(x){return String(x||"").toLowerCase().replace(/[.,'’&()/-]/g," ").replace(/\bgovt\b/g,"government").replace(/\bctg\b/g,"chittagong").replace(/\bmohila\b/g,"girls").replace(/\s+/g," ").trim()}
+function matchInstitution(name){var n=" "+normInst(name)+" ";if(n.trim().length<2)return null;var best=null,bestLen=0;
+ for(var i=0;i<COLLEGES.length;i++){var c=COLLEGES[i];var keys=[c.name].concat(c.keys);
+  for(var j=0;j<keys.length;j++){var k=normInst(keys[j]);if(k&&n.indexOf(" "+k+" ")>=0&&k.length>bestLen){best=c;bestLen=k.length}}}
+ return best}
 function bn(){return typeof LANG!=="undefined"&&LANG==="bn"}
 function escN(x){return String(x||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function ensure(){if(!db)return false;if(!Array.isArray(db.notifications))db.notifications=[];return true}
@@ -3358,8 +3390,20 @@ function autoInstitution(send){
   if(webEl&&document.activeElement!==webEl)webEl.value=match.url;
   if(msg)msg.textContent=(bn()?"Website পাওয়া গেছে: ":"Website found: ")+match.name+" — "+match.url;
  }else{
+  if(name&&name.length>3&&db.profile._aiInstFor!==name&&typeof aiText==="function"){
+   db.profile._aiInstFor=name;
+   if(msg)msg.textContent=bn()?"AI দিয়ে college website খুঁজছি...":"Finding your college website with AI...";
+   aiText("What is the official website domain of this Bangladesh educational institution: "+name+"? Reply with ONLY the domain like example.edu.bd or example.college.gov.bd or example.ac.bd. If unsure reply NONE.").then(function(t){
+    var m=String(t||"").toLowerCase().match(/[a-z0-9-]+(\.[a-z0-9-]+)*\.(edu\.bd|gov\.bd|ac\.bd)/);
+    if(m){var url="https://"+m[0];db.profile.instWebsite=url;if(webEl)webEl.value=url;
+     if(msg)msg.textContent=(bn()?"AI website পেয়েছে: ":"AI found website: ")+url;
+     if(typeof sendProfileToRegistry==="function")sendProfileToRegistry();}
+    else if(msg)msg.textContent=bn()?"website খুঁজে পাওয়া যায়নি, link দাও":"Website not found - please add the link";
+   }).catch(function(){if(msg)msg.textContent=bn()?"website খুঁজে পাওয়া যায়নি, link দাও":"Website not found - please add the link"});
+  }
   var manual=webEl?webEl.value.trim():"";
-  if(manual){if(!/^https?:\/\//.test(manual))manual="https://"+manual;db.profile.instWebsite=manual}
+  if(manual&&!/\s/.test(manual)&&/\.[a-z]{2,}/i.test(manual)){if(!/^https?:\/\//.test(manual))manual="https://"+manual;db.profile.instWebsite=manual}
+  else if(manual){db.profile.instWebsite="";if(msg)msg.textContent=bn()?"Website link ঠিক নয় — সঠিক link দাও, যেমন college.edu.bd":"That website link looks wrong — add a valid link like college.edu.bd"}
   if(msg&&name)msg.textContent=bn()?"website খুঁজে পাওয়া যায়নি, link দাও":"Website not found — please add the link";
   else if(msg)msg.textContent="";
  }
@@ -3376,8 +3420,9 @@ function pollNotices(){
     (n.institution||"")+(n.date?" · "+n.date:""),n.link||"")});
  }).catch(function(){});
 }
-function boot(){if(!session||!users[session]||!db)return;
- autoInstitution(false);generate();renderNotifs();pollNotices();
+function boot(){var dl=document.getElementById('instSuggestions');if(!dl&&instEl){dl=document.createElement('datalist');dl.id='instSuggestions';dl.innerHTML=COLLEGES.map(function(c){return '<option value="'+escN(c.name)+'">'}).join('');document.body.appendChild(dl);instEl.setAttribute('list','instSuggestions')}
+ if(!session||!users[session]||!db)return;
+ autoInstitution(true);generate();renderNotifs();pollNotices();
  var webEl=document.getElementById("pfInstWebsite");
  if(webEl&&db.profile&&db.profile.instWebsite&&!webEl.value)webEl.value=db.profile.instWebsite;
 }
@@ -3549,7 +3594,7 @@ window.__notifications={match:matchInstitution,add:addNotif,generate:generate,re
    roll/DOB/address are filled, remind on every app open. Dismiss =
    this browser session only. Never blocks app use. */
 (function(){
- var FIELDS=[["inst","Institution","প্রতিষ্ঠান"],["cls","Class","ক্লাস"],
+ var FIELDS=[["gender","Gender","লিঙ্গ"],["inst","Institution","প্রতিষ্ঠান"],["cls","Class","ক্লাস"],
   ["section","Section","সেকশন"],["roll","Roll","রোল"],
   ["dob","Date of birth","জন্ম তারিখ"],["address","Address / district","ঠিকানা / জেলা"]];
  function bn(){return typeof LANG!=="undefined"&&LANG==="bn"}
@@ -3585,7 +3630,7 @@ window.__notifications={match:matchInstitution,add:addNotif,generate:generate,re
  if(dis)dis.addEventListener("click",function(){
   try{sessionStorage.setItem("etProfilePrompt:"+session,"1")}catch(e){}
   update()});
- ["pfInst","pfClass2","pfSection","pfRoll","pfDob","pfAddress"].forEach(function(id){
+ ["pfInst","pfClass2","pfSection","pfRoll","pfDob","pfAddress","pfGender"].forEach(function(id){
   var el=document.getElementById(id);
   if(el)el.addEventListener("input",function(){setTimeout(update,350)})});
  window.addEventListener("hashchange",function(){setTimeout(update,50)});
@@ -3617,6 +3662,26 @@ window.__notifications={match:matchInstitution,add:addNotif,generate:generate,re
   try{localStorage.setItem("etSidebarCollapsed",next?"1":"0")}catch(e){}});
  window.__sidebar={apply:apply,toggle:function(){btn.click()},
   collapsed:function(){return document.body.classList.contains("sidebarCollapsed")}};
+})();
+</script>
+<script>
+/* v55 profile complete: age from DOB, gender/blood/guardian autosave */
+(function(){
+ function bn(){return typeof LANG!=="undefined"&&LANG==="bn"}
+ function age(){var d=document.getElementById("pfDob"),a=document.getElementById("pfAge");if(!d||!a)return;
+  if(!d.value){a.textContent="";return}
+  var y=typeof profileAge==="function"?profileAge(d.value):"";
+  a.textContent=(y===""||y==null)?"":(bn()?"বয়স: "+y+" বছর":"Age: "+y+" years")}
+ ["pfGender","pfBlood","pfGuardian","pfDob"].forEach(function(id){var el=document.getElementById(id);
+  if(el)el.addEventListener("change",function(){age();
+   if(typeof db!=="undefined"&&db){db.profile=db.profile||{};
+    db.profile.gender=document.getElementById("pfGender").value;
+    db.profile.bloodGroup=document.getElementById("pfBlood").value;
+    db.profile.guardianPhone=document.getElementById("pfGuardian").value.trim();
+    if(typeof save==="function")save();
+    if(typeof sendProfileToRegistry==="function")sendProfileToRegistry()}})});
+ setInterval(age,2000);setTimeout(age,800);
+ window.__profileExtra={age:age};
 })();
 </script>
 </body></html>
