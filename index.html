@@ -907,6 +907,7 @@ button{max-height:56px}
   <div class="row"><input id="subjectName" placeholder="New subject (e.g. Biology)"><button id="addSubject" class="primary">+ Subject</button></div>
   <div class="row" id="subjectChips"></div>
   <div class="row"><select id="topicSubject"></select><input id="topicName" placeholder="New topic (e.g. Chapter 3)"><button id="addTopic" class="primary">+ Topic</button></div>
+  <div class="row"><select id="flowPreset" aria-label="Flowchart chapter preset"></select><button id="addFlowPreset" type="button">+ Flowchart chapter</button></div>
   <div class="row"><input id="search" placeholder="Search topics"><select id="filter"><option value="">All subjects</option></select><button id="weakOnlyBtn" type="button">Weak only</button></div>
   <div class="row"><span class="sub">Study stages:</span><input id="stageName" placeholder="New stage (e.g. Mock Test)"><button id="addStage">+ Stage</button></div>
   <div id="stageList" class="row"></div><div id="topicSubjectProgress" data-noi18n></div><div id="topicList" data-noi18n></div>
@@ -2501,6 +2502,7 @@ const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
   if(pfGroup.value!==(pf.group||"")){pfGroup.value=pf.group||"";
    pickMain=new Set(db.mainSubjects||(db.subjects||[]).filter(x=>!COMPULSORY.includes(x)&&x!==db.fourthSubject).slice(0,3));pickFourth=db.fourthSubject||""}
   renderPicker()}
+ if(typeof renderFlowPreset==="function")renderFlowPreset();
  aiLeftText()};
 
 
@@ -2897,6 +2899,31 @@ function answerMcq(btn,i,j){const m=window._mcq;if(!m||!m.qs[i])return;
  if(pm)pm.textContent=m.answered+"/"+m.total+" "+(LANG==="bn"?"উত্তর দিয়েছ":"answered");
  if(m.answered===m.total)finishMcq(false)}
 
+// --- HSC flowchart structure (51 papers, lazy flowchart.json) ---
+let _flowData=null,_flowPromise=null;
+function loadFlowchart(){if(_flowData)return Promise.resolve(_flowData);
+ if(typeof fetch!=="function")return Promise.resolve({});
+ if(!_flowPromise)_flowPromise=fetch("flowchart.json").then(r=>r.json()).then(d=>{_flowData=d;return d}).catch(()=>({}));
+ return _flowPromise}
+const FLOW_ALIAS={"Civics":"Civics & Good Governance","Higher Math":"Higher Mathematics","Finance":"Finance, Banking & Insurance","Business Organization":"Business Organization & Management","Islamic History":"Islamic History & Culture"};
+function flowEntry(subject){return _flowData&&(_flowData[subject]||_flowData[FLOW_ALIAS[subject]])}
+function flowSubjectLabel(subject,bn){const e=flowEntry(subject);return bn&&e?e[0]:subject}
+function flowPapers(subject){const e=flowEntry(subject);return e?e[1]:null}
+function flowChapters(subject,paper){const ps=flowPapers(subject);if(!ps)return[];
+ if(ps.length===1)return ps[0];const i=paper==="2"?1:0;return ps[i]||[]}
+window.__flow={load:loadFlowchart,chapters:flowChapters,papers:flowPapers,label:flowSubjectLabel};
+// Topics preset from flowchart
+async function renderFlowPreset(){const sel=document.getElementById("flowPreset");if(!sel||!db)return;
+ const sub=(document.getElementById("topicSubject")||{}).value||(db.subjects||[])[0]||"";const _k=sub+"|"+LANG;if(sel.dataset.k===_k&&sel.options.length)return;sel.dataset.k=_k;await loadFlowchart();
+ const ps=flowPapers(sub),bn=LANG==="bn";if(!ps){sel.innerHTML="";return}
+ sel.innerHTML=ps.map((chs,pi)=>chs.map((c,i)=>'<option value="'+esc((ps.length===1?"":(pi+1)+" · ")+c[0])+'">'+
+  esc((ps.length===1?(bn?"একক পত্র":"Single paper"):(bn?(pi+1)+"ম পত্র":"Paper "+(pi+1)))+" · "+(bn?"অধ্যায় ":"Chapter ")+(i+1)+". "+c[0])+'</option>').join("")).join("")}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="topicSubject")renderFlowPreset()});
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="addFlowPreset"){
+ const sel=document.getElementById("flowPreset"),sub=(document.getElementById("topicSubject")||{}).value;
+ if(!sel||!sel.value||!sub)return;
+ if(db.topics.some(t=>t.subject===sub&&t.title===sel.value)){alert(trStr("Already added."));return}
+ db.topics.push({subject:sub,title:sel.value,done:{},weak:false,note:""});save()}});
 // --- Rapid Test: 15 random bank questions, +1 / -0.5 points ---
 const RAPID_LIMITS={free:15,plus:50,pro:Infinity};
 function rapidQuota(){const q=safeParse(localStorage.getItem("etRapidQuota:"+session),{});
@@ -2934,7 +2961,7 @@ function rapidCrumb(step){const bn=LANG==="bn",{subject,paper}=rapidSelVals();
   parts.map(x=>'<span class="pill">'+esc(x)+'</span>').join('<span>›</span>')+'</div>'}
 function rapidFlowBack(){const f=window._rapidFlow;
  f.step=f.step==="topic"?"chapter":f.step==="chapter"?"paper":"subject";rapidFlowRender()}
-function rapidOpen(){const subs=rapidSubjects(),sel=document.getElementById("rapidSubject");
+async function rapidOpen(){await loadFlowchart();const subs=rapidSubjects(),sel=document.getElementById("rapidSubject");
  fillSubjectSelect(sel,subs);rapidLeftText();
  const setup=document.getElementById("rapidSetup");if(setup)setup.classList.remove("hidden");
  window._rapidFlow={step:"subject",chapter:"",mode:""};rapidFlowRender()}
@@ -2948,7 +2975,7 @@ function rapidFlowSubjects(){const host=document.getElementById("rapidFlow");if(
  if(!subs.length){host.innerHTML='<p class="sub">'+(bn?"আগে প্রোফাইলে তোমার বিষয় বেছে নাও।":"Choose your subjects in Profile first.")+'</p>';return}
  host.innerHTML=rapidCrumb("subject")+'<b>'+(bn?"বিষয় বেছে নাও":"Select a subject")+'</b>'+
   subs.map(x=>'<button type="button" class="rapidFlowCard" onmouseenter="rapidSubjectPrefetch('+jsq(x)+')" onfocus="rapidSubjectPrefetch('+jsq(x)+')" onclick="pickRapidSubject('+jsq(x)+')">'+
-   '<span class="rapidFlowIcon">'+esc(String(x).slice(0,1))+'</span><span class="grow"><b>'+esc(x)+'</b>'+
+   '<span class="rapidFlowIcon">'+esc(String(flowSubjectLabel(x,bn)).slice(0,1))+'</span><span class="grow"><b>'+esc(flowSubjectLabel(x,bn))+'</b>'+
    '<div class="bar"><i style="width:'+rapidAccuracy(x,"","")+'%"></i></div></span><span>›</span></button>').join("")}
 function rapidSubjectPrefetch(subject){const sel=document.getElementById("rapidSubject");
  const cur=sel?sel.value:"";if(sel)sel.value=subject;
@@ -2958,8 +2985,9 @@ function pickRapidSubject(subject){const sel=document.getElementById("rapidSubje
  rapidChaptersData();rapidPrefetch("","");rapidFlowRender()}
 function rapidFlowPapers(){const host=document.getElementById("rapidFlow");if(!host)return;
  const bn=LANG==="bn",{subject}=rapidSelVals();
- host.innerHTML=rapidCrumb("paper")+'<b>'+(bn?"পত্র বেছে নাও":"Select a paper")+'</b>'+
-  [["1",bn?"১ম পত্র":"1st Paper"],["2",bn?"২য় পত্র":"2nd Paper"],["",bn?"দুই পত্রই":"Both papers"]]
+ const _ps=flowPapers(subject);
+ const _papers=_ps&&_ps.length===1?[["1",bn?"একক পত্র":"Single paper"]]:[["1",bn?"১ম পত্র":"1st Paper"],["2",bn?"২য় পত্র":"2nd Paper"]];
+ host.innerHTML=rapidCrumb("paper")+'<b>'+(bn?"পত্র বেছে নাও":"Select a paper")+'</b>'+_papers
   .map(([v,label])=>'<button type="button" class="rapidFlowCard" onmouseenter="rapidPaperPrefetch('+jsq(v)+')" onclick="pickRapidPaper('+jsq(v)+')">'+
    '<span class="rapidFlowIcon">'+(v?fmtNum(v):"›")+'</span><span class="grow"><b>'+label+'</b>'+
    '<div class="bar"><i style="width:'+rapidAccuracy(subject,v,"")+'%"></i></div>'+
@@ -2984,17 +3012,21 @@ async function rapidFlowChapters(){const host=document.getElementById("rapidFlow
  const ckey="etRapidChapters:"+bankSubject(subject)+"|"+paper;
  let cached=null;try{cached=safeParse(localStorage.getItem(ckey),null)}catch(e){}
  const render=chapters=>{if(window._rapidFlow.step!=="chapter")return;
-  const keys=Object.keys(chapters).sort((a,b)=>(Number(a)||0)-(Number(b)||0));
+  const flow=flowChapters(subject,paper);
+  const keys=flow.length?flow.map((c,i)=>String(i+1)):Object.keys(chapters).sort((a,b)=>(Number(a)||0)-(Number(b)||0));
   window._rapidChapterCount=keys.reduce((a,k)=>a+(Number(chapters[k])||0),0);
-  if(!keys.length){host.innerHTML=rapidCrumb("chapter")+'<p class="sub">'+(bn?"এই বিষয়/পত্রে এখনো প্রশ্ন যোগ হয়নি। তালিকা হালনাগাদ হলেই অধ্যায় এখানে আসবে।":"No questions for this subject/paper yet. Chapters appear here when the sheet updates.")+'</p>';return}
+  if(!keys.length){host.innerHTML=rapidCrumb("chapter")+'<p class="sub">'+(bn?"এই বিষয়/পত্রে এখনো প্রশ্ন যোগ হয়নি।":"No questions for this subject/paper yet.")+'</p>';return}
   host.innerHTML=rapidCrumb("chapter")+'<b>'+(bn?"অধ্যায় বেছে নাও":"Select a chapter")+'</b>'+
    '<div class="rapidChapRow"><button type="button" class="rapidFlowCard" onmouseenter="rapidPrefetch(\'\',\'\')" onclick="pickRapidChapter(\'\')"><span class="grow"><b>'+(bn?"সব অধ্যায়":"All chapters")+'</b></span><span>›</span></button></div>'+
-   keys.map(k=>'<div class="rapidChapRow"><button type="button" class="rapidFlowCard" style="flex:1" onmouseenter="rapidPrefetch('+jsq(k)+',\'\')" onfocus="rapidPrefetch('+jsq(k)+',\'\')" onclick="pickRapidChapter('+jsq(k)+')">'+
-    '<span class="rapidFlowIcon">'+fmtNum(k)+'</span><span class="grow"><b>'+(bn?"অধ্যায় ":"Chapter ")+fmtNum(k)+'</b> <span class="sub">('+fmtNum(chapters[k])+' '+(bn?"প্রশ্ন":"questions")+')</span>'+
+   keys.map(k=>{const fc=flow[Number(k)-1],cnt=Number(chapters[k])||0,coming=!cnt;
+    return '<div class="rapidChapRow"><button type="button" class="rapidFlowCard" style="flex:1" '+(coming?"disabled":"")+
+    ' onmouseenter="rapidPrefetch('+jsq(k)+',\'\')" onfocus="rapidPrefetch('+jsq(k)+',\'\')" onclick="pickRapidChapter('+jsq(k)+')">'+
+    '<span class="rapidFlowIcon">'+fmtNum(k)+'</span><span class="grow"><b>'+esc(fc?fc[0]:((bn?"অধ্যায় ":"Chapter ")+fmtNum(k)))+'</b> <span class="sub">('+
+    (coming?(bn?"প্রশ্ন শীঘ্রই আসছে":"Questions coming soon"):fmtNum(cnt)+" "+(bn?"প্রশ্ন":"questions"))+')</span>'+
     '<div class="bar"><i style="width:'+rapidAccuracy(subject,paper,k)+'%"></i></div></span></button>'+
-    '<button type="button" aria-label="'+(bn?"টপিক":"Topics")+'" onmouseenter="rapidTopicsPrefetch('+jsq(k)+')" onclick="openRapidTopics('+jsq(k)+')">›</button></div>').join("")};
- if(cached&&cached.chapters)render(cached.chapters);
- else host.innerHTML=rapidCrumb("chapter")+'<div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div>';
+    '<button type="button" aria-label="'+(bn?"টপিক":"Topics")+'" onmouseenter="rapidTopicsPrefetch('+jsq(k)+')" onclick="openRapidTopics('+jsq(k)+')">›</button></div>'}).join("")};
+ await loadFlowchart();render((cached&&cached.chapters)||{});
+ if(false)host.innerHTML=rapidCrumb("chapter")+'<div class="rapidSkeleton"></div><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div>';
  rapidIdlePrefetch();
  const chapters=await rapidChaptersData();
  if(!cached||JSON.stringify(chapters)!==JSON.stringify(cached.chapters))render(chapters)}
@@ -3003,7 +3035,9 @@ function openRapidTopics(k){window._rapidFlow.chapter=k;window._rapidFlow.step="
 async function rapidFlowTopics(k){const host=document.getElementById("rapidFlow");if(!host)return;
  const bn=LANG==="bn";
  host.innerHTML=rapidCrumb("topic")+'<b>'+(bn?"টপিক বেছে নাও":"Select a topic")+'</b><div class="rapidSkeleton"></div><div class="rapidSkeleton"></div>';
- const topics=await rapidTopicsData(k);
+ await loadFlowchart();const{subject,paper}=rapidSelVals();
+ const fc=flowChapters(subject,paper)[Number(k)-1];
+ const topics=fc&&fc[1]&&fc[1].length?fc[1]:await rapidTopicsData(k);
  if(window._rapidFlow.step!=="topic")return;
  host.innerHTML=rapidCrumb("topic")+'<b>'+(bn?"টপিক বেছে নাও":"Select a topic")+'</b>'+
   '<button type="button" class="rapidFlowCard" onclick="pickRapidChapter('+jsq(k)+')"><span class="grow"><b>'+(bn?"পুরো অধ্যায়":"Whole chapter")+'</b></span><span>›</span></button>'+
