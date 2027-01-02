@@ -741,7 +741,14 @@ button{max-height:56px}
 /* v51 Home: profile first, quick tiles compact in 2 rows on phone (4+3).
    Order by daily use: MCQ, AI, Topics, Exams / Leaderboard, Claim, Profile. */
 #page-home #homeProfile{order:0;margin-top:0}
-#page-home .quickTiles{order:1}
+#subBanner{order:1;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-variant-numeric:tabular-nums}
+#subBanner.hidden{display:none}
+#subBanner .subPlan{font-size:16px;font-weight:800}
+#subBanner .subLeft{font-weight:700}
+#subBanner .subSrc{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700}
+#subBanner.urgent{border-color:#c0392b}
+#subBanner.urgent .subLeft{color:#c0392b}
+#page-home .quickTiles{order:2}
 @media(max-width:700px){
  .quickTiles{grid-template-columns:repeat(4,1fr);gap:8px}
  .tileBtn{padding:10px 2px 8px;gap:6px;border-radius:16px;font-size:11px;min-height:76px}
@@ -830,6 +837,7 @@ button{max-height:56px}
    <span style="min-width:0"><b id="studentName" data-noi18n style="font-size:20px;overflow-wrap:anywhere">Student</b><br><span class="sub" id="studentInfo" style="overflow-wrap:anywhere">Add your details in Profile</span></span></div>
    <div class="sub" id="hello" style="margin-top:8px"></div>
    <div class="sub" id="syncLine" role="status"></div></div>
+  <div id="subBanner" class="hidden" role="status" data-noi18n></div>
   <div class="quickTiles" aria-label="Quick actions">
    <button type="button" class="tileBtn" data-go="#rapid-test" data-icon="mcq"><span>Rapid Test</span></button>
    <button type="button" class="tileBtn" data-go="#ai" data-icon="spark"><span>Ask AI</span></button>
@@ -1546,7 +1554,31 @@ window.__appTime={start:timeStart,flush:timeFlush,accrue:timeAccrue,fmt:timeFmt,
    Fire-and-forget — offline/failure keeps the current plan (grace). */
 const CREATOR_EMAIL="ahnafshahriar888@gmail.com";
 function fmtDate(v){const d=new Date(v);return isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
-function updateProLine(){const el=document.getElementById("proStatusLine");if(!el||!db)return;
+function planSourceLabel(src){const bn=LANG==="bn";
+ return src==="paid"?(bn?"টাকা দিয়ে কেনা (bKash যাচাই করা)":"Paid (bKash verified)")
+ :src==="claim"?(bn?"অফার claim করে পাওয়া":"Claimed from offer")
+ :src==="gift"?(bn?"উপহার হিসেবে দেওয়া":"Gifted by creator"):""}
+function renderSubBanner(){const el=document.getElementById("subBanner");if(!el||!db)return;
+ const bn=LANG==="bn",creator=session&&session.toLowerCase()===CREATOR_EMAIL;
+ const paid=db.plan==="plus"||db.plan==="pro";
+ if(!paid||creator){el.className="hidden";el.innerHTML="";return}
+ const exp=db.proExpiry?parseExpiry(db.proExpiry):null;
+ const src=planSourceLabel(db.planSource);
+ const srcHtml=src?'<span class="subSrc">'+src+"</span>":"";
+ if(!exp){el.className="";el.innerHTML='<span class="subPlan">'+tierLabel(db.plan)+'</span><span class="subLeft">'
+  +(bn?"আজীবন মেয়াদ":"Lifetime")+"</span>"+srcHtml;return}
+ const ms=exp-new Date();
+ if(ms<=0){el.className="hidden";el.innerHTML="";return}
+ const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
+ const left=(d||h||m)?(bn?fmtNum(d)+" দিন "+fmtNum(h)+" ঘণ্টা "+fmtNum(m)+" মিনিট বাকি"
+   :d+" days "+h+" hours "+m+" minutes left"):(bn?"১ মিনিটের কম বাকি":"Less than 1 minute left");
+ const exact=exp.toLocaleString(bn?"bn-BD":"en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit"});
+ el.className=ms<=3*86400000?"urgent":"";
+ el.innerHTML='<span class="subPlan">'+tierLabel(db.plan)+'</span><span class="subLeft">'
+  +(bn?"মেয়াদ বাকি: ":"Time left: ")+left+'</span><span class="sub">'
+  +(bn?"শেষ হবে: ":"Expires: ")+exact+"</span>"+srcHtml}
+setInterval(()=>{if(!document.hidden)renderSubBanner()},30000);
+function updateProLine(){renderSubBanner();const el=document.getElementById("proStatusLine");if(!el||!db)return;
  if(session&&session.toLowerCase()===CREATOR_EMAIL)el.textContent=" Pro active (Creator) — AI 150/day, Rapid Test no daily limit";
  else if(db.plan==="pro"||db.plan==="plus"){const t=tierLabel(db.plan);
   el.textContent=(db.plan==="pro"?" ":" ")+t+" active"+(db.proExpiry?" until "+fmtDate(db.proExpiry):"")+
@@ -1566,7 +1598,7 @@ function applyProStatus(st){
  if(st&&st.ok===true&&typeof st.points==="number"&&st.points>db.xp){
   db.xp=st.points;save();if(typeof render==="function")render();
   if(typeof updateGiftUI==="function")updateGiftUI()}
- if(session.toLowerCase()===CREATOR_EMAIL){db.plan="pro";delete db.proExpiry}
+ if(session.toLowerCase()===CREATOR_EMAIL){db.plan="pro";delete db.proExpiry;delete db.planSource}
  else{
   /* Grace: a failed/malformed status reply must NEVER downgrade a paid user.
      Only an explicit ok:true reply from the registry changes the plan. */
@@ -1575,8 +1607,14 @@ function applyProStatus(st){
   const tier=/pending|deleted/.test(raw)?"free":/plus/.test(raw)?"plus":/pro/.test(raw)?"pro":"free";
   const exp=parseExpiry(st.expiry);
   if(tier!=="free"&&(!st.expiry||!exp||exp>new Date())){db.plan=tier;
-   if(st.expiry)db.proExpiry=st.expiry;else delete db.proExpiry}
-  else{db.plan="free";delete db.proExpiry}}
+   if(st.expiry)db.proExpiry=st.expiry;else delete db.proExpiry;
+   const src=String(st.source||st.planSource||st.subscriptionSource||"").toLowerCase();
+   if(/paid|bkash|purchase/.test(src))db.planSource="paid";
+   else if(/claim|offer|referral/.test(src))db.planSource="claim";
+   else if(/gift|creator|setpro|admin/.test(src))db.planSource="gift";
+   else if(tier==="plus"&&db.claimOffers&&(db.claimOffers.claimed||[]).length)db.planSource="claim";
+   else delete db.planSource}
+  else{db.plan="free";delete db.proExpiry;delete db.planSource}}
  save();updateProLine()}
 let _proCheckAt=0;
 function checkProStatus(force){if(force===undefined)force=true;
@@ -1604,7 +1642,7 @@ setInterval(()=>{if(!document.hidden)checkProStatus(false)},60000);
    never wipe real cloud data. Secrets never leave the device. ===== */
 let _cloudDirty=false,_cloudApplying=false,_cloudTimer=null,_cloudBusy=false,_cloudInitFor="",_syncState="",_syncAt=0;
 function cloudStrip(d){const c=JSON.parse(JSON.stringify(d||{}));
- ["sb","plan","proExpiry","proRequest","hash","recovery","adminToken","etAdminToken","geminiKey","apiKey"].forEach(k=>delete c[k]);
+ ["sb","plan","proExpiry","planSource","proRequest","hash","recovery","adminToken","etAdminToken","geminiKey","apiKey"].forEach(k=>delete c[k]);
  return c}
 function cloudIsEmpty(d){if(!d)return true;
  return !(d.xp>0)&&!(d.topics&&d.topics.length)&&!(d.exams&&d.exams.length)&&
@@ -1657,9 +1695,9 @@ async function cloudUpload(keepalive){
   setSyncStatus(r?"needslogin":"needslogin");return false}
  catch(e){setSyncStatus("offline");return false}}
 function cloudApply(row){
- const plan=db?db.plan:"free",exp=db?db.proExpiry:null;
+ const plan=db?db.plan:"free",exp=db?db.proExpiry:null,src=db?db.planSource:null;
  _cloudApplying=true;
- db=normalize(row.data);db.plan=plan||"free";if(exp)db.proExpiry=exp;
+ db=normalize(row.data);db.plan=plan||"free";if(exp)db.proExpiry=exp;if(src)db.planSource=src;
  db.savedAt=Date.parse(row.updated_at||"")||Date.now();
  try{localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){}
  _lastFp=dbFingerprint();_cloudDirty=false;_cloudApplying=false;
@@ -4045,6 +4083,7 @@ window.__notifications={match:matchInstitution,add:addNotif,generate:generate,re
      if(db){db.claimOffers={referrals:state.referrals,claimed:state.claimed.slice()};
       var plan=String(res.plan||"Plus").toLowerCase();
       if(plan==="plus"||plan==="pro")db.plan=plan;
+      db.planSource="claim";
       if(res.expiry)db.proExpiry=res.expiry;
       try{save()}catch(e){}}
      if(typeof updateProLine==="function")updateProLine();
