@@ -1,6 +1,6 @@
 // Exam Preparation Tracker — offline support
 // Network-first for the page (always fresh when online), cache fallback offline.
-const CACHE = "exam-tracker-v60";
+const CACHE = "exam-tracker-v61";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {

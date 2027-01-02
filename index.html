@@ -405,6 +405,7 @@ nav{border-radius:var(--r-card)}nav button,.langSeg button,.segBtns button,.pfTa
 .langSeg,.segBtns{border-radius:var(--r-card);padding:2px}
 .chip,.pointsChip,.dailyToast{border-radius:999px}
 .mcqSetup{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp3);margin-top:var(--sp3)}
+.rapidChapRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.rapidChapRow>button:first-child{flex:1;text-align:left}.rapidTopics{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 4px 16px}
 .mcqField{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm);font-weight:800}
 .mcqField select,.mcqField input{width:100%;min-height:48px}
 .mcqField.wide{grid-column:1/-1}
@@ -1091,8 +1092,7 @@ button{max-height:56px}
     <label class="mcqField wide">Subject<select id="rapidSubject" aria-label="Subject"></select></label>
     <label class="mcqField wide">Paper<select id="rapidPaper" aria-label="Paper">
      <option value="1">1st Paper</option><option value="2">2nd Paper</option><option value="">Both papers</option></select></label>
-    <label class="mcqField wide">Chapter (optional)<input id="rapidChapter" placeholder="Chapter (optional)"></label>
-    <label class="mcqField wide">Topic (optional)<input id="rapidTopic" placeholder="Topic (optional)"></label>
+    <div class="mcqField wide"><span>Chapter</span><div id="rapidChapters"><p class="sub">Loading chapters…</p></div></div>
    </div>
    <p class="sub" id="rapidLeft" role="status"></p>
    <button id="rapidStart" class="primary" type="button">Start Rapid Test</button>
@@ -2767,22 +2767,28 @@ async function fetchMcqs(topic,n){
  throw lastErr||new Error("MCQ failed")}
 
 // --- MCQ question bank (HSC MCQ Bank sheet via registry server) ---
+const BANK_SUBJECT_MAP={"Civics & Good Governance":"Civics","Civics":"Civics","Higher Mathematics":"Higher Math","Finance, Banking & Insurance":"Finance","Business Organization & Management":"Business Organization","Islamic History & Culture":"Islamic History","Bangla":"Bangla","English":"English","ICT":"ICT"};
+function bankSubject(sub){return BANK_SUBJECT_MAP[sub]||sub||""}
 const MCQ_BANK_CACHE_KEY="etMcqBankCache";
-async function fetchBankMcqs(subject,topic,n,paper,noCache){
+async function fetchBankMcqs(subject,topic,n,paper,noCache,chapter){
  const key=subject+"|"+topic+"|"+n+"|"+(paper||"");
  try{const c=safeParse(localStorage.getItem(MCQ_BANK_CACHE_KEY),{});
   if(!noCache&&c.key===key&&Date.now()-c.t<6*3600*1000&&Array.isArray(c.qs))return c.qs}catch(e){}
- const url=REGISTRY_URL+"?action=mcq&subject="+encodeURIComponent(subject||"")+
-  "&topic="+encodeURIComponent(topic||"")+"&paper="+encodeURIComponent(paper||"")+"&count="+n+(noCache?"&random="+Date.now():"");
+ const url=REGISTRY_URL+"?action=mcq&subject="+encodeURIComponent(bankSubject(subject))+
+  "&topic="+encodeURIComponent(topic||"")+"&paper="+encodeURIComponent(paper||"")+"&chapter="+encodeURIComponent(chapter||"")+"&count="+n+(noCache?"&random="+Date.now():"");
  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);
  try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(timer);
   const d=await r.json();
   if(d&&d.ok&&Array.isArray(d.questions)){
-   const qs=d.questions.filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length===4&&
-    Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4)
-    .map(q=>({q:q.q,options:q.options,answer:q.answer,why:q.why||"",
-     source:[q.board,q.year].filter(Boolean).join(" "),
-     chapter:q.chapter||"",bankTopic:q.topic||""}));
+   const qs=d.questions.map(q=>{if(!q)return null;
+     const opts=Array.isArray(q.options)?q.options:(Array.isArray(q.options_list)?q.options_list:
+       (q.options&&typeof q.options==="object"?[q.options.a,q.options.b,q.options.c,q.options.d]:[]));
+     let ans=Number.isInteger(q.answer)?q.answer:"abcd".indexOf(String(q.correct||q.correct_option||"").trim().toLowerCase());
+     return{q:q.q||q.question||"",options:opts,answer:ans,why:q.why||q.explanation||"",
+      source:[q.board,q.year].filter(Boolean).join(" "),
+      chapter:q.chapter||q.chapter_name||"",chapterNo:q.chapter_no||"",bankTopic:q.topic||""}})
+    .filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length===4&&q.options.every(o=>o)&&
+     Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4);
    if(!noCache)try{localStorage.setItem(MCQ_BANK_CACHE_KEY,JSON.stringify({key,t:Date.now(),qs}))}catch(e){}
    return qs}
  }catch(e){clearTimeout(timer)}
@@ -2864,7 +2870,46 @@ function rapidLeftText(){const el=document.getElementById("rapidLeft");if(!el)re
   :(bn?"আজ আর "+left+"টা Rapid Test প্রশ্ন বাকি ("+tierLabel(tierOf())+" plan)":left+" Rapid Test questions left today ("+tierLabel(tierOf())+" plan)")}
 function shuffleOpts(q){const idx=[0,1,2,3].sort(()=>Math.random()-0.5);
  return{...q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
-function rapidOpen(){fillSubjectSelect(document.getElementById("rapidSubject"),allSubjects());rapidLeftText()}
+window._rapidSel={chapter:"",topic:""};
+function rapidSubjects(){return (db&&Array.isArray(db.subjects))?db.subjects:[]}
+function rapidOpen(){const subs=rapidSubjects(),sel=document.getElementById("rapidSubject");
+ fillSubjectSelect(sel,subs);rapidLeftText();
+ const box=document.getElementById("rapidChapters");
+ if(!subs.length){if(box)box.innerHTML='<p class="sub">'+(LANG==="bn"?"আগে Profile-এ তোমার subject বেছে নাও।":"Choose your subjects in Profile first.")+'</p>';return}
+ if(sel&&!sel.dataset.wired){sel.dataset.wired=1;sel.onchange=()=>{window._rapidSel={chapter:"",topic:""};rapidChapters()};
+  document.getElementById("rapidPaper").onchange=()=>{window._rapidSel={chapter:"",topic:""};rapidChapters()}}
+ rapidChapters()}
+async function rapidChapters(){const box=document.getElementById("rapidChapters");if(!box)return;
+ const bn=LANG==="bn",subject=(document.getElementById("rapidSubject")||{}).value||"",
+  paper=(document.getElementById("rapidPaper")||{}).value||"";
+ box.innerHTML='<p class="sub">'+(bn?"Chapter লোড হচ্ছে…":"Loading chapters…")+'</p>';
+ let chapters={};
+ try{const r=await fetch(REGISTRY_URL+"?action=subjects&subject="+encodeURIComponent(bankSubject(subject))+"&paper="+encodeURIComponent(paper));
+  const d=await r.json();const row=d&&d.subjects&&d.subjects[0];if(row)chapters=row.chapters||{}}catch(e){}
+ const keys=Object.keys(chapters).sort((a,b)=>(Number(a)||0)-(Number(b)||0));
+ if(!keys.length){box.innerHTML='<p class="sub">'+(bn?"এই subject/paper-এ এখনো প্রশ্ন যোগ হয়নি। Sheet update হলেই chapter এখানে আসবে।":"No questions for this subject/paper yet. Chapters appear here when the sheet updates.")+'</p>';return}
+ const sel=window._rapidSel;
+ box.innerHTML='<div class="rapidChapRow"><button type="button" class="'+(!sel.chapter?"primary":"")+'" onclick="pickRapidChapter(\'\')">'+(bn?"সব chapter":"All chapters")+'</button></div>'+
+  keys.map(k=>'<div class="rapidChapRow"><button type="button" class="'+(sel.chapter===k&&!sel.topic?"primary":"")+'" onclick="pickRapidChapter('+jsq(k)+')">'+(bn?"অধ্যায় ":"Chapter ")+esc(k)+' <span class="sub">('+chapters[k]+')</span></button>'+
+   '<button type="button" aria-label="Topics" aria-expanded="false" onclick="toggleRapidTopics(this,'+jsq(k)+')">▾</button>'+
+   '<div class="rapidTopics hidden" id="rapidTopics'+esc(k)+'"></div></div>').join("")}
+function pickRapidChapter(k){window._rapidSel={chapter:k||"",topic:""};rapidChapters()}
+async function toggleRapidTopics(btn,k){const host=document.getElementById("rapidTopics"+k);if(!host)return;
+ const open=!host.classList.contains("hidden");
+ document.querySelectorAll(".rapidTopics").forEach(x=>x.classList.add("hidden"));
+ if(open){btn.setAttribute("aria-expanded","false");return}
+ host.classList.remove("hidden");btn.setAttribute("aria-expanded","true");
+ if(host.dataset.loaded)return;
+ host.innerHTML='<p class="sub">'+(LANG==="bn"?"Topic লোড হচ্ছে…":"Loading topics…")+'</p>';
+ const subject=(document.getElementById("rapidSubject")||{}).value||"",
+  paper=(document.getElementById("rapidPaper")||{}).value||"";
+ let topics=[];
+ try{const qs=await fetchBankMcqs(subject,"",100,paper,true,k);
+  topics=[...new Set(qs.map(q=>q.bankTopic).filter(Boolean))]}catch(e){}
+ host.dataset.loaded=1;
+ host.innerHTML=topics.length?topics.map(t=>'<button type="button" class="'+(window._rapidSel.topic===t?"primary":"")+'" onclick="pickRapidTopic('+jsq(k)+','+jsq(t)+')">'+esc(t)+'</button>').join(" ")
+  :'<p class="sub">'+(LANG==="bn"?"এই chapter-এ আলাদা topic পাওয়া যায়নি।":"No separate topics found in this chapter.")+'</p>'}
+function pickRapidTopic(k,t){window._rapidSel={chapter:k,topic:t};rapidChapters()}
 function rapidRender(){const r=window._rapid,box=document.getElementById("rapidBox");if(!r||!box)return;
  const bn=LANG==="bn",q=r.qs[r.i];
  if(!q){ // finished -> result + wrong review
@@ -2932,7 +2977,7 @@ async function startRapid(){const bn=LANG==="bn",box=document.getElementById("ra
  const btn=document.getElementById("rapidStart");btn.disabled=true;
  box.innerHTML='<p class="sub">'+(bn?"প্রশ্ন আনা হচ্ছে…":"Loading questions…")+"</p>";
  let qs=[];
- try{qs=await fetchBankMcqs(subject,[(document.getElementById("rapidChapter")||{}).value||"",(document.getElementById("rapidTopic")||{}).value||""].filter(Boolean).join(" "),n,paper,true)}catch(e){}
+ try{qs=await fetchBankMcqs(subject,window._rapidSel.topic||"",n,paper,true,window._rapidSel.chapter||"")}catch(e){}
  btn.disabled=false;
  if(!qs.length){box.innerHTML='<p class="sub">'+(bn?"এই subject/paper-এ এখনো প্রশ্ন bank-এ যোগ হয়নি। অন্য subject বেছে নাও — sheet update হলেই এখানে অটোমেটিক আসবে।":"No questions in the bank for this subject/paper yet. Choose another subject — new questions appear here automatically when the sheet updates.")+"</p>";return}
  qs=qs.slice(0,n).map(shuffleOpts);
