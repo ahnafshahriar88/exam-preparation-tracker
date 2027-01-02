@@ -819,6 +819,7 @@ button{max-height:56px}
    <div class="sub" id="syncLine" role="status"></div></div>
   <div class="quickTiles" aria-label="Quick actions">
    <button type="button" class="tileBtn" data-go="#study-hub" data-icon="mcq"><span>MCQ Practice</span></button>
+   <button type="button" class="tileBtn" data-go="#rapid-test" data-icon="mcq"><span>Rapid Test</span></button>
    <button type="button" class="tileBtn" data-go="#ai" data-icon="spark"><span>Ask AI</span></button>
    <button type="button" class="tileBtn" data-go="#topics" data-icon="book"><span>Topics</span></button>
    <button type="button" class="tileBtn" data-go="#exams" data-icon="calendar"><span>Exams</span></button>
@@ -944,13 +945,13 @@ button{max-height:56px}
   <div class="pfPanel hidden" id="pfPanel-subscription">
   <div class="card"><b>Subscription</b><p class="sub" id="subCurrentLine"></p></div>
   <div class="card" id="plans"><b>Plans</b><div class="row" style="align-items:stretch">
-   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>All subjects &amp; topics tracking</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: <b>10/day</b></li><li>MCQ Practice: <b>25 questions/day</b></li><li>AI Note Maker: <b>2 notes/day</b></li><li>Weekly stats &amp; basic report card</li><li>Revision, past papers &amp; college notices</li><li>Focus timer, relaxation &amp; leaderboard</li></ul><b>Free forever</b></div>
-   <div class="plan plus"><b><span class="tierBadge plus" title="Plus" aria-label="Plus">P+</span> Plus</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>50/day</b></li><li>MCQ Practice: <b>100 questions/day</b></li><li>AI Note Maker: <b>20 notes/day</b></li><li>Everything in Free</li><li>Premium weekly report card</li><li>Advanced stats &amp; weak-topic analysis</li></ul>
+   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>All subjects &amp; topics tracking</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: <b>10/day</b></li><li>MCQ Practice: <b>25 questions/day</b></li><li>Rapid Test: <b>15 questions/day</b></li><li>AI Note Maker: <b>2 notes/day</b></li><li>Weekly stats &amp; basic report card</li><li>Revision, past papers &amp; college notices</li><li>Focus timer, relaxation &amp; leaderboard</li></ul><b>Free forever</b></div>
+   <div class="plan plus"><b><span class="tierBadge plus" title="Plus" aria-label="Plus">P+</span> Plus</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>50/day</b></li><li>MCQ Practice: <b>100 questions/day</b></li><li>Rapid Test: <b>50 questions/day</b></li><li>AI Note Maker: <b>20 notes/day</b></li><li>Everything in Free</li><li>Premium weekly report card</li><li>Advanced stats &amp; weak-topic analysis</li></ul>
    <div class="row"><select id="plusDur" aria-label="Plus duration">
     <option value="1">1 month — Tk 49</option><option value="3">3 months — Tk 129</option>
     <option value="6">6 months — Tk 239</option><option value="12">12 months — Tk 399</option></select></div>
    <b id="plusPrice">Tk 49 / 1 month</b><div class="row"><button id="plusBtn" class="primary">Get Plus</button></div></div>
-   <div class="plan pro"><b><span class="tierBadge pro" title="Pro" aria-label="Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18h18l-1.6-9.2-4.9 3.9L12 5l-2.5 7.7-4.9-3.9L3 18zm0 2h18v2H3v-2z"/></svg>P</span> Pro</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>150/day</b></li><li>MCQ Practice: <b>300 questions/day</b></li><li>AI Note Maker: <b>60 notes/day</b></li><li>Everything in Plus</li><li>Advanced stats &amp; weak-topic analysis</li><li>Premium weekly report card</li><li>Priority feature requests</li></ul>
+   <div class="plan pro"><b><span class="tierBadge pro" title="Pro" aria-label="Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18h18l-1.6-9.2-4.9 3.9L12 5l-2.5 7.7-4.9-3.9L3 18zm0 2h18v2H3v-2z"/></svg>P</span> Pro</b><ul class="sub" style="line-height:1.8"><li>AI Coach + Ask AI: <b>150/day</b></li><li>MCQ Practice: <b>300 questions/day</b></li><li>Rapid Test: <b>no daily limit</b></li><li>AI Note Maker: <b>60 notes/day</b></li><li>Everything in Plus</li><li>Advanced stats &amp; weak-topic analysis</li><li>Premium weekly report card</li><li>Priority feature requests</li></ul>
    <div class="row"><select id="proDur" aria-label="Pro duration">
     <option value="1">1 month — Tk 99</option><option value="3">3 months — Tk 269</option>
     <option value="6">6 months — Tk 499</option><option value="12">12 months — Tk 899</option></select></div>
@@ -1029,6 +1030,9 @@ button{max-height:56px}
 
   <div class="card proCard hubWeek"><b>Your Week in Numbers</b> <span class="chip">FREE</span><canvas id="weekChart" width="640" height="220" style="width:100%"></canvas>
    <p class="sub" id="weekStats"></p></div>
+  <div class="card hubRapid"><b>Rapid Test</b>
+   <p class="sub">15 random questions from the question bank. Correct +1 point, wrong -0.5. Free 15/day, Plus 50/day, Pro no daily limit.</p>
+   <button type="button" class="primary" onclick="location.hash='#rapid-test'">Start Rapid Test</button></div>
   <div class="card hubMcq"><b>MCQ Practice</b>
    <p class="sub">Choose a subject and topic. AI will make board-style questions for you. After you answer, the correct answer and explanation will show.</p>
    <div class="mcqSetup">
@@ -1078,6 +1082,23 @@ button{max-height:56px}
    <div class="row"><input id="bkashTrx" placeholder="bKash Transaction ID"><button id="bkashBtn" class="primary">Submit</button></div>
    <p class="sub" id="bkashMsg"></p></div>
  </section>
+ <section class="page" id="page-rapid-test">
+  <div class="row"><button type="button" onclick="location.hash='#home'">Back to Home</button></div>
+  <h2>Rapid Test</h2>
+  <div class="card" id="rapidSetup">
+   <p class="sub" id="rapidIntro">15 random questions from the question bank — no AI-made questions. Correct answer +1 point, wrong answer -0.5 point.</p>
+   <div class="mcqSetup">
+    <label class="mcqField wide">Subject<select id="rapidSubject" aria-label="Subject"></select></label>
+    <label class="mcqField wide">Paper<select id="rapidPaper" aria-label="Paper">
+     <option value="1">1st Paper</option><option value="2">2nd Paper</option><option value="">Both papers</option></select></label>
+    <label class="mcqField wide">Chapter (optional)<input id="rapidChapter" placeholder="Chapter (optional)"></label>
+    <label class="mcqField wide">Topic (optional)<input id="rapidTopic" placeholder="Topic (optional)"></label>
+   </div>
+   <p class="sub" id="rapidLeft" role="status"></p>
+   <button id="rapidStart" class="primary" type="button">Start Rapid Test</button>
+  </div>
+  <div id="rapidBox" style="margin-top:var(--sp3)"></div>
+ </section>
  <section class="page" id="page-leaderboard">
   <div class="row"><button id="leaderBack" type="button">Back to Home</button></div>
   <h2>Leaderboard</h2>
@@ -1091,6 +1112,7 @@ button{max-height:56px}
     <div class="guideRow"><span>Open the app every day (automatic)</span><span class="guidePts">+20</span></div>
     <div class="guideRow"><span>Finish one topic stage</span><span class="guidePts">+10</span></div>
     <div class="guideRow"><span>Each correct MCQ answer</span><span class="guidePts">+10</span></div>
+    <div class="guideRow"><span>Rapid Test correct / wrong</span><span class="guidePts">+1 / -0.5</span></div>
     <div class="guideRow"><span>Finish a revision on time</span><span class="guidePts">+15</span></div>
     <div class="guideRow"><span>Finish one past paper year</span><span class="guidePts">+20</span></div>
     <div class="guideRow"><span>Complete today's quest</span><span class="guidePts">+30</span></div>
@@ -2451,7 +2473,7 @@ function beep(freq,dur=0.12,type="sine",vol=0.06){if(!soundOn)return;
  const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;
  g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
  o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
-const sndPop=()=>beep(620,.08,"sine",.05),sndGood=()=>{beep(660,.12);setTimeout(()=>beep(880,.16),90)},
+const sndPop=()=>beep(620,.08,"sine",.05),sndGood=()=>{beep(660,.12);setTimeout(()=>beep(880,.16),90)},sndWrong=()=>{beep(220,.18,"sawtooth",.05);setTimeout(()=>beep(160,.22,"sawtooth",.05),120)},
 sndWin=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.07),i*110))};
 soundBtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem("etSound",soundOn?"on":"off");
  window.__setSoundIcon&&window.__setSoundIcon(soundOn);if(soundOn)sndPop()};
@@ -2746,12 +2768,12 @@ async function fetchMcqs(topic,n){
 
 // --- MCQ question bank (HSC MCQ Bank sheet via registry server) ---
 const MCQ_BANK_CACHE_KEY="etMcqBankCache";
-async function fetchBankMcqs(subject,topic,n){
- const key=subject+"|"+topic+"|"+n;
+async function fetchBankMcqs(subject,topic,n,paper,noCache){
+ const key=subject+"|"+topic+"|"+n+"|"+(paper||"");
  try{const c=safeParse(localStorage.getItem(MCQ_BANK_CACHE_KEY),{});
-  if(c.key===key&&Date.now()-c.t<6*3600*1000&&Array.isArray(c.qs))return c.qs}catch(e){}
+  if(!noCache&&c.key===key&&Date.now()-c.t<6*3600*1000&&Array.isArray(c.qs))return c.qs}catch(e){}
  const url=REGISTRY_URL+"?action=mcq&subject="+encodeURIComponent(subject||"")+
-  "&topic="+encodeURIComponent(topic||"")+"&count="+n;
+  "&topic="+encodeURIComponent(topic||"")+"&paper="+encodeURIComponent(paper||"")+"&count="+n+(noCache?"&random="+Date.now():"");
  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);
  try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(timer);
   const d=await r.json();
@@ -2761,7 +2783,7 @@ async function fetchBankMcqs(subject,topic,n){
     .map(q=>({q:q.q,options:q.options,answer:q.answer,why:q.why||"",
      source:[q.board,q.year].filter(Boolean).join(" "),
      chapter:q.chapter||"",bankTopic:q.topic||""}));
-   try{localStorage.setItem(MCQ_BANK_CACHE_KEY,JSON.stringify({key,t:Date.now(),qs}))}catch(e){}
+   if(!noCache)try{localStorage.setItem(MCQ_BANK_CACHE_KEY,JSON.stringify({key,t:Date.now(),qs}))}catch(e){}
    return qs}
  }catch(e){clearTimeout(timer)}
  return []}
@@ -2830,6 +2852,98 @@ function answerMcq(btn,i,j){const m=window._mcq;if(!m||!m.qs[i])return;
  const pm=document.getElementById("mcqProgressMeta");
  if(pm)pm.textContent=m.answered+"/"+m.total+" "+(LANG==="bn"?"উত্তর দিয়েছ":"answered");
  if(m.answered===m.total)finishMcq(false)}
+
+// --- Rapid Test: 15 random bank questions, +1 / -0.5 points ---
+const RAPID_LIMITS={free:15,plus:50,pro:Infinity};
+function rapidQuota(){const q=safeParse(localStorage.getItem("etRapidQuota:"+session),{});
+ return q.date===today()?q:{date:today(),count:0}}
+function rapidLeft(){const lim=RAPID_LIMITS[tierOf()];return lim===Infinity?Infinity:Math.max(0,lim-rapidQuota().count)}
+function rapidLeftText(){const el=document.getElementById("rapidLeft");if(!el)return;
+ const bn=LANG==="bn",left=rapidLeft();
+ el.textContent=left===Infinity?(bn?"আজ Rapid Test no daily limit (Pro)":"Rapid Test no daily limit today (Pro)")
+  :(bn?"আজ আর "+left+"টা Rapid Test প্রশ্ন বাকি ("+tierLabel(tierOf())+" plan)":left+" Rapid Test questions left today ("+tierLabel(tierOf())+" plan)")}
+function shuffleOpts(q){const idx=[0,1,2,3].sort(()=>Math.random()-0.5);
+ return{...q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
+function rapidOpen(){fillSubjectSelect(document.getElementById("rapidSubject"),allSubjects());rapidLeftText()}
+function rapidRender(){const r=window._rapid,box=document.getElementById("rapidBox");if(!r||!box)return;
+ const bn=LANG==="bn",q=r.qs[r.i];
+ if(!q){ // finished -> result + wrong review
+  const wrong=r.review?[]:r.qs.filter(x=>x.picked!==x.answer);
+  const total=r.total||r.qs.length,acc=total?Math.round(r.correct/total*100):0;
+  const avgT=r.times.length?Math.round(r.times.reduce((a,b)=>a+b,0)/r.times.length/100)/10:0;
+  box.innerHTML='<div class="card"><b>'+(bn?"Rapid Test শেষ":"Rapid Test finished")+'</b><p class="sub">'+
+   (bn?"সঠিক ":"Correct ")+r.correct+"/"+total+" ("+acc+"%) · "+(bn?"পয়েন্ট ":"Points ")+
+   (r.pts>0?"+":"")+r.pts.toFixed(2)+" · Combo x"+r.bestCombo+" · "+(bn?"গড় সময় ":"Avg time ")+avgT+"s</p>"+
+   (r.review?'<p class="sub">'+(bn?"Review শেষ — সব ভুল এখন সঠিক করেছ।":"Review done — every wrong answer is now correct.")+"</p>":"")+
+   (wrong.length?'<b>'+(bn?"ভুলগুলো আবার দেখো":"Review your wrong answers")+'</b>'+wrong.map((x,k)=>
+     '<div class="card"><b>'+esc(x.q)+'</b><div class="sub">'+(bn?"তোমার উত্তর: ":"Your answer: ")+
+     esc(x.options[x.picked]||"")+"<br>"+(bn?"সঠিক উত্তর: ":"Correct answer: ")+"<b>"+esc(x.options[x.answer])+"</b>"+
+     (x.why?"<br>"+esc(x.why):"")+(x.source?"<br>"+esc(x.source):"")+"</div></div>").join("")
+    :'<p class="sub">'+(bn?"সব সঠিক!":"All correct!")+"</p>")+
+   (wrong.length?'<div class="row"><button type="button" class="primary" onclick="reviewRapid()">'+(bn?"ভুলগুলো আবার practice করো":"Practice wrong ones again")+"</button></div>":"")+
+   '<div class="row"><button type="button" class="primary" onclick="document.getElementById(\'rapidStart\').click()">'+
+   (bn?"আরেকটা Rapid Test":"Another Rapid Test")+"</button></div></div>";
+  rapidLeftText();return}
+ const avg=r.times.length?Math.round(r.times.reduce((a,b)=>a+b,0)/r.times.length/100)/10:0;
+ box.innerHTML='<div class="card"><div class="bar"><i style="width:'+Math.round(r.i/r.qs.length*100)+'%"></i></div><div class="mcqTestMeta"><span>'+(r.review?(bn?"Review ":"Review "):"")+(r.i+1)+"/"+r.qs.length+
+  '</span><span>Combo x'+r.combo+'</span><span>'+(bn?"পয়েন্ট ":"Points ")+(r.pts>0?"+":"")+r.pts.toFixed(2)+'</span>'+(avg?'<span>'+(bn?"গড় ":"Avg ")+avg+'s</span>':"")+
+  '<button type="button" id="rapidMark" onclick="markRapid()">'+(q.marked?"Marked":"Mark")+'</button></div>'+
+  '<b style="font-size:var(--fs-md)">'+esc(q.q)+"</b>"+
+  (q.source?'<div class="sub">'+esc(q.source)+(q.chapter?" · "+esc(q.chapter):"")+"</div>":"")+
+  '<div id="rapidOpts">'+q.options.map((o,j)=>
+   '<button type="button" class="mcqOpt" onclick="answerRapid(this,'+j+')">'+"ABCD"[j]+". "+esc(o)+"</button>").join("")+"</div>"+
+  '<div class="mcqWhy hidden" id="rapidWhy"></div>'+
+  '<div class="row" style="margin-top:var(--sp3)"><button type="button" class="primary" id="rapidNext" disabled onclick="nextRapid()">'+
+  (r.i+1>=r.qs.length?(bn?"Result দেখো":"See result"):(bn?"পরের প্রশ্ন":"Next question"))+"</button></div></div>"}
+function answerRapid(btn,j){const r=window._rapid;if(!r)return;const q=r.qs[r.i];
+ if(!q||q.picked!==undefined)return;q.picked=j;
+ const opts=[...document.querySelectorAll("#rapidOpts .mcqOpt")];
+ opts.forEach((o,k)=>{o.disabled=true;
+  if(k===q.answer){o.classList.add("correct");o.textContent="✓ "+o.textContent}
+  else if(k===j){o.classList.add("wrong");o.textContent="✗ "+o.textContent}});
+ const ok=j===q.answer,bn=LANG==="bn";
+ r.times.push(Date.now()-(r.qStart||Date.now()));
+ if(ok){r.combo++;r.bestCombo=Math.max(r.bestCombo,r.combo)}else r.combo=0;
+ if(r.review){if(ok)sndGood();else sndWrong()}
+ else if(ok){r.correct++;r.pts+=1;db.xp+=1;sndGood()}else{r.pts-=0.5;db.xp-=0.5;sndWrong()}
+ save();
+ const why=document.getElementById("rapidWhy");
+ if(why){why.classList.remove("hidden");
+  why.innerHTML='<div style="padding:10px;border-radius:12px;background:'+(ok?"#14532d":"#7f1d1d")+';color:#fff;font-weight:800">'+
+   (ok?"✓ "+(bn?"সঠিক! +1.00":"Correct! +1.00"):"✗ "+(bn?"ভুল। -0.50 · সঠিক: ":"Wrong. -0.50 · Correct: ")+esc(q.options[q.answer]))+"</div>"+
+   (q.why?'<details style="margin-top:8px"><summary>'+(bn?"ব্যাখ্যা":"Explanation")+'</summary><span class="sub">'+esc(q.why)+"</span></details>":"")}
+ const nx=document.getElementById("rapidNext");if(nx)nx.disabled=false}
+function markRapid(){const r=window._rapid;if(!r)return;const q=r.qs[r.i];q.marked=!q.marked;
+ const b=document.getElementById("rapidMark");if(b)b.textContent=q.marked?"Marked":"Mark"}
+function nextRapid(){const r=window._rapid;if(!r)return;const q=r.qs[r.i];
+ if(r.review&&q&&q.picked!==q.answer){const again=shuffleOpts({...q});delete again.picked;r.qs.push(again)}
+ r.i++;r.qStart=Date.now();rapidRender()}
+function reviewRapid(){const r=window._rapid;if(!r)return;
+ const wrong=r.qs.filter(x=>x.picked!==x.answer).map(x=>{const y=shuffleOpts({...x});delete y.picked;return y});
+ if(!wrong.length)return;
+ window._rapid={qs:wrong,i:0,correct:r.correct,pts:r.pts,combo:0,bestCombo:r.bestCombo,times:r.times,qStart:Date.now(),review:true,total:r.qs.length};
+ rapidRender()}
+async function startRapid(){const bn=LANG==="bn",box=document.getElementById("rapidBox");
+ const subject=(document.getElementById("rapidSubject")||{}).value||"";
+ const paper=(document.getElementById("rapidPaper")||{}).value||"";
+ const left=rapidLeft();
+ if(left<=0){box.innerHTML='<p class="sub">'+(bn?"আজকের Rapid Test limit শেষ। Plus-এ দিনে ৫০টা, Pro-তে limit নেই — অথবা কাল আবার এসো।":"Today's Rapid Test limit is finished. Plus gives 50/day, Pro no daily limit — or come back tomorrow.")+"</p>";rapidLeftText();return}
+ const n=Math.min(15,left===Infinity?15:left);
+ const btn=document.getElementById("rapidStart");btn.disabled=true;
+ box.innerHTML='<p class="sub">'+(bn?"প্রশ্ন আনা হচ্ছে…":"Loading questions…")+"</p>";
+ let qs=[];
+ try{qs=await fetchBankMcqs(subject,[(document.getElementById("rapidChapter")||{}).value||"",(document.getElementById("rapidTopic")||{}).value||""].filter(Boolean).join(" "),n,paper,true)}catch(e){}
+ btn.disabled=false;
+ if(!qs.length){box.innerHTML='<p class="sub">'+(bn?"এই subject/paper-এ এখনো প্রশ্ন bank-এ যোগ হয়নি। অন্য subject বেছে নাও — sheet update হলেই এখানে অটোমেটিক আসবে।":"No questions in the bank for this subject/paper yet. Choose another subject — new questions appear here automatically when the sheet updates.")+"</p>";return}
+ qs=qs.slice(0,n).map(shuffleOpts);
+ const quota=rapidQuota();quota.count+=qs.length;
+ localStorage.setItem("etRapidQuota:"+session,JSON.stringify(quota));
+ window._rapid={qs,i:0,correct:0,pts:0,combo:0,bestCombo:0,times:[],qStart:Date.now(),review:false};
+ rapidLeftText();rapidRender();
+ if(box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"start"})}
+const _rapidStart=document.getElementById("rapidStart");
+if(_rapidStart)_rapidStart.onclick=startRapid;
+window.__rapid={open:rapidOpen,start:startRapid,left:rapidLeft,limits:RAPID_LIMITS,shuffle:shuffleOpts};
 function noteQuota(){const q=safeParse(localStorage.getItem("etNoteQuota:"+session),{});
  return q.date===today()?q:{date:today(),count:0}}
 function noteLeft(){return Math.max(0,NOTE_LIMITS[tierOf()]-noteQuota().count)}
@@ -3260,9 +3374,9 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){
    Referral links (#home?ref=CODE) store the code for signup. ===== */
 (function(){
  const ROUTE_PAGE={home:"home",topics:"topics",exams:"exams",ai:"ai",
-  "study-hub":"more",more:"more",profile:"profile",leaderboard:"leaderboard","claim-offers":"claim-offers"};
+  "study-hub":"more",more:"more",profile:"profile",leaderboard:"leaderboard","claim-offers":"claim-offers","rapid-test":"rapid-test"};
  const PAGE_ROUTE={home:"home",topics:"topics",exams:"exams",ai:"ai",
-  more:"study-hub",profile:"profile",leaderboard:"leaderboard","claim-offers":"claim-offers"};
+  more:"study-hub",profile:"profile",leaderboard:"leaderboard","claim-offers":"claim-offers","rapid-test":"rapid-test"};
  const PF_TABS=["personal","academic","subscription","password","more"];
  function parseHash(){
   const raw=(location.hash||"").replace(/^#/,"");
@@ -3290,6 +3404,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){
   try{localStorage.setItem("etTab",page)}catch(e){}
   if(page==="leaderboard"&&typeof openLeaderboard==="function")openLeaderboard();
   if(page==="claim-offers"&&window.__claimOffers)window.__claimOffers.open();
+  if(page==="rapid-test"&&window.__rapid)window.__rapid.open();
   if(page==="profile"&&PF_TABS.includes(sub)&&window.__pfTabs)
    window.__pfTabs.show(sub);
   window.scrollTo(0,0);
