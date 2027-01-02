@@ -648,7 +648,18 @@ button{max-height:56px}
  .mcqSetup{gap:12px}
  .mcqField{gap:6px}
 }
-</style></head><body>
+</style><style>
+/* v44 notifications */
+#notifBtn{position:relative}
+#notifBadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#b63a0e;color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
+#notifPanel{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;justify-content:flex-end}
+#notifPanel.hidden{display:none}
+.notifBox{background:var(--card,#241a14);color:inherit;width:min(420px,94vw);height:100%;overflow:auto;padding:20px;border-left:1px solid var(--border,#4a3428)}
+.notifItem{padding:14px;border:1px solid var(--border,#4a3428);border-radius:16px;margin:10px 0}
+.notifItem.unread{border-color:#b63a0e}
+.notifItem a{color:inherit}
+</style>
+</head><body>
 
 <div id="wipe"></div>
 <div id="auth">
@@ -705,7 +716,7 @@ button{max-height:56px}
 
 <div id="app" class="hidden"><div class="wrap">
  <div class="row appHeader" style="justify-content:space-between"><h1>Exam Tracker</h1>
- <span class="headerControls"><span id="pointsChip" class="pointsChip" role="status" aria-label="Your points" data-noi18n>0 pts</span><span class="langSeg" role="group" aria-label="Language"><button type="button" data-lang="bn">বাংলা</button><button type="button" data-lang="en">English</button></span> <button id="soundBtn" title="Sound on/off" aria-label="Sound on/off"></button> <button id="themeBtn" title="Theme" aria-label="Theme"></button> <button id="logoutBtn">Log out</button></span></div>
+ <span class="headerControls"><span id="pointsChip" class="pointsChip" role="status" aria-label="Your points" data-noi18n>0 pts</span><span class="langSeg" role="group" aria-label="Language"><button type="button" data-lang="bn">বাংলা</button><button type="button" data-lang="en">English</button></span> <button id="notifBtn" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span id="notifBadge" class="hidden">0</span></button> <button id="soundBtn" title="Sound on/off" aria-label="Sound on/off"></button> <button id="themeBtn" title="Theme" aria-label="Theme"></button> <button id="logoutBtn">Log out</button></span></div>
 
  <section class="page active" id="page-home">
   <div class="card" id="homeProfile" style="margin-top:var(--sp4)"><div class="row" style="margin:0;flex-wrap:nowrap;align-items:center"><img id="avatarImg" class="avatar" alt="Student photo" src="icon.svg" style="width:64px;height:64px;flex:none">
@@ -811,6 +822,7 @@ button{max-height:56px}
    <div class="row"><button id="pfSaveAcad" class="primary">Save my profile</button><span class="sub" id="pfMsgAcad"></span></div></div>
   <div class="card"><b>Student details</b>
    <div class="row"><input id="pfInst" placeholder="School / College / University name"></div>
+   <div class="row"><input id="pfInstWebsite" placeholder="Institution website (auto-filled if found)"></div><p class="sub" id="pfInstWebsiteMsg"></p>
    <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div>
    <p class="sub">Details save automatically as you type.</p></div>
   <div class="card"><b>Select your subjects</b>
@@ -1019,6 +1031,7 @@ This tracker is free for every student — if it helps you, share it with a frie
 <a href="https://github.com/ahnafshahriar88" target="_blank"><button>GitHub profile</button></a>
 <a href="https://examtracker.runs-on.dev" target="_blank"><button>Exam Tracker</button></a>
 <button id="creatorClose">Close</button></div></div></div>
+<div id="notifPanel" class="hidden" role="dialog" aria-modal="true" aria-label="Notifications"><div class="notifBox"><div class="row" style="justify-content:space-between"><h2 id="notifTitle">Notifications</h2><button id="notifClose" type="button">Close</button></div><div class="row"><button id="notifMarkAll" type="button">Mark all read</button></div><div id="notifList"></div></div></div>
 <nav>
  <button data-page="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</button>
  <button data-page="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Topics</button>
@@ -1293,7 +1306,7 @@ function profileRegistryFields(email){
  return{name:(users[email]&&users[email].name)||pf.name||"",
   phone:(users[email]&&users[email].phone)||pf.phone||"",email,
   dob:pf.dob||"",age:profileAge(pf.dob),address:pf.address||"",
-  institution:pf.inst||"",className:pf.cls||"",section:pf.section||"",
+  institution:pf.inst||"",institutionWebsite:pf.instWebsite||"",className:pf.cls||"",section:pf.section||"",
   roll:pf.roll||"",level:pf.level||"",group:pf.group||"",
   subjects:Array.isArray(data.subjects)?data.subjects.join(", "):"",
   goal:pf.goal||"",refCode:refCodeFor(email),
@@ -1548,7 +1561,7 @@ function normalize(d){d={...blank(),...(d&&typeof d==="object"?d:{})};
  d.days=d.days.filter(x=>typeof x==="string");if(typeof d.xp!=="number"||isNaN(d.xp))d.xp=0;
  if(typeof d.dailyPointsDate!=="string")d.dailyPointsDate="";
  if(typeof d.aiBonusPool!=="number"||isNaN(d.aiBonusPool)||d.aiBonusPool<0)d.aiBonusPool=0;
- d.appDownloadBonusClaimed=!!d.appDownloadBonusClaimed;
+ d.appDownloadBonusClaimed=!!d.appDownloadBonusClaimed;if(!Array.isArray(d.notifications))d.notifications=[];d.notifications=d.notifications.filter(n=>n&&n.id&&n.title).slice(0,100);
  if(!["free","plus","pro"].includes(d.plan))d.plan="free";
  if(!d.profile||typeof d.profile!=="object")d.profile={};return d}
 function load(){db=normalize(safeParse(localStorage.getItem("etData:"+session),null));_lastFp=dbFingerprint()}
@@ -3066,6 +3079,122 @@ applyLang();
  nav.addEventListener('click',show);
  window.addEventListener('hashchange',show);
  window.__navAutoHide={update:update,show:show};
+})();
+</script>
+
+<script>
+/* v44: notification inbox + institution website auto-match + college notice poll */
+(function(){
+var COLLEGES=[
+{name:"Notre Dame College, Dhaka",keys:["notre dame college","ndc","নটর ডেম কলেজ"],url:"https://ndc.edu.bd"},
+{name:"Dhaka College",keys:["dhaka college","ঢাকা কলেজ"],url:"https://dhakacollege.edu.bd"},
+{name:"Dhaka City College",keys:["dhaka city college"],url:"https://www.dhakacitycollege.edu.bd"},
+{name:"Viqarunnisa Noon School and College",keys:["viqarunnisa","ভিকারুননিসা"],url:"https://www.vnsc.edu.bd"},
+{name:"Adamjee Cantonment College",keys:["adamjee cantonment college","আদমজী ক্যান্টনমেন্ট"],url:"https://acc.edu.bd"},
+{name:"Rajuk Uttara Model College",keys:["rajuk uttara","rajuk college"],url:"https://rajukcollege.edu.bd"},
+{name:"Dhaka Commerce College",keys:["dhaka commerce college"],url:"https://www.dcc.edu.bd"},
+{name:"Ideal School and College",keys:["ideal school and college","ideal college"],url:"https://www.idealschoolandcollege.edu.bd"},
+{name:"Bir Shreshtha Noor Mohammad Public College",keys:["noor mohammad public college","bir shreshtha noor"],url:"https://www.noormohammadcollege.ac.bd"},
+{name:"Government Bangla College",keys:["government bangla college","govt bangla college","সরকারি বাঙলা কলেজ"],url:"https://www.sarkaribanglacollege.gov.bd"}
+];
+function matchInstitution(name){var n=String(name||"").toLowerCase().trim();if(!n)return null;
+ for(var i=0;i<COLLEGES.length;i++){var c=COLLEGES[i];
+  if(n===c.name.toLowerCase())return c;
+  for(var j=0;j<c.keys.length;j++)if(n.indexOf(c.keys[j])>=0)return c}
+ return null}
+function bn(){return typeof LANG!=="undefined"&&LANG==="bn"}
+function escN(x){return String(x||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ensure(){if(!db)return false;if(!Array.isArray(db.notifications))db.notifications=[];return true}
+function addNotif(id,title,body,link){if(!ensure())return false;
+ if(db.notifications.some(function(n){return n.id===id}))return false;
+ var todayStr=new Date().toISOString().slice(0,10);
+ var genToday=db.notifications.filter(function(n){return n.generated&&String(n.at||"").slice(0,10)===todayStr}).length;
+ if(id.indexOf("notice|")!==0&&genToday>=4)return false;
+ db.notifications.unshift({id:id,title:title,body:body||"",link:link||"",at:new Date().toISOString(),read:false,generated:id.indexOf("notice|")!==0});
+ db.notifications=db.notifications.slice(0,100);persist();renderNotifs();return true}
+function persist(){try{if(session&&db)localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){}
+ try{if(typeof scheduleCloudSync==="function"){db.savedAt=Date.now();scheduleCloudSync()}}catch(e){}}
+function generate(){
+ if(!ensure()||!session||!users[session])return;
+ var d=new Date().toISOString().slice(0,10);
+ addNotif("welcome|"+session,bn()?"Exam Tracker-এ স্বাগতম":"Welcome to Exam Tracker",
+  bn()?"প্রতিদিনের notification এখানে পাবে — পরীক্ষা, revision আর college notice।":"Daily notifications will appear here — exams, revision and college notices.");
+ var now=Date.now();
+ (db.exams||[]).filter(function(e){var t=new Date(e.at).getTime();return t>now&&t-now<=7*864e5})
+  .slice(0,1).forEach(function(e){var days=Math.max(0,Math.ceil((new Date(e.at)-now)/864e5));
+   addNotif("exam|"+d+"|"+e.name,bn()?"পরীক্ষা কাছে: "+e.name:"Exam coming: "+e.name,
+    bn()?days+" দিন বাকি। আজ revision plan করে নাও।":days+" days left. Plan your revision today.")});
+ var due=(db.revisions||[]).filter(function(r){return r.date&&r.date<=d});
+ if(due.length)addNotif("revision|"+d,bn()?"Revision due আছে":"Revision due",
+  bn()?due.length+"টা topic revision বাকি: "+due[0].title:due.length+" topic(s) due: "+due[0].title);
+ if(db.dailyPointsDate===d)addNotif("daily|"+d,bn()?"আজকের ২০ পয়েন্ট যোগ হয়েছে":"Today's 20 points added",
+  bn()?"Streak ধরে রাখতে আজ একটু পড়ে নাও।":"Study a little today to keep your streak.");
+ if(db.proExpiry){var exp=new Date(db.proExpiry),days2=Math.ceil((exp-now)/864e5);
+  if(days2>=0&&days2<=3)addNotif("expiry|"+d,bn()?"Subscription শেষ হতে চলেছে":"Subscription expiring soon",
+   bn()?days2+" দিন বাকি। Renew করতে Profile > Subscription দেখো।":days2+" days left. See Profile > Subscription to renew.")}
+}
+function renderNotifs(){
+ var badge=document.getElementById("notifBadge"),list=document.getElementById("notifList");
+ if(!badge||!list)return;
+ var items=(db&&db.notifications)||[],unread=items.filter(function(n){return!n.read}).length;
+ badge.textContent=unread>99?"99+":String(unread);badge.classList.toggle("hidden",!unread);
+ var t=document.getElementById("notifTitle");if(t)t.textContent=bn()?"Notification":"Notifications";
+ var ma=document.getElementById("notifMarkAll");if(ma)ma.textContent=bn()?"সব পড়া হয়েছে":"Mark all read";
+ var cl=document.getElementById("notifClose");if(cl)cl.textContent=bn()?"বন্ধ করো":"Close";
+ list.innerHTML=items.length?items.map(function(n){
+  var when=new Date(n.at).toLocaleString(bn()?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"});
+  var title=escN(n.title),body=escN(n.body);
+  var inner="<b>"+title+"</b><br><span class='sub'>"+escN(when)+"</span>"+(body?"<p>"+body+"</p>":"");
+  if(n.link&&/^https?:\/\//.test(n.link))inner="<a href='"+escN(n.link)+"' target='_blank' rel='noopener'>"+inner+"</a>";
+  return "<div class='notifItem"+(n.read?"":" unread")+"'>"+inner+"</div>"}).join("")
+  :"<p class='sub'>"+(bn()?"এখনো কোনো notification নেই।":"No notifications yet.")+"</p>";
+}
+function autoInstitution(send){
+ if(!db)return null;db.profile=db.profile||{};
+ var instEl=document.getElementById("pfInst"),webEl=document.getElementById("pfInstWebsite"),msg=document.getElementById("pfInstWebsiteMsg");
+ var name=(instEl&&instEl.value.trim())||db.profile.inst||"";
+ var match=matchInstitution(name);
+ if(match){db.profile.instWebsite=match.url;
+  if(webEl&&document.activeElement!==webEl)webEl.value=match.url;
+  if(msg)msg.textContent=(bn()?"Website পাওয়া গেছে: ":"Website found: ")+match.name+" — "+match.url;
+ }else{
+  var manual=webEl?webEl.value.trim():"";
+  if(manual){if(!/^https?:\/\//.test(manual))manual="https://"+manual;db.profile.instWebsite=manual}
+  if(msg&&name)msg.textContent=bn()?"website খুঁজে পাওয়া যায়নি, link দাও":"Website not found — please add the link";
+  else if(msg)msg.textContent="";
+ }
+ if(send&&typeof sendProfileToRegistry==="function")sendProfileToRegistry();
+ return match;
+}
+function pollNotices(){
+ if(!session||!users[session]||typeof REGISTRY_URL==="undefined"||typeof fetch!=="function")return;
+ fetch(REGISTRY_URL+"?action=notifications&email="+encodeURIComponent(session))
+ .then(function(r){return r.json()}).then(function(data){
+  if(!data||!data.ok||!Array.isArray(data.notifications))return;
+  data.notifications.forEach(function(n){
+   addNotif("notice|"+(n.id||n.link||n.title),n.title||(bn()?"College notice":"College notice"),
+    (n.institution||"")+(n.date?" · "+n.date:""),n.link||"")});
+ }).catch(function(){});
+}
+function boot(){if(!session||!users[session]||!db)return;
+ autoInstitution(false);generate();renderNotifs();pollNotices();
+ var webEl=document.getElementById("pfInstWebsite");
+ if(webEl&&db.profile&&db.profile.instWebsite&&!webEl.value)webEl.value=db.profile.instWebsite;
+}
+var btn=document.getElementById("notifBtn"),panel=document.getElementById("notifPanel");
+if(btn&&panel)btn.addEventListener("click",function(){generate();renderNotifs();panel.classList.remove("hidden")});
+var closeBtn=document.getElementById("notifClose");
+if(closeBtn)closeBtn.addEventListener("click",function(){panel.classList.add("hidden")});
+if(panel)panel.addEventListener("click",function(e){if(e.target===panel)panel.classList.add("hidden")});
+var mark=document.getElementById("notifMarkAll");
+if(mark)mark.addEventListener("click",function(){if(ensure()){db.notifications.forEach(function(n){n.read=true});persist();renderNotifs()}});
+var instEl=document.getElementById("pfInst");
+if(instEl)instEl.addEventListener("input",function(){setTimeout(function(){autoInstitution(true)},600)});
+var webEl2=document.getElementById("pfInstWebsite");
+if(webEl2)webEl2.addEventListener("input",function(){if(db){db.profile=db.profile||{};var v=webEl2.value.trim();db.profile.instWebsite=v&&!/^https?:\/\//.test(v)?"https://"+v:v;persist()}});
+setTimeout(boot,1200);setInterval(boot,6*60*60*1000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(boot,500)});
+window.__notifications={match:matchInstitution,add:addNotif,generate:generate,render:renderNotifs,autoInstitution:autoInstitution,poll:pollNotices,colleges:COLLEGES};
 })();
 </script>
 </body></html>
