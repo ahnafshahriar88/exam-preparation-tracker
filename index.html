@@ -598,6 +598,33 @@ body.light .dailyToast{background:#2b1a12}
  #page-home.active{grid-template-columns:minmax(0,1fr) 300px}
  .quickTiles{grid-template-columns:repeat(3,1fr)}
 }
+
+/* v42 phone space: header scrolls away, compact auto-hiding bottom nav.
+   Phone only (<=560px); desktop/tablet layout unchanged. */
+@media(max-width:560px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .wrap{padding:12px 12px 4px}
+ .appHeader{position:static;margin:0 0 12px;padding:8px 10px;gap:6px}
+ .appHeader h1{font-size:16px}
+ .headerControls{gap:6px}
+ .headerControls>button{min-width:40px;min-height:40px;padding:8px}
+ #soundBtn,#themeBtn{min-width:40px;padding:8px}
+ #soundBtn svg,#themeBtn svg{width:18px;height:18px}
+ .pointsChip{min-height:40px;padding:6px 10px}
+ .langSeg{padding:3px}
+ .langSeg button{min-height:34px;padding:6px 10px}
+ #logoutBtn{min-height:40px;padding:8px 12px}
+ nav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));
+  padding:4px;border-radius:24px;
+  transition:transform .25s ease}
+ nav button{min-height:48px;padding:4px 2px;border-radius:20px;font-size:11px;line-height:1.15}
+ nav svg{width:18px;height:18px;margin-bottom:2px}
+ nav.navHidden{transform:translateY(calc(100% + 16px + env(safe-area-inset-bottom)))}
+ #leaderPinned{bottom:calc(72px + env(safe-area-inset-bottom))}
+ .aiComposer{bottom:calc(72px + env(safe-area-inset-bottom))}
+ .dailyToast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:560px) and (prefers-reduced-motion:reduce){nav{transition:none}}
 </style></head><body>
 
 <div id="wipe"></div>
@@ -2969,6 +2996,33 @@ applyLang();
  window.__setThemeIcon=function(light){var b=document.getElementById('themeBtn');if(b)b.innerHTML=icon(light?'sun':'moon')};
  window.__setSoundIcon(localStorage.getItem('etSound')!=='off');
  window.__setThemeIcon(document.body.classList.contains('light'));
+})();
+</script>
+
+<script>
+/* v42: phone bottom nav auto-hide on scroll down, show on scroll up.
+   Transform only (no layout change, no jump). Desktop untouched. */
+(function(){
+ var nav=document.querySelector('nav');if(!nav)return;
+ var lastY=window.scrollY||0,ticking=false;
+ function show(){nav.classList.remove('navHidden')}
+ function update(){
+  ticking=false;
+  if(window.innerWidth>560){show();lastY=window.scrollY||0;return}
+  var y=window.scrollY||0,dy=y-lastY;
+  if(y<80)show();
+  else if(dy>8)nav.classList.add('navHidden');
+  else if(dy<-8)show();
+  if(Math.abs(dy)>8)lastY=y;
+ }
+ window.addEventListener('scroll',function(){
+  if(!ticking){ticking=true;requestAnimationFrame(update)}
+ },{passive:true});
+ window.addEventListener('resize',show);
+ nav.addEventListener('focusin',show);
+ nav.addEventListener('click',show);
+ window.addEventListener('hashchange',show);
+ window.__navAutoHide={update:update,show:show};
 })();
 </script>
 </body></html>
